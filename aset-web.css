@@ -1,0 +1,56 @@
+/* Tab Peta Aset: tampilan "Ringkas lalu Rincian" (Konsep 4, pilihan Zuhal 29 Nov 2026). Pasangan aset-web.js. */
+.aw-on #aset .pa-lede,.aw-on #aset .pa-hint-line,.aw-on #aset .pa-tiles,.aw-on #aset .pa-zn{display:none!important}
+.aw-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 16px}
+.aw-card{background:#fff;border:1.5px solid transparent;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(19,44,66,.08);cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:118px;transition:box-shadow .2s,border-color .2s}
+.aw-card:hover{box-shadow:0 4px 14px rgba(19,44,66,.12)}
+.aw-card:focus-visible{outline:2px solid #2E75B6;outline-offset:2px}
+.aw-card[aria-pressed="true"]{border-color:#2E75B6;box-shadow:0 4px 16px rgba(46,117,182,.22);background:#F7FAFD}
+.aw-txt{min-width:0}
+.aw-lbl{font-size:12px;color:#5B6C7D;letter-spacing:.02em}
+.aw-num{font-size:28px;font-weight:600;color:#132C42;line-height:1.15;white-space:nowrap}
+.aw-num small{font-size:13px;font-weight:400;color:#5B6C7D;margin-left:3px}
+.aw-sub{font-size:12px;color:#5B6C7D;margin-top:4px}
+.aw-cta{font-size:11.5px;color:#2E75B6;margin-top:6px}
+.aw-bars{display:flex;flex-direction:column;gap:4px;width:44%;flex:0 0 44%}
+.aw-bars div{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;font-size:10.5px;color:#5B6C7D}
+.aw-bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw-bars i{display:block;height:6px;border-radius:3px;background:#2E75B6}
+.aw-bars em{font-style:normal;font-size:10px;color:#8796A5}
+.aw-bars.aw-kosong{font-size:11px;color:#8796A5}
+.aw-leg{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#5B6C7D;margin-top:4px}
+.aw-leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.aw-donut{flex:0 0 auto}
+.aw-dn1{font-size:26px;font-weight:700;fill:#9B1C1C}.aw-dn2{font-size:11px;fill:#5B6C7D}
+/* peta lebar, rincian tersembunyi sampai kartu diklik */
+.aw-on #aset .pa-duo{display:block}
+.aw-on #aset .pa-duo .pa-stage{height:560px!important}
+.aw-on #aset .pa-duo .pa-stage .pa-map{height:100%!important}
+.aw-on #aset #profil-ulp,.aw-on #aset #daftar-aset{display:none}
+.aw-on #aset.aw-p #profil-ulp,.aw-on #aset.aw-r #daftar-aset{display:block}
+.aw-on #aset #profil-ulp{margin-top:16px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(19,44,66,.08);position:relative;height:auto!important;min-height:0!important}
+.aw-on #aset #profil-ulp .pa-bpanel{height:auto!important;min-height:0!important}
+.aw-on #aset #daftar-aset{position:relative;margin-top:16px}
+.aw-x{position:absolute;right:12px;top:10px;border:0;background:#EEF2F6;border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:16px;line-height:30px;color:#1E496F;z-index:2;padding:0}
+.aw-x:hover{background:#E2E9F0}
+/* legenda ringkas satu baris */
+.aw-on #aset .pa-legend-in.aw-lg{padding:6px 10px!important;max-width:none!important;width:auto!important}
+.aw-on #aset .pa-legend-in.aw-lg>*:not(.aw-lgbar){display:none!important}
+.aw-on #aset .pa-legend-in.aw-lg.aw-lgbuka>*:not([hidden]){display:revert!important}
+.aw-on #aset .pa-legend-in.aw-lg.aw-lgbuka{max-width:440px!important;font-size:12px;max-height:70%;overflow:auto}
+.aw-lgbar{display:flex!important;align-items:center;gap:10px;font-size:12px;color:#132C42;white-space:nowrap;flex-wrap:wrap}
+.aw-lgbar i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.aw-lgbar button{border:0;background:#EEF2F6;border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;color:#1E496F;cursor:pointer}
+.aw-lgbuka .aw-lgbar{margin-bottom:6px}
+/* dropdown Warna dan Latar */
+.aw-on #aset .pa-segs .kp-seg{display:none!important}
+.aw-dd{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:12px;color:#5B6C7D}
+.aw-dd select{font:inherit;font-size:13px;color:#132C42;background:#fff;border:1px solid #D7E2EC;border-radius:999px;padding:6px 28px 6px 12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231E496F' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
+@media (max-width:1180px){.aw-row{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+ .aw-row{gap:10px}.aw-card{flex-direction:column;align-items:flex-start;min-height:0;padding:12px}
+ .aw-num{font-size:22px}.aw-bars{width:100%;flex-basis:auto}.aw-donut{width:84px;height:84px}
+ .aw-on #aset .pa-duo .pa-stage{height:56vh!important}
+ .aw-dd{margin-left:0}.aw-on #aset .pa-segs{display:flex;gap:8px;flex-wrap:wrap}
+ .aw-on #aset .pa-legend-in.aw-lg.aw-lgbuka{max-width:78%!important;max-height:45%;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.aw-card{transition:none}}
