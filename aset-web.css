@@ -1,26 +1,39 @@
 /* Tab Peta Aset: tampilan "Ringkas lalu Rincian" (Konsep 4, pilihan Zuhal 29 Nov 2026). Pasangan aset-web.js. */
 .aw-on #aset .pa-lede,.aw-on #aset .pa-hint-line,.aw-on #aset .pa-tiles,.aw-on #aset .pa-zn{display:none!important}
-.aw-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 16px}
-.aw-card{background:#fff;border:1.5px solid transparent;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(19,44,66,.08);cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:118px;transition:box-shadow .2s,border-color .2s}
-.aw-card:hover{box-shadow:0 4px 14px rgba(19,44,66,.12)}
+.aw-row{display:grid;grid-template-columns:2.1fr 1.15fr 1.25fr;gap:14px;margin:6px 0 16px}
+.aw-card{background:#fff;border:1px solid #E2E9F0;border-radius:14px;padding:16px 18px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0;transition:border-color .2s,background .2s}
+.aw-card:hover{border-color:#BCD3E8}
 .aw-card:focus-visible{outline:2px solid #2E75B6;outline-offset:2px}
-.aw-card[aria-pressed="true"]{border-color:#2E75B6;box-shadow:0 4px 16px rgba(46,117,182,.22);background:#F7FAFD}
-.aw-txt{min-width:0}
-.aw-lbl{font-size:12px;color:#5B6C7D;letter-spacing:.02em}
-.aw-num{font-size:28px;font-weight:600;color:#132C42;line-height:1.15;white-space:nowrap}
-.aw-num small{font-size:13px;font-weight:400;color:#5B6C7D;margin-left:3px}
-.aw-sub{font-size:12px;color:#5B6C7D;margin-top:4px}
-.aw-cta{font-size:11.5px;color:#2E75B6;margin-top:6px}
-.aw-bars{display:flex;flex-direction:column;gap:4px;width:44%;flex:0 0 44%}
-.aw-bars div{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;font-size:10.5px;color:#5B6C7D}
-.aw-bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.aw-bars i{display:block;height:6px;border-radius:3px;background:#2E75B6}
-.aw-bars em{font-style:normal;font-size:10px;color:#8796A5}
-.aw-bars.aw-kosong{font-size:11px;color:#8796A5}
-.aw-leg{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#5B6C7D;margin-top:4px}
-.aw-leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
-.aw-donut{flex:0 0 auto}
-.aw-dn1{font-size:26px;font-weight:700;fill:#9B1C1C}.aw-dn2{font-size:11px;fill:#5B6C7D}
+.aw-card[aria-pressed="true"]{background:#F3F8FD;border-color:#2E75B6}
+.aw-hd{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#1E496F;margin-bottom:12px}
+.aw-hd svg{width:18px;height:18px;color:#2E75B6;flex:0 0 auto}
+.aw-hd em{margin-left:auto;font-style:normal;font-weight:400;font-size:11.5px;color:#2E75B6;white-space:nowrap}
+.aw-card[aria-pressed="true"] .aw-hd em{visibility:hidden}
+.aw-grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.aw-grid>div{padding:0 14px;border-left:1px solid #EEF2F6;min-width:0}
+.aw-grid>div:first-child{padding-left:0;border-left:0}
+.aw-lbl{font-size:12px;color:#5B6C7D}
+.aw-num{font-size:26px;font-weight:600;color:#132C42;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.aw-num small{font-size:12.5px;font-weight:400;color:#5B6C7D;margin-left:3px;white-space:normal}
+.aw-num.aw-na{color:#9FB0C0}
+.aw-num.aw-kronis{color:#B42318}
+.aw-sub{font-size:11.5px;color:#5B6C7D;margin-top:3px}
+.aw-st{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-top:10px}
+.aw-st i{display:block;height:100%}
+.aw-leg{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:11px;color:#5B6C7D}
+.aw-leg span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:4px}
+/* panel kotak 2 */
+.aw-on #aset .aw-swpanel{display:none;position:relative;margin-top:16px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(19,44,66,.08);padding:16px 18px}
+.aw-on #aset.aw-s .aw-swpanel{display:block}
+.aw-swhd .pa-bh2{margin:0 40px 6px 0}
+.aw-swt td,.aw-swt th{text-align:right;white-space:nowrap}
+.aw-swt td:first-child,.aw-swt th:first-child,.aw-swp td:nth-child(2),.aw-swp th:nth-child(2){text-align:left}
+.aw-swt td.aw-na{color:#9FB0C0}
+.aw-swt tr.aw-tot td{font-weight:600;background:#F3F6FA}
+.aw-swp tbody tr{cursor:pointer}.aw-swp tbody tr:hover td{background:#F3F8FD}
+.aw-swp tr.aw-nol td{color:#8A5400}
+.aw-h3{font-size:14px;margin:18px 0 2px;color:#132C42}
+.aw-more{margin-top:10px;border:1px solid #2E75B6;background:#fff;color:#1E496F;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
 /* peta lebar, rincian tersembunyi sampai kartu diklik */
 .aw-on #aset .pa-duo{display:block}
 .aw-on #aset .pa-duo .pa-stage{height:560px!important}
@@ -45,12 +58,13 @@
 .aw-on #aset .pa-segs .kp-seg{display:none!important}
 .aw-dd{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:12px;color:#5B6C7D}
 .aw-dd select{font:inherit;font-size:13px;color:#132C42;background:#fff;border:1px solid #D7E2EC;border-radius:999px;padding:6px 28px 6px 12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231E496F' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
-@media (max-width:1180px){.aw-row{grid-template-columns:1fr 1fr}}
+@media (max-width:1180px){.aw-row{grid-template-columns:1fr 1fr}.aw-card[data-id="jar"]{grid-column:1/-1}}
 @media (max-width:900px){
- .aw-row{gap:10px}.aw-card{flex-direction:column;align-items:flex-start;min-height:0;padding:12px}
- .aw-num{font-size:22px}.aw-bars{width:100%;flex-basis:auto}.aw-donut{width:84px;height:84px}
+ .aw-row{grid-template-columns:1fr;gap:10px}.aw-card{padding:14px}.aw-num{font-size:21px}.aw-grid>div{padding:0 10px}
+ .aw-on #aset .aw-swpanel{padding:14px 12px}
  .aw-on #aset .pa-duo .pa-stage{height:56vh!important}
  .aw-dd{margin-left:0}.aw-on #aset .pa-segs{display:flex;gap:8px;flex-wrap:wrap}
  .aw-on #aset .pa-legend-in.aw-lg.aw-lgbuka{max-width:78%!important;max-height:45%;font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){.aw-card{transition:none}}
+.aw-on #aset.aw-p.aw-r #daftar-aset>.aw-x{display:none}
