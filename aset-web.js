@@ -49,6 +49,16 @@ function kva(){
   var KU=((window.__KAPASITAS||{}).ulp)||{},t=0,ada=false;
   Object.keys(KU).forEach(function(k){var o=KU[k];if(u&&u!=='Semua'&&o.up3!==u)return;if(l&&l!=='Semua'&&k!==l)return;if(o.kva!=null){t+=+o.kva;ada=true;}});
   return ada?fmt(Math.round(t)):'—';}
+/* JTR dari window.__JTR (jtr-data.js, aset/skrip/jtr/jtr.py): per ULP, baru UP3 Tual dan Masohi */
+function f1(n){var p=n.toFixed(1).split('.');return fmt(p[0])+','+p[1];}
+function jtrStat(){
+  var J=(window.__JTR||{}).ulp||{},u=val('up3-aset'),l=val('ulp-aset'),p=val('pyl-aset');
+  if(p&&p!=='Semua')return stat('JTR','—','','Belum tersedia per penyulang',true);
+  var km=0,ruas=0,up={};Object.keys(J).forEach(function(k){var o=J[k];if(u&&u!=='Semua'&&o.up3!==u)return;if(l&&l!=='Semua'&&k!==l)return;km+=o.km;ruas+=o.ruas;up[o.up3]=1;});
+  if(!ruas)return stat('JTR','—','','Belum ada di data GIS',true);
+  var daf=Object.keys(up).sort();
+  return stat('JTR',f1(km),'km',(!u||u==='Semua')?'Baru UP3 '+daf.join(' dan '):fmt(ruas)+' ruas');
+}
 /* switching motorized = LBS + PMCB + recloser (FCO tidak dihitung) */
 function swAngka(){var s=txt('[data-draw="pa-sw-sub"]');function n(re){var m=s.match(re);return m?+m[1].replace(/\./g,''):0;}
   var o={lbs:n(/LBS ([\d.]+)/),pmcb:n(/PMCB ([\d.]+)/),rec:n(/Recloser ([\d.]+)/)};o.mot=o.lbs+o.pmcb+o.rec;return o;}
@@ -58,7 +68,7 @@ function render(){
   if(!row)return;var h=hiData(),S=swAngka(),kv=kva();
   cards.jar.innerHTML='<div class="aw-hd">'+IK.jar+'Jaringan dan gardu distribusi<em>Profil aset ›</em></div><div class="aw-grid">'
     +stat('JTM',txt('[data-draw="pa-jtm"]'),'km',esc(txt('[data-draw="pa-tiang"]'))+' tiang TM')
-    +stat('JTR','—','','Data JTR belum diolah',true)
+    +jtrStat()
     +(function(){var g=txt('[data-draw="pa-gardu"]');return stat('Gardu distribusi',g,'unit',g==='—'?'Belum ada di data GIS':kv==='—'?'Kapasitas belum ada di data GIS':'Kapasitas '+esc(kv)+' kVA');})()+'</div>';
   cards.sw.innerHTML='<div class="aw-hd">'+IK.sw+'Gardu hubung dan switching<em>Rekap ›</em></div><div class="aw-grid">'
     +stat('Gardu hubung',txt('[data-draw="pa-gh"]'),'unit','Titik manuver jaringan')
