@@ -40,9 +40,9 @@
     '<div class="aiw-head"><h2 class="aiw-title" data-aiw="judul">Anggaran Investasi Distribusi 2026</h2><p class="aiw-meta" data-aiw="meta"></p></div>' +
     '<section class="aiw-gauges" data-aiw="gauges"></section>' +
     '<section class="aiw-row">' +
-    '<div class="aiw-card"><h3>Per unit</h3><p class="aiw-q">Rp miliar. Urut dari terbayar terendah. Klik baris untuk memfilter unit.</p>' +
-    '<div class="aiw-utw"><table class="aiw-ut"><thead><tr><th>Unit</th><th>Pagu</th><th>Terkontrak</th><th>Terbayar</th></tr></thead>' +
-    '<tbody data-aiw="units"></tbody><tfoot data-aiw="units-total"></tfoot></table></div></div>' +
+    '<div class="aiw-card"><h3>Per unit</h3>' +
+    '<div class="aiw-seg" role="group" aria-label="Pilih ukuran"><button type="button" data-ukur="bayar" aria-pressed="true">Terbayar</button><button type="button" data-ukur="kontrak" aria-pressed="false">Terkontrak</button></div>' +
+    '<p class="aiw-q" data-aiw="units-q"></p><div class="aiw-units" data-aiw="units"></div></div>' +
     '<div class="aiw-card"><h3>Proyeksi pembayaran</h3><p class="aiw-q">Rp miliar, menurut rencana bayar tiap kontrak. Klik kolom untuk melihat daftar kontraknya.</p>' +
     '<div class="aiw-cols" data-aiw="bayar"></div><p class="aiw-note" data-aiw="bayar-note"></p></div></section>' +
     '<section class="aiw-card aiw-pf"><h3>Per progres fisik</h3><p class="aiw-q">Jumlah dan nilai kontrak menurut tahap progres fisik. Klik baris untuk melihat daftar kontraknya.</p>' +
@@ -63,7 +63,9 @@
     dash.setParams({ ai_kat: kat === 'Semua' ? null : kat, ai_all: null });
     if (det) { det.open = true; setTimeout(function () { det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
   }
+  var ukur = 'bayar';
   root.addEventListener('click', function (ev) {
+    var g = ev.target.closest('[data-ukur]'); if (g) { ukur = g.getAttribute('data-ukur'); render(); return; }
     var k = ev.target.closest('[data-kat]'); if (k) { ev.preventDefault(); bukaDaftar(k.getAttribute('data-kat')); return; }
     var r = ev.target.closest('[data-unit]');
     if (r) { var u = r.getAttribute('data-unit'); dash.setParams({ up3_ai: prm().u === u ? 'Semua' : u }); }
@@ -214,22 +216,23 @@
       }).join('');
     }
 
-    /* per unit untuk status terpilih */
-    var us = U.filter(function (d) { return d.jenis === p.j && d.unit !== 'Semua'; }).sort(function (a, b) { return a.pct_bayar - b.pct_bayar; });
-    var mini = function (rp, pct, kls) {
-      return '<div class="aiw-um"><div><span class="aiw-uv">' + fx(rp, 2) + '</span> <span class="aiw-up">' + PC(pct) + '</span></div>' +
-        '<span class="aiw-ubar"><i class="' + kls + '" style="width:' + Math.max(0, Math.min(100, pct || 0)) + '%"></i></span></div>';
-    };
+    /* per unit untuk status terpilih: sakelar Terbayar / Terkontrak (Konsep C, 30 Nov 2026) */
+    var byr = ukur === 'bayar';
+    var pk = byr ? 'pct_bayar' : 'pct_kontrak', vk = byr ? 'terbayar_miliar' : 'terkontrak_miliar';
+    var us = U.filter(function (d) { return d.jenis === p.j && d.unit !== 'Semua'; }).sort(function (a, b) { return (a[pk] || 0) - (b[pk] || 0); });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ukur]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ukur') === ukur)); });
+    Q('units-q').textContent = (byr ? 'Terbayar' : 'Terkontrak') + ' dibanding pagu tiap unit, urut dari terendah. Klik baris untuk memfilter unit.';
+    var pr = function (v) { if (v == null || !isFinite(v)) return '—'; var r = Math.round(v); if (r === 100 && v < 100) r = 99; return r + '%'; };
     var baris = function (d, total) {
-      var on = !total && p.u === d.unit;
-      var atr = total ? ' class="aiw-utot"' : ' class="aiw-ur2' + (on ? ' on' : '') + '" data-unit="' + esc(d.unit) + '" tabindex="0" role="button" aria-pressed="' + on + '"';
-      return '<tr' + atr + ' title="' + esc(total ? 'Semua unit' : nama(d.unit)) + ': pagu ' + RP(d.pagu_miliar) + ', terkontrak ' + RP(d.terkontrak_miliar) + ' (' + PC(d.pct_kontrak) + '), terbayar ' + RP(d.terbayar_miliar) + ' (' + PC(d.pct_bayar) + ')">' +
-        '<td>' + esc(total ? 'Total' : pendek(d.unit)) + '</td><td class="aiw-unum">' + fx(d.pagu_miliar, 2) + '</td>' +
-        '<td>' + mini(d.terkontrak_miliar, d.pct_kontrak, 'k') + '</td><td>' + mini(d.terbayar_miliar, d.pct_bayar, 'b') + '</td></tr>';
+      var on = !total && p.u === d.unit, v = d[pk] || 0;
+      var atr = total ? ' class="aiw-us tot"' : ' class="aiw-us' + (on ? ' on' : '') + '" data-unit="' + esc(d.unit) + '" tabindex="0" role="button" aria-pressed="' + on + '"';
+      return '<div' + atr + ' title="' + esc(total ? 'Semua unit' : nama(d.unit)) + ': pagu ' + RP(d.pagu_miliar) + ', terkontrak ' + RP(d.terkontrak_miliar) + ' (' + PC(d.pct_kontrak) + '), terbayar ' + RP(d.terbayar_miliar) + ' (' + PC(d.pct_bayar) + ')">' +
+        '<span class="aiw-un">' + esc(total ? 'Total' : pendek(d.unit)) + '</span>' +
+        '<span class="aiw-usb"><i class="' + (byr ? 'b' : 'k') + '" style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></span>' +
+        '<span class="aiw-usv"><b>' + pr(v) + '</b><small>' + RP(d[vk]) + ' dari ' + RP(d.pagu_miliar) + '</small></span></div>';
     };
-    Q('units').innerHTML = us.map(function (d) { return baris(d, false); }).join('');
     var tt = row(p.j, 'Semua');
-    Q('units-total').innerHTML = tt ? baris(tt, true) : '';
+    Q('units').innerHTML = us.map(function (d) { return baris(d, false); }).join('') + (tt ? baris(tt, true) : '');
 
     var nk = t ? t.n_kontrak : 0;
     var nd = document.querySelector('[data-aiw="ndaftar"]'); if (nd) nd.textContent = '(' + nk + ' kontrak)';
