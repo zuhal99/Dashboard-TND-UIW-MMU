@@ -27,7 +27,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fx(v, d) { return (+v || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function RP(v) { return 'Rp ' + fx(v, 1) + ' M'; }
-  function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v, 1) + '%'; }
+  function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v, 2) + '%'; }
   function tgl(s) { var p = String(s || '').split('-'); return p.length === 3 ? +p[2] + ' ' + BLN[+p[1] - 1] + ' ' + p[0] : '—'; }
   function nama(u) { return u === 'Semua' ? 'Semua unit' : (window.TD && TD.unitNama ? TD.unitNama(u) : u); }
   function pendek(u) { return nama(u).replace(/^UP3 /, ''); }
@@ -222,7 +222,7 @@
     var us = U.filter(function (d) { return d.jenis === p.j && d.unit !== 'Semua'; }).sort(function (a, b) { return (a[pk] || 0) - (b[pk] || 0); });
     Array.prototype.forEach.call(root.querySelectorAll('[data-ukur]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ukur') === ukur)); });
     Q('units-q').textContent = (byr ? 'Terbayar' : 'Terkontrak') + ' dibanding pagu tiap unit, urut dari terendah. Klik baris untuk memfilter unit.';
-    var pr = function (v) { if (v == null || !isFinite(v)) return '—'; var r = Math.round(v); if (r === 100 && v < 100) r = 99; return r + '%'; };
+    var pr = PC;
     var baris = function (d, total) {
       var on = !total && p.u === d.unit, v = d[pk] || 0;
       var atr = total ? ' class="aiw-us tot"' : ' class="aiw-us' + (on ? ' on' : '') + '" data-unit="' + esc(d.unit) + '" tabindex="0" role="button" aria-pressed="' + on + '"';
