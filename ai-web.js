@@ -40,9 +40,9 @@
     '<div class="aiw-head"><h2 class="aiw-title" data-aiw="judul">Anggaran Investasi Distribusi 2026</h2><p class="aiw-meta" data-aiw="meta"></p></div>' +
     '<section class="aiw-gauges" data-aiw="gauges"></section>' +
     '<section class="aiw-row">' +
-    '<div class="aiw-card"><h3>Per unit</h3><p class="aiw-q">Urut dari terbayar terendah. Klik baris untuk memfilter unit.</p>' +
-    '<div class="aiw-lg"><span><b style="background:' + C.muda + '"></b>Fisik selesai</span><span><b style="background:' + C.petrol + '"></b>Terbayar (angka kanan)</span></div>' +
-    '<div class="aiw-units" data-aiw="units"></div></div>' +
+    '<div class="aiw-card"><h3>Per unit</h3><p class="aiw-q">Rp miliar. Urut dari terbayar terendah. Klik baris untuk memfilter unit.</p>' +
+    '<div class="aiw-utw"><table class="aiw-ut"><thead><tr><th>Unit</th><th>Pagu</th><th>Terkontrak</th><th>Terbayar</th></tr></thead>' +
+    '<tbody data-aiw="units"></tbody><tfoot data-aiw="units-total"></tfoot></table></div></div>' +
     '<div class="aiw-card"><h3>Proyeksi pembayaran</h3><p class="aiw-q">Rp miliar, menurut rencana bayar tiap kontrak. Klik kolom untuk melihat daftar kontraknya.</p>' +
     '<div class="aiw-cols" data-aiw="bayar"></div><p class="aiw-note" data-aiw="bayar-note"></p></div></section>' +
     '<section class="aiw-card aiw-pf"><h3>Per progres fisik</h3><p class="aiw-q">Jumlah dan nilai kontrak menurut tahap progres fisik. Klik baris untuk melihat daftar kontraknya.</p>' +
@@ -216,13 +216,20 @@
 
     /* per unit untuk status terpilih */
     var us = U.filter(function (d) { return d.jenis === p.j && d.unit !== 'Semua'; }).sort(function (a, b) { return a.pct_bayar - b.pct_bayar; });
-    Q('units').innerHTML = us.map(function (d) {
-      var on = p.u === d.unit;
-      return '<div class="aiw-ur' + (on ? ' on' : '') + '" data-unit="' + esc(d.unit) + '" tabindex="0" role="button" aria-pressed="' + on + '" title="' + esc(nama(d.unit)) + ': fisik selesai ' + PC(d.pct_selesai_n) + ', terbayar ' + PC(d.pct_bayar) + '">' +
-        '<span class="aiw-un">' + esc(pendek(d.unit)) + '</span>' +
-        '<span class="aiw-ub"><i class="f" style="width:' + Math.min(100, d.n_kontrak ? d.pct_selesai_n : 0) + '%"></i><i class="b" style="width:' + Math.min(100, d.pct_bayar) + '%"></i></span>' +
-        '<b>' + PC(d.pct_bayar) + '</b></div>';
-    }).join('');
+    var mini = function (rp, pct, kls) {
+      return '<div class="aiw-um"><div><span class="aiw-uv">' + fx(rp, 2) + '</span> <span class="aiw-up">' + PC(pct) + '</span></div>' +
+        '<span class="aiw-ubar"><i class="' + kls + '" style="width:' + Math.max(0, Math.min(100, pct || 0)) + '%"></i></span></div>';
+    };
+    var baris = function (d, total) {
+      var on = !total && p.u === d.unit;
+      var atr = total ? ' class="aiw-utot"' : ' class="aiw-ur2' + (on ? ' on' : '') + '" data-unit="' + esc(d.unit) + '" tabindex="0" role="button" aria-pressed="' + on + '"';
+      return '<tr' + atr + ' title="' + esc(total ? 'Semua unit' : nama(d.unit)) + ': pagu ' + RP(d.pagu_miliar) + ', terkontrak ' + RP(d.terkontrak_miliar) + ' (' + PC(d.pct_kontrak) + '), terbayar ' + RP(d.terbayar_miliar) + ' (' + PC(d.pct_bayar) + ')">' +
+        '<td>' + esc(total ? 'Total' : pendek(d.unit)) + '</td><td class="aiw-unum">' + fx(d.pagu_miliar, 2) + '</td>' +
+        '<td>' + mini(d.terkontrak_miliar, d.pct_kontrak, 'k') + '</td><td>' + mini(d.terbayar_miliar, d.pct_bayar, 'b') + '</td></tr>';
+    };
+    Q('units').innerHTML = us.map(function (d) { return baris(d, false); }).join('');
+    var tt = row(p.j, 'Semua');
+    Q('units-total').innerHTML = tt ? baris(tt, true) : '';
 
     var nk = t ? t.n_kontrak : 0;
     var nd = document.querySelector('[data-aiw="ndaftar"]'); if (nd) nd.textContent = '(' + nk + ' kontrak)';

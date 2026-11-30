@@ -46,12 +46,28 @@
 .aiw-det>summary{cursor:pointer;padding:16px 0;font-size:16px;font-weight:600;color:#132C42}
 .aiw-det>summary span{font-weight:400;color:#7D8FA0;font-size:14px}
 .aiw-det #ai-daftar{margin-top:0}.aiw-det #ai-daftar>h2{display:none}
+/* per unit: tabel pagu, terkontrak, terbayar (opsi 3, 30 Nov 2026) */
+.aiw-utw{overflow-x:auto}
+.aiw-ut{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.aiw-ut th{font-size:13px;font-weight:600;color:var(--aw-ink2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--aw-line);white-space:nowrap}
+.aiw-ut th:first-child,.aiw-ut td:first-child{text-align:left}
+.aiw-ut td{padding:8px;border-bottom:1px solid var(--aw-line);text-align:right;white-space:nowrap}
+.aiw-ut td:first-child{font-weight:600}
+.aiw-ur2{cursor:pointer}.aiw-ur2:hover{background:#F5F8FB}.aiw-ur2.on{background:#EAF2FA}.aiw-ur2.on td:first-child{color:#2E75B6}
+.aiw-ur2:focus-visible{outline:2px solid #2E75B6;outline-offset:-2px}
+.aiw-utot td{font-weight:700;border-bottom:none;border-top:2px solid #CFDBE6}
+.aiw-ut td:nth-child(3),.aiw-ut td:nth-child(4){width:38%}
+.aiw-um{display:flex;flex-direction:column;gap:5px;text-align:right}
+.aiw-uv{color:var(--aw-ink)}.aiw-up{color:var(--aw-ink2);font-size:13.5px}
+.aiw-ubar{display:block;height:8px;background:var(--aw-track);border-radius:4px;position:relative;overflow:hidden}
+.aiw-ubar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.aiw-ubar i.k{background:#9CD3E2}.aiw-ubar i.b{background:#216279}
 @media(max-width:1100px){.aiw-row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
 .aiw-title{font-size:22px}.aiw-card{padding:16px}
 .aiw-gauges{grid-template-columns:minmax(0,1fr);gap:12px}.aiw-gauge{display:grid;grid-template-columns:150px 1fr;align-items:center;text-align:left;gap:12px;padding:12px 16px}
 .aiw-gauge svg{max-width:150px;grid-row:span 2}.aiw-gl{align-self:end;margin:0}.aiw-gs{align-self:start}
 .aiw-ur{grid-template-columns:84px minmax(0,1fr) 56px;gap:8px;padding:6px 2px}.aiw-un{font-size:13.5px}
+.aiw-ut{font-size:13.5px}.aiw-ut td,.aiw-ut th{padding:7px 4px}.aiw-up{font-size:12.5px}
 .aiw-cols{height:240px;gap:6px}.aiw-col small{font-size:10.5px}.aiw-col b{font-size:13.5px}
 .aiw-pfg{grid-template-columns:minmax(0,1fr);gap:12px}.aiw-donut svg{max-width:180px}
 .aiw-tr{grid-template-columns:150px minmax(0,1fr) 40px;gap:8px}.aiw-tv{display:none}.aiw-tl{font-size:14px}}
