@@ -867,7 +867,7 @@ description:'Pagu (setelah Rekomposisi II), terkontrak, terbayar dan sisa per PR
 fn:(ao_prk)=>ao_prk.map(d=>{const pagu=+d.pagu,ko=+d.terkontrak,by=+d.terbayar;
 return {unit:d.unit,kelompok:d.kelompok,kode:d.kode,deskripsi:d.deskripsi,kegiatan:d.kegiatan,
 pagu_jt:Math.round(pagu/1e5)/10,terkontrak_jt:Math.round(ko/1e5)/10,terbayar_jt:Math.round(by/1e5)/10,sisa_jt:Math.round((pagu-ko)/1e5)/10,
-pct_kontrak:pagu>0?Math.round(ko/pagu*1000)/10:null,pct_bayar:pagu>0?Math.round(by/pagu*1000)/10:null,melebihi_pagu:ko>pagu?'ya':'tidak'};})
+pct_kontrak:pagu>0?Math.round(ko/pagu*10000)/100:null,pct_bayar:pagu>0?Math.round(by/pagu*10000)/100:null,melebihi_pagu:ko>pagu?'ya':'tidak'};})
 });
 
 dash.calc('ao_unit',{
@@ -882,7 +882,7 @@ const s=k=>d3.sum(r,d=>+d[k]);const pagu=s('pagu'),ko=s('terkontrak'),by=s('terb
 const M=v=>Math.round(v/1e7)/100;
 out.push({unit,kelompok,posisi:r[0].posisi,pagu_miliar:M(pagu),pagu_awal_miliar:M(s('pagu_awal')),rekomposisi_miliar:M(pagu-s('pagu_awal')),
 terkontrak_miliar:M(ko),terbayar_miliar:M(by),sisa_miliar:M(pagu-ko),prognosa_miliar:M(s('prognosa_terbayar')),
-pct_kontrak:pagu>0?Math.round(ko/pagu*1000)/10:null,pct_bayar:pagu>0?Math.round(by/pagu*1000)/10:null,
+pct_kontrak:pagu>0?Math.round(ko/pagu*10000)/100:null,pct_bayar:pagu>0?Math.round(by/pagu*10000)/100:null,
 prk_melebihi_pagu:r.filter(d=>+d.terkontrak>+d.pagu).length});}
 return out;
 }
@@ -896,7 +896,7 @@ fn:(ao_prk)=>{const out=[];
 for(const kelompok of ['Semua','MURNI','HUTANG USAHA'])for(const up3 of ['Semua','UIW','Ambon','Masohi','Saumlaki','Tual','Ternate','Tobelo','Sofifi','UP3B Maluku']){
 const r=ao_prk.filter(d=>(up3==='Semua'||d.unit===up3)&&(kelompok==='Semua'||d.kelompok===kelompok));
 for(const [kegiatan,g] of d3.group(r,d=>d.kegiatan)){const pagu=d3.sum(g,d=>+d.pagu),ko=d3.sum(g,d=>+d.terkontrak),by=d3.sum(g,d=>+d.terbayar);
-out.push({up3,kelompok,kegiatan,pagu_miliar:Math.round(pagu/1e7)/100,pct_kontrak:pagu>0?Math.round(ko/pagu*1000)/10:0,pct_bayar:pagu>0?Math.round(by/pagu*1000)/10:0});}
+out.push({up3,kelompok,kegiatan,pagu_miliar:Math.round(pagu/1e7)/100,pct_kontrak:pagu>0?Math.round(ko/pagu*10000)/100:0,pct_bayar:pagu>0?Math.round(by/pagu*10000)/100:0});}
 }
 return out;}
 });
@@ -910,7 +910,7 @@ const AIKEL={'0%':'Fisik 0%','1–25%':'Fisik 1–50%','26–50%':'Fisik 1–50%
 TD.AIKEL=['Fisik 0%','Fisik 1–50%','Fisik 51–99%','Selesai, belum terbayar','Terbayar','Belum diisi'];
 TD.AIPF=['0%','1–25%','26–50%','51–75%','76–99%','Pekerjaan selesai','Proses pemberkasan','Terbayar','(belum diisi)'];
 TD.AIKELOF=AIKEL;
-const aiM=(v)=>Math.round(v/1e7)/100, aiJt=(v)=>Math.round(v/1e5)/10, aiP=(a,b)=>b>0?Math.round(a/b*1000)/10:null;
+const aiM=(v)=>Math.round(v/1e7)/100, aiJt=(v)=>Math.round(v/1e5)/10, aiP=(a,b)=>b>0?Math.round(a/b*10000)/100:null;
 const aiIn=(d,j,u)=>(j==='Semua'||d.jenis===j)&&(u==='Semua'||d.unit===u);
 const aiK=(kon)=>kon.filter(d=>d.kategori==='kontrak');
 const aiOver=(d)=>+d.terkontrak-+d.pagu>1; // selisih pembulatan Rp 1 diabaikan
@@ -2249,7 +2249,7 @@ dash.draw('ai-r2-chart',el=>{const p=P();
 if(p.r2==='program'){const r=data('ai_program');if(!r){el.textContent='—';return;}
 let rows=r.filter(d=>d.jenis===p.j&&d.unit===p.u).sort((a,b)=>b.pagu_miliar-a.pagu_miliar);const TOP=10;
 if(rows.length>TOP+1){const rest=rows.slice(TOP);const s=f=>d3.sum(rest,d=>d[f]);const pg=s('pagu_miliar'),ko=s('terkontrak_miliar'),by=s('terbayar_miliar');
-rows=rows.slice(0,TOP).concat([{jenis:p.j,unit:p.u,program:'Program lain ('+rest.length+')',pagu_miliar:Math.round(pg*100)/100,terkontrak_miliar:Math.round(ko*100)/100,terbayar_miliar:Math.round(by*100)/100,pct_kontrak:pg>0?Math.round(ko/pg*1000)/10:null,pct_bayar:pg>0?Math.round(by/pg*1000)/10:null,_lain:true}]);}
+rows=rows.slice(0,TOP).concat([{jenis:p.j,unit:p.u,program:'Program lain ('+rest.length+')',pagu_miliar:Math.round(pg*100)/100,terkontrak_miliar:Math.round(ko*100)/100,terbayar_miliar:Math.round(by*100)/100,pct_kontrak:pg>0?Math.round(ko/pg*10000)/100:null,pct_bayar:pg>0?Math.round(by/pg*10000)/100:null,_lain:true}]);}
 finBars(el,rows,{label:d=>d.program,src:'ai_program',where:d=>d._lain?'':TD.where({jenis:d.jenis,unit:d.unit,program:d.program}),aria:'Terkontrak dan terbayar per program terhadap pagu',lwMax:0.42,labelTop:true});return;}
 const rows=unitRows();if(!rows){el.textContent='—';return;}
 finBars(el,rows.slice().sort((a,b)=>(a.pct_bayar||0)-(b.pct_bayar||0)),{label:uLabel,src:'ai_unit',where:W,sel:d=>d.unit===p.u,onClick:pilihUnit,aria:'Terkontrak dan terbayar AI distribusi per unit terhadap pagu',lwMax:0.3});});
@@ -2990,8 +2990,8 @@ return best;
 <script src="transmisi-web.js?v=fe1b91eed9"></script>
 <script src="mdu-data.js?v=d9d0fe374f"></script>
 <script src="mdu-web.js?v=11596adfc0"></script>
-<script src="ai-web.js?v=d10cb6dfdd"></script>
-<script src="ao-web.js?v=3542c3c7ab"></script>
+<script src="ai-web.js?v=e6711fc3dd"></script>
+<script src="ao-web.js?v=9019276abb"></script>
 <script src="epm-web.js?v=07e9af473d"></script>
 <script src="rpt-ratneg-data.js?v=6f84b14df9"></script>
 <script src="ophardist-web.js?v=78541b9287"></script>

@@ -13,7 +13,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fx(v, d) { return (+v || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function RP(v, d) { return 'Rp ' + fx(v, d == null ? 1 : d) + ' M'; }
-  function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v, 1) + '%'; }
+  function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v, 2) + '%'; }
   function tgl(s) { var p = String(s || '').split('-'); return p.length === 3 ? +p[2] + ' ' + BLN[+p[1] - 1] + ' ' + p[0] : '—'; }
   function nama(u) { return u === 'Semua' ? 'Semua unit' : (u === 'UIW' || /^UP/.test(u) ? u : 'UP3 ' + u); }
   function pendek(u) { return u === 'UP3B Maluku' ? 'UP3B' : u; }
@@ -46,13 +46,13 @@
   function cincin(v, col, sz) { var R = 30, Cc = 2 * Math.PI * R, l = Math.max(0, Math.min(v, 100)) / 100 * Cc;
     return '<svg viewBox="0 0 80 80" width="' + sz + '" height="' + sz + '"><circle cx="40" cy="40" r="' + R + '" fill="none" stroke="#E8EEF4" stroke-width="9"/>' +
       '<circle class="k-arc" data-v="' + Math.max(0, Math.min(v, 100)) + '" cx="40" cy="40" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + l.toFixed(1) + ' ' + Cc.toFixed(1) + '" transform="rotate(-90 40 40)"' + (v <= 0 ? ' stroke-opacity="0"' : '') + '/>' +
-      '<text class="k-num" data-v="' + (+v || 0) + '" x="40" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#132C42">' + Math.round(v) + '%</text></svg>'; }
+      '<text class="k-num" data-v="' + (+v || 0) + '" x="40" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#132C42">' + PC(v) + '</text></svg>'; }
   /* animasi: cincin dan batang naik dari 0 saat pertama tampil, filter berubah, atau tab dibuka kembali */
   var diam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, animId = 0, kunciLalu = '', tadiTersembunyi = true;
   var CR = 2 * Math.PI * 30;
   function atur(k) {
     root.querySelectorAll('.k-arc').forEach(function (c) { var v = +c.getAttribute('data-v') * k; c.setAttribute('stroke-dasharray', (v / 100 * CR).toFixed(1) + ' ' + CR.toFixed(1)); });
-    root.querySelectorAll('.k-num').forEach(function (t) { t.textContent = Math.round(+t.getAttribute('data-v') * k) + '%'; });
+    root.querySelectorAll('.k-num').forEach(function (t) { t.textContent = PC(+t.getAttribute('data-v') * k); });
     root.querySelectorAll('.k-bar').forEach(function (b) { b.style.width = (+b.getAttribute('data-w') * k).toFixed(2) + '%'; });
   }
   function animasi() {
