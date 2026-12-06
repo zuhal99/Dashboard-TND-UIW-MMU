@@ -170,11 +170,11 @@
         (function f(now) { var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); t.textContent = pc(n * e); if (p < 1) requestAnimationFrame(f); })(t0); });
     }); }); }
   function chips(sel) { return '<div class="kb-chips" role="group" aria-label="Pilih unit">' + ['UIW'].concat(UP).map(function (u) { return '<button type="button" class="kb-chip' + (u === sel ? ' on' : '') + '" data-u="' + u + '" aria-pressed="' + (u === sel) + '">' + (u === 'UIW' ? 'Semua UP3' : u) + '</button>'; }).join('') + '</div>'; }
-      return { D: D, K: K, C: C, ORD: ORD, JN: JN, JW: JW, BL: BL, BLN: BLN, M: M, UP: UP, fx: fx, val: val, pc: pc, st: st, nama: nama, g: g, capNow: capNow, rt: rt, gauge: gauge, ring: ring, chart: chart, legend: legend, laci: laci, bukaUnit: bukaUnit, bukaBulan: bukaBulan, bukaJenis: bukaJenis, animasi: animasi, chips: chips, komposisi: komposisi };
+      return { D: D, K: K, C: C, ORD: ORD, JN: JN, JW: JW, BL: BL, BLN: BLN, M: M, UP: UP, fx: fx, val: val, pc: pc, st: st, nama: nama, g: g, capNow: capNow, rt: rt, gauge: gauge, ring: ring, chart: chart, legend: legend, laci: laci, bukaUnit: bukaUnit, bukaBulan: bukaBulan, bukaJenis: bukaJenis, animasi: animasi, chips: chips, komposisi: komposisi, nice: nice };
   }
   function kepala(sub) { return '<div class="kb-head"><div><h2>Kinerja Ophardist 2026</h2><p>' + sub + '</p></div><div class="kb-ups"><a class="kp-upbtn" href="' + SAIDI + '" target="_blank" rel="noopener noreferrer">SAIDI SAIFI <span aria-hidden="true">↗</span></a><a class="kp-upbtn" href="' + APKT + '" target="_blank" rel="noopener noreferrer">Gangguan APKT <span aria-hidden="true">↗</span></a>' + (B && B.K.rpt ? '<a class="kp-upbtn" href="' + RPTRN + '" target="_blank" rel="noopener noreferrer">RPT &amp; Rating Negatif <span aria-hidden="true">↗</span></a>' : '') + '</div></div>'; }
 
-  var B = null, s = { u: 'UIW', k: '' }, jejak = '';
+  var B = null, s = { u: 'UIW', k: '', gt: 'bul', sd: null, ju: 'UIW' }, jejak = '';
   var PENDEK = { saidi: 'SAIDI', saifi: 'SAIFI', gg: 'Penurunan gangguan', rpt: 'RPT', rn: 'Rating negatif' };
   var SKALA = '<div class="kb-lg"><span><b style="background:#2E9D5B"></b>≥ 100%</span><span><b style="background:#FFC000"></b>95 s.d. &lt; 100%</span><span><b style="background:#F4625E"></b>&lt; 95%</span></div>';
   function matriks() {
@@ -194,14 +194,65 @@
       for (var i = 0; i < Math.max(x.v, x.t); i++) s += '<i' + (i < x.v ? ' style="background:' + (x.v >= x.t ? '#C2410C' : '#F4625E') + '"' : '') + '></i>';
       return '<div class="opk-rnr kb-click" data-unit="' + x.u + '" data-kk="rn"><span>' + x.u + '</span><div class="opk-dots">' + s + '</div><b>' + x.v + ' / ' + x.t + '</b><i class="kb-pil" style="background:' + B.st(c) + '">' + B.pc(c) + '</i></div>'; }).join('') +
       '</div><div class="kb-lg"><span><b style="background:#F4625E"></b>Rating negatif terjadi</span><span><b style="background:#E6EDF3"></b>Sisa kuota target s.d. ' + B.BLN[M] + '</span></div>'; }
-  function bagianGangguan(u) { var M = B.M, J = B.D.jenis;
-    var lonj = B.UP.map(function (x) { var b = B.g('gg', x).bul, av = 0; for (var i = 0; i < M; i++) av += b[i]; av /= M; return { u: x, b: b[M], av: av, r: b[M] / av, se: J[x].Sementara[M] || 0 }; }).sort(function (a, b) { return b.r - a.r; });
-    var jt = B.UP.map(function (x) { var t = B.JN.map(function (j) { var a = 0; for (var i = 0; i <= M; i++) a += J[x][j][i] || 0; return a; }); return { u: x, t: t, n: t.reduce(function (a, b) { return a + b; }, 0) }; }).sort(function (a, b) { return b.n - a.n; }), mxn = jt[0].n;
-    return '<div class="o3-row"><div class="kb-card" data-k="gg"><h3>Gangguan penyulang per bulan</h3><p class="kb-q">Menurut jenis. Garis putus = target per bulan. Klik bulan untuk rincian per UP3.</p>' + B.chips(u) + B.chart('gg', u, { h: 270, mode: 'jenis' }) + B.legend('gg', 'jenis', u) + '</div>' +
-      '<div class="kb-card"><h3>Jenis gangguan per UP3</h3><p class="kb-q">Jumlah Januari s.d. ' + B.BLN[M] + '.</p>' + jt.map(function (r) { return '<div class="o3-j kb-click" data-unit="' + r.u + '" data-kk="gg"><span>' + r.u + '</span><div class="o3-st" style="width:' + (r.n / mxn * 100) + '%">' + r.t.map(function (v, i) { return v ? '<i style="flex:' + v + ';background:' + B.JW[i] + '"></i>' : ''; }).join('') + '</div><b>' + B.fx(r.n) + '</b></div>'; }).join('') +
-        '<div class="kb-lg">' + B.JN.map(function (j, i) { return '<span><b style="background:' + B.JW[i] + '"></b>' + j + '</span>'; }).join('') + '</div></div></div>' +
-      '<div class="kb-card"><h3>Gangguan ' + B.BLN[M] + ' dibanding rata-rata Jan–' + B.BL[M - 1] + '</h3><p class="kb-q">Diurutkan dari kenaikan terbesar.</p><div class="opk-2">' +
-        lonj.map(function (r) { var up = r.r > 1.5; return '<div class="o3-l kb-click" data-unit="' + r.u + '" data-kk="gg"><span>' + r.u + '</span><div><b>' + B.fx(r.b) + '</b> kali <small>rata-rata ' + B.fx(r.av, 1) + ' · sementara ' + r.se + '</small></div><i class="o3-ch' + (up ? ' up' : '') + '">' + (r.r >= 1 ? '+' : '') + B.fx((r.r - 1) * 100) + '%</i></div>'; }).join('') + '</div></div>'; }
+  /* 6 Des 2026 (permintaan Zuhal): rincian Penurunan gangguan disusun ulang menjadi dua sub-tab.
+     1) Gangguan per bulan: kolom total per bulan (sumbu kiri), garis kumulatif dan Target kumulatif = realisasi 2025 (sumbu kanan), dropdown unit.
+        Target UIW = baris Realisasi 2025 kumulatif; target UP3 = baris Target (kumulatif) sheet PENURUNAN GANGGUAN.
+     2) Jenis gangguan UP3: jenis kumulatif per UP3 s.d. bulan pilihan (dropdown); klik unit = jenis gangguan per bulan unit itu. */
+  function tgtKum(u) { return u === 'UIW' ? B.D.r25 : B.g('gg', u).tgt; }
+  function selUnit(u) { return '<label class="opg-sel"><span>Unit</span><select data-opg="u">' + ['UIW'].concat(B.UP).map(function (x) { return '<option value="' + x + '"' + (x === u ? ' selected' : '') + '>' + (x === 'UIW' ? 'UIW MMU (semua UP3)' : 'UP3 ' + x) + '</option>'; }).join('') + '</select></label>'; }
+  function selBulan(m) { var r = ''; for (var i = 0; i <= B.M; i++) r += '<option value="' + i + '"' + (i === m ? ' selected' : '') + '>s.d. ' + B.BLN[i] + '</option>'; return '<label class="opg-sel"><span>Periode</span><select data-opg="sd">' + r + '</select></label>'; }
+  function chartBulan(u) {
+    var M = B.M, C = B.C, d = B.g('gg', u), tk = tgtKum(u), hp = window.innerWidth < 700, W = hp ? 380 : 900, H = hp ? 270 : 330, P = { l: hp ? 40 : 44, r: hp ? 40 : 52, t: 26, b: 30 }, w = W - P.l - P.r, h = H - P.t - P.b, bw = w / 12;
+    var mb = 0, mk = 0, i; for (i = 0; i < 12; i++) { if (d.bul[i] > mb) mb = d.bul[i]; if (d.kum[i] > mk) mk = d.kum[i]; if (tk[i] > mk) mk = tk[i]; }
+    var sb = B.nice(mb * 1.1), sk = B.nice(mk * 1.06), n = Math.max(sb.n, sk.n); sb = { mx: sb.mx / sb.n * n, n: n }; sk = { mx: sk.mx / sk.n * n, n: n };
+    var YB = function (v) { return P.t + h - v / sb.mx * h; }, YK = function (v) { return P.t + h - v / sk.mx * h; }, X = function (i) { return P.l + i * bw + bw / 2; }, s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="kb-chart">';
+    for (i = 0; i <= n; i++) { var y = P.t + h - h * i / n; s += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y + '" y2="' + y + '" stroke="#EEF2F6"/><text x="' + (P.l - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11.5" fill="' + C.petrol + '">' + B.fx(sb.mx * i / n) + '</text><text x="' + (W - P.r + 7) + '" y="' + (y + 4) + '" font-size="11.5" fill="#7D8FA0">' + B.fx(sk.mx * i / n) + '</text>'; }
+    for (i = 0; i <= M; i++) { var v = d.bul[i]; if (v == null) continue; var yy = YB(v);
+      s += '<rect class="kb-col" x="' + (P.l + i * bw + bw * .2) + '" y="' + yy + '" width="' + bw * .6 + '" height="' + (P.t + h - yy) + '" rx="4" fill="#9CD3E2" style="--d:' + i * 40 + 'ms"/>';
+      if (!hp) s += '<text x="' + X(i) + '" y="' + (yy + 16) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="' + C.petrol + '">' + B.fx(v) + '</text>'; }
+    var tp = []; for (i = 0; i < 12; i++) if (tk[i] != null) tp.push(X(i).toFixed(1) + ' ' + YK(tk[i]).toFixed(1));
+    if (tp.length) s += '<path d="M' + tp.join(' L') + '" fill="none" stroke="' + C.kuning + '" stroke-width="3" stroke-dasharray="7 6"/>';
+    var kp = []; for (i = 0; i <= M; i++) if (d.kum[i] != null) kp.push([X(i), YK(d.kum[i])]);
+    s += '<path class="kb-line" d="M' + kp.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') + '" fill="none" stroke="' + C.petrol + '" stroke-width="3.5" stroke-linejoin="round" pathLength="1"/>';
+    kp.forEach(function (p) { s += '<circle class="kb-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#fff" stroke="' + C.petrol + '" stroke-width="2.5"/>'; });
+    var L = kp[kp.length - 1]; if (L) s += '<text x="' + L[0] + '" y="' + (L[1] - 11) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#132C42">' + B.fx(d.kum[M]) + '</text>';
+    if (tk[M] != null) s += '<text x="' + X(M) + '" y="' + (YK(tk[M]) - 11) + '" text-anchor="middle" font-size="12.5" font-weight="600" fill="#B58500">' + B.fx(tk[M]) + '</text>';
+    for (i = 0; i <= M; i++) s += '<rect class="kb-click opw-hit" data-m="' + i + '" data-jenis="1" x="' + (P.l + i * bw) + '" y="' + P.t + '" width="' + bw + '" height="' + (h + P.b) + '" rx="6"><title>' + B.BLN[i] + ': ' + B.fx(d.bul[i]) + ' kali, kumulatif ' + B.fx(d.kum[i]) + (tk[i] != null ? ', target ' + B.fx(tk[i]) : '') + '. Klik untuk rincian per UP3.</title></rect>';
+    B.BL.forEach(function (b, j) { s += '<text x="' + X(j) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (hp ? 11 : 12.5) + '" fill="' + (j <= M ? '#4A5F73' : '#B4C1CD') + '">' + b + '</text>'; });
+    return s + '</svg>'; }
+  function subBulan(u) { var M = B.M, d = B.g('gg', u), tk = tgtKum(u), kum = d.kum[M], t = tk[M], sel = t != null ? kum - t : null;
+    var ket = sel == null ? '' : sel <= 0 ? 'lebih rendah ' + B.fx(-sel) + ' kali (' + B.fx(-sel / t * 100, 1) + '%)' : 'lebih tinggi ' + B.fx(sel) + ' kali (' + B.fx(sel / t * 100, 1) + '%)';
+    return '<div class="opg-bar">' + selUnit(u) + '<div class="opg-ks"><div><small>Gangguan ' + B.BLN[M] + '</small><b>' + B.fx(d.bul[M]) + '</b></div><div><small>Kumulatif s.d. ' + B.BLN[M] + '</small><b>' + B.fx(kum) + '</b></div><div><small>Target (realisasi 2025)</small><b>' + B.fx(t) + '</b></div><div class="' + (sel != null && sel > 0 ? 'opg-up' : 'opg-dn') + '"><small>Dibanding target</small><b>' + (sel == null ? '—' : (sel > 0 ? '▲ ' : '▼ ') + B.fx(Math.abs(sel))) + '</b><em>' + ket + '</em></div></div></div>' +
+      chartBulan(u) + '<div class="kb-lg"><span><b style="background:#9CD3E2"></b>Gangguan per bulan (sumbu kiri)</span><span><b style="background:' + B.C.petrol + ';height:4px;vertical-align:3px;width:16px"></b>Kumulatif (sumbu kanan)</span><span><b class="t"></b>Target kumulatif = realisasi 2025 (sumbu kanan)</span></div>'; }
+  function totJ(u, sd) { return B.JN.map(function (j) { var a = 0; for (var i = 0; i <= sd; i++) a += B.D.jenis[u][j][i] || 0; return a; }); }
+  function chartJenisUnit(u, sd) {
+    var J = B.D.jenis[u], hp = window.innerWidth < 700, W = hp ? 380 : 520, H = hp ? 250 : 280, P = { l: 40, r: 8, t: 22, b: 28 }, w = W - P.l - P.r, h = H - P.t - P.b, n = sd + 1, bw = w / Math.max(n, 6), mx = 0, i;
+    for (i = 0; i <= sd; i++) { var t = B.JN.reduce(function (a, j) { return a + (J[j][i] || 0); }, 0); if (t > mx) mx = t; }
+    var sk = B.nice(mx * 1.1), s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="kb-chart">';
+    for (i = 0; i <= sk.n; i++) { var y = P.t + h - h * i / sk.n; s += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y + '" y2="' + y + '" stroke="#EEF2F6"/><text x="' + (P.l - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11.5" fill="#7D8FA0">' + B.fx(sk.mx * i / sk.n) + '</text>'; }
+    for (i = 0; i <= sd; i++) { var y0 = P.t + h, x = P.l + i * bw + bw * .17, tot = 0;
+      B.JN.forEach(function (j, ji) { var v = J[j][i] || 0; if (!v) return; tot += v; var hh = v / sk.mx * h; y0 -= hh; s += '<rect class="kb-col" x="' + x + '" y="' + y0 + '" width="' + bw * .66 + '" height="' + hh + '" fill="' + B.JW[ji] + '" style="--d:' + i * 40 + 'ms"><title>' + B.BLN[i] + ' · ' + j + ': ' + B.fx(v) + '</title></rect>'; });
+      s += '<text x="' + (x + bw * .33) + '" y="' + (y0 - 6) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#132C42">' + B.fx(tot) + '</text>';
+      s += '<text x="' + (x + bw * .33) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="#4A5F73">' + B.BL[i] + '</text>'; }
+    return s + '</svg>'; }
+  function tabelJenisUnit(u, sd) { var J = B.D.jenis[u];
+    var r = '<div class="opw-sc"><table class="kb-t opg-t"><thead><tr><th>Bulan</th>' + B.JN.map(function (j, i) { return '<th><i class="opw-dt" style="background:' + B.JW[i] + '"></i>' + j + '</th>'; }).join('') + '<th>Total</th></tr></thead><tbody>';
+    for (var i = 0; i <= sd; i++) { var t = 0; r += '<tr><td>' + B.BL[i] + '</td>' + B.JN.map(function (j) { var v = J[j][i] || 0; t += v; return '<td' + (v ? '' : ' class="opw-0"') + '>' + B.fx(v) + '</td>'; }).join('') + '<td><b>' + B.fx(t) + '</b></td></tr>'; }
+    var tt = totJ(u, sd); return r + '<tr class="kb-tot"><td>Jumlah</td>' + tt.map(function (v) { return '<td>' + B.fx(v) + '</td>'; }).join('') + '<td><b>' + B.fx(tt.reduce(function (a, b) { return a + b; }, 0)) + '</b></td></tr></tbody></table></div>'; }
+  function subJenis(sd, ju) {
+    var rows = B.UP.map(function (x) { var t = totJ(x, sd); return { u: x, t: t, n: t.reduce(function (a, b) { return a + b; }, 0) }; }).sort(function (a, b) { return b.n - a.n; }), mxn = rows[0].n || 1;
+    var ut = totJ('UIW', sd), un = ut.reduce(function (a, b) { return a + b; }, 0);
+    var kiri = '<div class="opg-uiw opg-row' + (ju === 'UIW' ? ' on' : '') + '" data-ju="UIW" role="button" tabindex="0"><span>UIW MMU</span><div class="opg-st" style="width:100%">' + ut.map(function (v, i) { return v ? '<i style="flex:' + v + ';background:' + B.JW[i] + '">' + (v / un > .07 ? B.fx(v) : '') + '</i>' : ''; }).join('') + '</div><b>' + B.fx(un) + '</b></div>' +
+      rows.map(function (r) { return '<div class="opg-row' + (r.u === ju ? ' on' : '') + '" data-ju="' + r.u + '" role="button" tabindex="0"><span>' + r.u + '</span><div class="opg-tr"><div class="opg-st" style="width:' + (r.n / mxn * 100).toFixed(1) + '%">' + r.t.map(function (v, i) { return v ? '<i style="flex:' + v + ';background:' + B.JW[i] + '">' + (v / mxn > .09 ? B.fx(v) : '') + '</i>' : ''; }).join('') + '</div></div><b>' + B.fx(r.n) + '</b></div>'; }).join('');
+    var jt = totJ(ju, sd), jn = jt.reduce(function (a, b) { return a + b; }, 0);
+    var kanan = '<div class="opg-dt"><h4>Jenis gangguan per bulan · ' + B.nama(ju) + '</h4><p class="kb-q">Januari s.d. ' + B.BLN[sd] + ': ' + B.fx(jn) + ' kali (' + B.JN.map(function (j, i) { return j.toLowerCase() + ' ' + B.fx(jt[i]); }).join(', ') + ').</p>' + chartJenisUnit(ju, sd) + tabelJenisUnit(ju, sd) + '</div>';
+    return '<div class="opg-bar">' + selBulan(sd) + '<p class="kb-q opg-h">Klik unit untuk melihat jenis gangguan per bulan.</p></div><div class="opg-2"><div class="opg-ki">' + kiri +
+      '<div class="kb-lg">' + B.JN.map(function (j, i) { return '<span><b style="background:' + B.JW[i] + '"></b>' + j + '</span>'; }).join('') + '</div></div>' + kanan + '</div>'; }
+  function isiGangguan(u) { var g2 = s.gt === 'jen';
+    return '<div class="opg-tabs" role="tablist"><button type="button" role="tab" data-gt="bul" aria-selected="' + !g2 + '"' + (g2 ? '' : ' class="on"') + '>Gangguan penyulang per bulan</button><button type="button" role="tab" data-gt="jen" aria-selected="' + g2 + '"' + (g2 ? ' class="on"' : '') + '>Jenis gangguan UP3</button></div>' +
+      '<div class="kb-card opg-c" data-k="gg">' + (g2 ? subJenis(s.sd == null || s.sd > B.M ? B.M : s.sd, s.ju || 'UIW') : subBulan(u)) + '</div>'; }
+  function bagianGangguan(u) { return '<div id="opg">' + isiGangguan(u) + '</div>'; }
+  function gambarGangguan() { var el = document.getElementById('opg'); if (!el) return; el.innerHTML = isiGangguan(s.u); el.classList.remove('kb-go'); B.animasi(el); }
   function bagianKpi(k, u) { var M = B.M, nm = u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u, mode = k === 'rn' ? 'kum' : 'bul';
     var kanan = k === 'rpt' ? '<div class="kb-card"><h3>RPT per UP3</h3><p class="kb-q">Kumulatif s.d. ' + B.BLN[M] + ', makin pendek makin baik.</p>' + rptUP3() + '</div>'
       : k === 'rn' ? '<div class="kb-card"><h3>Rating negatif per UP3</h3><p class="kb-q">Jumlah s.d. ' + B.BLN[M] + ' dibanding kuota target.</p>' + rnUP3() + '</div>'
@@ -227,12 +278,17 @@
     render(); }
   root.addEventListener('click', function (e) {
     if (!B) return;
+    var gt = e.target.closest('[data-gt]'); if (gt) { s.gt = gt.getAttribute('data-gt'); gambarGangguan(); return; }
+    var ju = e.target.closest('[data-ju]'); if (ju) { s.ju = ju.getAttribute('data-ju'); gambarGangguan(); var dt = window.innerWidth <= 820 && root.querySelector('.opg-dt'); if (dt) dt.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var c = e.target.closest('.kb-chip'); if (c) { dash.setParams({ up3_oph: c.getAttribute('data-u') }); return; }
     var t = e.target.closest('[data-ok]'); if (t) { var ok = t.getAttribute('data-ok'); dash.setParams({ oph_kpi: s.k === ok ? '' : ok }); return; }
     var k = e.target.closest('.kb-click'); if (!k) return;
     if (k.dataset.jenis) { B.bukaJenis(+k.dataset.m); return; }
     if (k.dataset.m != null && k.closest('[data-k]')) B.bukaBulan(k.closest('[data-k]').dataset.k, +k.dataset.m);
     else if (k.dataset.unit) B.bukaUnit(k.dataset.kk || 'gg', k.dataset.unit); });
+  root.addEventListener('change', function (e) { var sl = e.target.closest('[data-opg]'); if (!sl || !B) return;
+    if (sl.getAttribute('data-opg') === 'u') dash.setParams({ up3_oph: sl.value }); else { s.sd = +sl.value; gambarGangguan(); } });
+  root.addEventListener('keydown', function (e) { var r = e.target.closest('[data-ju]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
   document.addEventListener('click', function (e) { var b = e.target.closest('.opw-jm'); if (b && B) B.bukaJenis(+b.getAttribute('data-jm')); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.getElementById('kb-laci'); if (o) o.classList.remove('on'); } });
   window.addEventListener('resize', function () { gambar(); });

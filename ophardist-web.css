@@ -79,3 +79,24 @@
   .opk-bar{grid-template-columns:64px minmax(0,1fr) 44px;gap:8px}.opk-bar small{display:none}
   .opk-rnr{grid-template-columns:62px minmax(0,1fr) 34px 64px;gap:6px}.opk-rnr .kb-pil{font-size:11.5px;padding-left:4px;padding-right:4px}.opk-dots i{width:11px;height:11px}
   .opk-sc .o3-m{font-size:12px;border-spacing:3px}.opk-sc .o3-cell{padding:7px 1px;font-size:11px}.opk-sc .o3-m th{font-size:10.5px}.opk-sc .o3-m td:first-child{font-size:12px}}
+/* 6 Des 2026: rincian gangguan penyulang dua sub-tab (Gangguan per bulan, Jenis gangguan UP3) */
+.opg-tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:-1px;flex-wrap:wrap}
+.opg-tabs button{all:unset;cursor:pointer;padding:10px 18px;font-size:15px;font-weight:600;color:var(--ink2);border-radius:12px 12px 0 0;border:1px solid transparent;border-bottom:none;margin-bottom:-2px}
+.opg-tabs button.on{background:#fff;color:#216279;border-color:var(--line);box-shadow:inset 0 3px 0 #2E75B6}
+.opg-tabs button:focus-visible{outline:2px solid #2E75B6}
+.opg-c{border-top-left-radius:0}
+.opg-bar{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.opg-sel{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.opg-sel select{font:inherit;font-size:15px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);padding:8px 34px 8px 12px;border:1px solid #C9D6E2;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23216279' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;min-width:210px;cursor:pointer}
+.opg-ks{display:flex;gap:10px;flex-wrap:wrap}.opg-ks>div{background:#F5F8FB;border-radius:12px;padding:8px 14px;min-width:120px}
+.opg-ks small{display:block;font-size:12px;color:var(--ink3)}.opg-ks b{font-size:20px;font-weight:700}.opg-ks em{display:block;font-style:normal;font-size:12px;color:var(--ink2)}
+.opg-ks .opg-dn b{color:#2E9D5B}.opg-ks .opg-up b{color:#D64541}
+.opg-h{margin:0}
+.opg-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.opg-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:14.5px}
+.opg-row:hover{background:#F5F8FB}.opg-row.on{background:#EAF3FB;box-shadow:inset 3px 0 0 #2E75B6}.opg-row b{text-align:right}
+.opg-uiw{margin-bottom:6px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;padding-bottom:10px;font-weight:600}
+.opg-st{display:flex;height:24px;border-radius:6px;overflow:hidden}.opg-st i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:600;color:#132C42;min-width:0}
+.opg-dt{border-left:1px solid var(--line);padding-left:22px}.opg-dt h4{margin:0 0 2px;font-size:16px}
+.opg-t td,.opg-t th{text-align:right}.opg-t td:first-child,.opg-t th:first-child{text-align:left}
+@media (max-width:820px){.opg-2{grid-template-columns:minmax(0,1fr)}.opg-tabs{flex-wrap:nowrap}.opg-tabs button{flex:1;text-align:center;font-size:13.5px;padding:9px 8px}.opg-ks{display:grid;grid-template-columns:1fr 1fr;width:100%}.opg-ks b{font-size:18px}.opg-dt{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:16px}.opg-ks>div{min-width:0}.opg-sel select{min-width:0;width:100%}.opg-sel{flex:1 1 100%}.opg-row{grid-template-columns:70px 1fr 46px}}
