@@ -129,9 +129,10 @@
     if (mode === 'jenis') return '<div class="kb-lg">' + JN.map(function (j, i) { return '<span><b style="background:' + JW[i] + '"></b>' + j + '</span>'; }).join('') + '<span><b class="t"></b>' + 'Target' + '</span></div>';
     return '<div class="kb-lg"><span><b style="background:' + K[k].w + '"></b>' + (mode === 'bul' ? 'Realisasi per bulan' : 'Realisasi kumulatif') + '</span>' + (mode === 'bul' ? '<span><b style="background:' + C.salmon + '"></b>Melebihi target bulan itu</span>' : '') + '<span><b class="t"></b>' + 'Target' + '</span></div>'; }
 
-  function laci(judul, sub, html) {
+  function laci(judul, sub, html, pop) {
     var o = document.getElementById('kb-laci'); if (!o) { o = document.createElement('div'); o.id = 'kb-laci'; document.body.appendChild(o);
       o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('.kb-x')) o.classList.remove('on'); }); }
+    o.classList.toggle('opg-pop', !!pop);
     o.innerHTML = '<div class="kb-lc"><div class="kb-lh"><div><h3>' + judul + '</h3><p>' + sub + '</p></div><button class="kb-x" type="button" aria-label="Tutup">×</button></div><div class="kb-lb">' + html + '</div></div>';
     requestAnimationFrame(function () { o.classList.add('on'); animasi(o); }); }
   function komposisi(u) { var J = D.jenis[u], t = JN.map(function (j) { var s = 0; for (var i = 0; i <= M; i++) s += J[j][i] || 0; return s; }), tot = t.reduce(function (a, b) { return a + b; }, 0);
@@ -174,7 +175,7 @@
   }
   function kepala(sub) { return '<div class="kb-head"><div><h2>Kinerja Ophardist 2026</h2><p>' + sub + '</p></div><div class="kb-ups"><a class="kp-upbtn" href="' + SAIDI + '" target="_blank" rel="noopener noreferrer">SAIDI SAIFI <span aria-hidden="true">↗</span></a><a class="kp-upbtn" href="' + APKT + '" target="_blank" rel="noopener noreferrer">Gangguan APKT <span aria-hidden="true">↗</span></a>' + (B && B.K.rpt ? '<a class="kp-upbtn" href="' + RPTRN + '" target="_blank" rel="noopener noreferrer">RPT &amp; Rating Negatif <span aria-hidden="true">↗</span></a>' : '') + '</div></div>'; }
 
-  var B = null, s = { u: 'UIW', k: '', sd: null, ju: 'UIW' }, jejak = '';
+  var B = null, s = { u: 'UIW', k: '', sd: null }, jejak = '';
   var PENDEK = { saidi: 'SAIDI', saifi: 'SAIFI', gg: 'Penurunan gangguan', rpt: 'RPT', rn: 'Rating negatif' };
   var SKALA = '<div class="kb-lg"><span><b style="background:#2E9D5B"></b>≥ 100%</span><span><b style="background:#FFC000"></b>95 s.d. &lt; 100%</span><span><b style="background:#F4625E"></b>&lt; 95%</span></div>';
   function matriks() {
@@ -197,7 +198,7 @@
   /* 6 Des 2026 (permintaan Zuhal): rincian Penurunan gangguan disusun ulang menjadi dua card terpisah.
      1) Gangguan per bulan: kolom total per bulan (sumbu kiri), garis kumulatif dan Target kumulatif = realisasi 2025 (sumbu kanan), dropdown unit.
         Target UIW = baris Realisasi 2025 kumulatif; target UP3 = baris Target (kumulatif) sheet PENURUNAN GANGGUAN.
-     2) Jenis gangguan UP3: jenis kumulatif per UP3 s.d. bulan pilihan (dropdown); klik unit = jenis gangguan per bulan unit itu. */
+     2) Analisis jenis gangguan kumulatif per UP3 s.d. bulan pilihan (dropdown); klik unit = pop up jenis gangguan per bulan unit itu (6 Des, Zuhal: pop up saja). */
   function tgtKum(u) { return u === 'UIW' ? B.D.r25 : B.g('gg', u).tgt; }
   function selUnit(u) { return '<label class="opg-sel"><span>Unit</span><select data-opg="u">' + ['UIW'].concat(B.UP).map(function (x) { return '<option value="' + x + '"' + (x === u ? ' selected' : '') + '>' + (x === 'UIW' ? 'UIW MMU (semua UP3)' : 'UP3 ' + x) + '</option>'; }).join('') + '</select></label>'; }
   function selBulan(m) { var r = ''; for (var i = 0; i <= B.M; i++) r += '<option value="' + i + '"' + (i === m ? ' selected' : '') + '>s.d. ' + B.BLN[i] + '</option>'; return '<label class="opg-sel"><span>Periode</span><select data-opg="sd">' + r + '</select></label>'; }
@@ -225,7 +226,7 @@
     return s + '</svg>'; }
   function subBulan(u) { var M = B.M, d = B.g('gg', u), tk = tgtKum(u), kum = d.kum[M], t = tk[M], sel = t != null ? kum - t : null;
     var ket = sel == null ? '' : sel <= 0 ? 'lebih rendah ' + B.fx(-sel) + ' kali (' + B.fx(-sel / t * 100, 1) + '%)' : 'lebih tinggi ' + B.fx(sel) + ' kali (' + B.fx(sel / t * 100, 1) + '%)';
-    return '<div class="opg-bar">' + selUnit(u) + '<div class="opg-ks"><div><small>Gangguan ' + B.BLN[M] + '</small><b>' + B.fx(d.bul[M]) + '</b></div><div><small>Kumulatif s.d. ' + B.BLN[M] + '</small><b>' + B.fx(kum) + '</b></div><div><small>Target (realisasi 2025)</small><b>' + B.fx(t) + '</b></div><div class="' + (sel != null && sel > 0 ? 'opg-up' : 'opg-dn') + '"><small>Dibanding target</small><b>' + (sel == null ? '—' : (sel > 0 ? '▲ ' : '▼ ') + B.fx(Math.abs(sel))) + '</b><em>' + ket + '</em></div></div></div>' +
+    return '<div class="opg-bar">' + selUnit(u) + '<div class="opg-ks"><div><small>Gangguan ' + B.BLN[M] + '</small><b>' + B.fx(d.bul[M]) + '</b></div><div><small>Kumulatif s.d. ' + B.BLN[M] + '</small><b>' + B.fx(kum) + '</b></div><div><small>Target (realisasi 2025)</small><b>' + B.fx(t) + '</b></div><div class="opg-cap" style="--c:' + B.st(d.cap[M]) + '"><small>Capaian</small><b>' + B.pc(d.cap[M]) + '</b>' + (u === 'UIW' ? '<em>turun ' + B.fx(d.pct[M], 2) + '% · target turun 5%</em>' : '<em>2 − realisasi ÷ target</em>') + '</div>' + '<div class="' + (sel != null && sel > 0 ? 'opg-up' : 'opg-dn') + '"><small>Dibanding target</small><b>' + (sel == null ? '—' : (sel > 0 ? '▲ ' : '▼ ') + B.fx(Math.abs(sel))) + '</b><em>' + ket + '</em></div></div></div>' +
       chartBulan(u) + '<div class="kb-lg"><span><b style="background:#9CD3E2"></b>Gangguan per bulan (sumbu kiri)</span><span><b style="background:' + B.C.petrol + ';height:4px;vertical-align:3px;width:16px"></b>Kumulatif (sumbu kanan)</span><span><b class="t"></b>Target kumulatif = realisasi 2025 (sumbu kanan)</span></div>'; }
   function totJ(u, sd) { return B.JN.map(function (j) { var a = 0; for (var i = 0; i <= sd; i++) a += B.D.jenis[u][j][i] || 0; return a; }); }
   function chartJenisUnit(u, sd) {
@@ -242,18 +243,22 @@
     var r = '<div class="opw-sc"><table class="kb-t opg-t"><thead><tr><th>Bulan</th>' + B.JN.map(function (j, i) { return '<th><i class="opw-dt" style="background:' + B.JW[i] + '"></i>' + j + '</th>'; }).join('') + '<th>Total</th></tr></thead><tbody>';
     for (var i = 0; i <= sd; i++) { var t = 0; r += '<tr><td>' + B.BL[i] + '</td>' + B.JN.map(function (j) { var v = J[j][i] || 0; t += v; return '<td' + (v ? '' : ' class="opw-0"') + '>' + B.fx(v) + '</td>'; }).join('') + '<td><b>' + B.fx(t) + '</b></td></tr>'; }
     var tt = totJ(u, sd); return r + '<tr class="kb-tot"><td>Jumlah</td>' + tt.map(function (v) { return '<td>' + B.fx(v) + '</td>'; }).join('') + '<td><b>' + B.fx(tt.reduce(function (a, b) { return a + b; }, 0)) + '</b></td></tr></tbody></table></div>'; }
-  function subJenis(sd, ju) {
+  function subJenis(sd) {
     var rows = B.UP.map(function (x) { var t = totJ(x, sd); return { u: x, t: t, n: t.reduce(function (a, b) { return a + b; }, 0) }; }).sort(function (a, b) { return b.n - a.n; }), mxn = rows[0].n || 1;
     var ut = totJ('UIW', sd), un = ut.reduce(function (a, b) { return a + b; }, 0);
-    var kiri = '<div class="opg-uiw opg-row' + (ju === 'UIW' ? ' on' : '') + '" data-ju="UIW" role="button" tabindex="0"><span>UIW MMU</span><div class="opg-st" style="width:100%">' + ut.map(function (v, i) { return v ? '<i style="flex:' + v + ';background:' + B.JW[i] + '">' + (v / un > .07 ? B.fx(v) : '') + '</i>' : ''; }).join('') + '</div><b>' + B.fx(un) + '</b></div>' +
-      rows.map(function (r) { return '<div class="opg-row' + (r.u === ju ? ' on' : '') + '" data-ju="' + r.u + '" role="button" tabindex="0"><span>' + r.u + '</span><div class="opg-tr"><div class="opg-st" style="width:' + (r.n / mxn * 100).toFixed(1) + '%">' + r.t.map(function (v, i) { return v ? '<i style="flex:' + v + ';background:' + B.JW[i] + '">' + (v / mxn > .09 ? B.fx(v) : '') + '</i>' : ''; }).join('') + '</div></div><b>' + B.fx(r.n) + '</b></div>'; }).join('');
-    var jt = totJ(ju, sd), jn = jt.reduce(function (a, b) { return a + b; }, 0);
-    var kanan = '<div class="opg-dt"><h4>Jenis gangguan per bulan · ' + B.nama(ju) + '</h4><p class="kb-q">Januari s.d. ' + B.BLN[sd] + ': ' + B.fx(jn) + ' kali (' + B.JN.map(function (j, i) { return j.toLowerCase() + ' ' + B.fx(jt[i]); }).join(', ') + ').</p>' + chartJenisUnit(ju, sd) + tabelJenisUnit(ju, sd) + '</div>';
-    return '<div class="opg-bar">' + selBulan(sd) + '<p class="kb-q opg-h">Klik unit untuk melihat jenis gangguan per bulan.</p></div><div class="opg-2"><div class="opg-ki">' + kiri +
-      '<div class="kb-lg">' + B.JN.map(function (j, i) { return '<span><b style="background:' + B.JW[i] + '"></b>' + j + '</span>'; }).join('') + '</div></div>' + kanan + '</div>'; }
-  function kartuJenis() { return '<h3>Jenis gangguan UP3</h3>' + subJenis(s.sd == null || s.sd > B.M ? B.M : s.sd, s.ju || 'UIW'); }
+    function pr(v, n) { return n ? B.fx(v / n * 100) + '%' : '—'; }
+    var head = '<div class="opg-row opg-hd"><span>Unit</span><span>Komposisi jenis gangguan</span>' + B.JN.map(function (j, i) { return '<span class="opg-n"><i class="opw-dt" style="background:' + B.JW[i] + '"></i>' + j + '</span>'; }).join('') + '<b class="opg-n" style="color:inherit;font-weight:600">Total</b></div>';
+    function baris(u, t, n, w, uiw) { return '<div class="opg-row' + (uiw ? ' opg-uiw' : '') + '" data-ju="' + u + '" role="button" tabindex="0" title="Klik untuk jenis gangguan per bulan"><span>' + (uiw ? 'UIW MMU' : u) + '</span><div class="opg-tr"><div class="opg-st" style="width:' + w + '%">' + t.map(function (v, i) { return v ? '<i style="flex:' + v + ';background:' + B.JW[i] + '"></i>' : ''; }).join('') + '</div></div>' +
+      t.map(function (v) { return '<span class="opg-n' + (v ? '' : ' opw-0') + '">' + B.fx(v) + '<small>' + pr(v, n) + '</small></span>'; }).join('') + '<b class="opg-n">' + B.fx(n) + ' ›</b></div>'; }
+    return '<div class="opg-bar">' + selBulan(sd) + '<p class="kb-q opg-h">Klik unit untuk melihat jenis gangguan per bulan.</p></div><div class="opw-sc"><div class="opg-tb">' + head + baris('UIW', ut, un, 100, true) +
+      rows.map(function (r) { return baris(r.u, r.t, r.n, (r.n / mxn * 100).toFixed(1)); }).join('') + '</div></div>' +
+      '<div class="kb-lg">' + B.JN.map(function (j, i) { return '<span><b style="background:' + B.JW[i] + '"></b>' + j + '</span>'; }).join('') + '</div>'; }
+  function popJenis(u) { var sd = s.sd == null || s.sd > B.M ? B.M : s.sd, jt = totJ(u, sd), jn = jt.reduce(function (a, b) { return a + b; }, 0);
+    B.laci('Jenis gangguan per bulan · ' + B.nama(u), 'Januari s.d. ' + B.BLN[sd] + ' 2026: ' + B.fx(jn) + ' kali (' + B.JN.map(function (j, i) { return j.toLowerCase() + ' ' + B.fx(jt[i]); }).join(', ') + ')',
+      chartJenisUnit(u, sd) + '<div class="kb-lg">' + B.JN.map(function (j, i) { return '<span><b style="background:' + B.JW[i] + '"></b>' + j + '</span>'; }).join('') + '</div>' + tabelJenisUnit(u, sd), true); }
+  function kartuJenis() { return '<h3>Analisis jenis gangguan kumulatif</h3>' + subJenis(s.sd == null || s.sd > B.M ? B.M : s.sd); }
   function bagianGangguan(u) {
-    return '<div class="kb-card opg-c" data-k="gg"><h3>Gangguan penyulang per bulan</h3>' + subBulan(u) + '</div>' +
+    return '<div class="kb-card opg-c" data-k="gg"><h3>Pencapaian kumulatif gangguan penyulang</h3>' + subBulan(u) + '</div>' +
       '<div class="kb-card opg-c" id="opg-j">' + kartuJenis() + '</div>'; }
   function gambarGangguan() { var el = document.getElementById('opg-j'); if (!el) return; el.innerHTML = kartuJenis(); el.classList.remove('kb-go'); B.animasi(el); }
   function bagianKpi(k, u) { var M = B.M, nm = u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u, mode = k === 'rn' ? 'kum' : 'bul';
@@ -281,7 +286,7 @@
     render(); }
   root.addEventListener('click', function (e) {
     if (!B) return;
-    var ju = e.target.closest('[data-ju]'); if (ju) { s.ju = ju.getAttribute('data-ju'); gambarGangguan(); var dt = window.innerWidth <= 820 && root.querySelector('.opg-dt'); if (dt) dt.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    var ju = e.target.closest('[data-ju]'); if (ju) { popJenis(ju.getAttribute('data-ju')); return; }
     var c = e.target.closest('.kb-chip'); if (c) { dash.setParams({ up3_oph: c.getAttribute('data-u') }); return; }
     var t = e.target.closest('[data-ok]'); if (t) { var ok = t.getAttribute('data-ok'); dash.setParams({ oph_kpi: s.k === ok ? '' : ok }); return; }
     var k = e.target.closest('.kb-click'); if (!k) return;
