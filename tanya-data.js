@@ -9,7 +9,8 @@
    18 Nov 2026: OP03/OP04 diganti KPI penurunan gangguan penyulang (OP05) dari sheet PENURUNAN GANGGUAN, rincian menurut jenis.
    6 Des 2026: lebih pintar tanpa AI (jawabCerdas): tahan salah ketik dan singkatan, "bulan lalu/bulan ini", pertanyaan lanjutan memakai
    konteks pertanyaan sebelumnya, sapaan, saran pertanyaan lanjutan dan "mungkin maksud Anda"; cakupan baru MDU (window.__MDU),
-   AO per PRK (ao_rincian) dan rapor semua UP3. */
+   AO per PRK (ao_rincian) dan rapor semua UP3; kontrak AI/AO per nomor kontrak, pekerjaan atau pelaksana dan progres per kontrak
+   (ai_kontrak dan window.__AOK dari ao-kontrak-data.js). */
 (function(){
   'use strict';
   if (window.__tanyaData) return; window.__tanyaData = true;
@@ -1143,7 +1144,7 @@
       sumber:'LKAI 2026, Monitoring AO, spreadsheet Laporan Kinerja EPM 2026, spreadsheet SAIDI SAIFI 2026, sheet PENURUNAN GANGGUAN dan sheet HEALTH INDEX.',
       tautan:[{label:'Anggaran', params:{hal:'ai', up3_ai:AIU[u] || u}}].concat(UP3.indexOf(u) >= 0 ? [{label:'EPM', params:{hal:'EPM', up3_epm:u}}, {label:'Ophardist', params:{hal:'Ophardist', up3_kin:u}}, hiLink(u, null, null, 'Health index')] : [])});
   }
-  var CONTOH = ['Berapa serapan AI Ambon?', 'Program AI dengan serapan terendah', 'Kontrak AI yang lewat tanggal selesai', 'AO per PRK Ambon', 'Anggaran Transmisi', 'Rapor semua UP3', 'MDU belum tiba',
+  var CONTOH = ['Berapa serapan AI Ambon?', 'Program AI dengan serapan terendah', 'Kontrak AI yang lewat tanggal selesai', 'AO per PRK Ambon', 'Progres kontrak AO Ambon', 'Kontrak pemetaan aset Tual', 'Anggaran Transmisi', 'Rapor semua UP3', 'MDU belum tiba',
     'Susut Tobelo Oktober', 'P2TL Ternate per bulan', 'SAIDI Ambon September', 'Penurunan gangguan Masohi', 'Kinerja Scadatel', 'Penyulang kronis', 'Penyebab gangguan Sofifi',
     'Panjang JTM ULP Weda', 'Apa yang perlu perhatian?', 'Sumber data dan cara update', 'Kapan data diperbarui?'];
   function jwbBantuan(awal){
@@ -1151,6 +1152,7 @@
       isi:'<p>' + (awal ? 'Saya menjawab dari data yang tampil di dashboard ini, tanpa AI, dengan mengenali kata kunci. ' : 'Coba sebut topik dan unitnya, misalnya "serapan AI Ambon" atau "susut Masohi Oktober". ') + 'Salah ketik dan singkatan (brp, yg, bln) tetap saya coba pahami, dan pertanyaan lanjutan seperti "bagaimana dengan Tobelo?" atau "per bulannya?" memakai konteks pertanyaan sebelumnya. Topik yang bisa ditanyakan:</p>' +
         ul(['<b>Anggaran Investasi</b> (AI Distribusi): pagu, terkontrak, terbayar per unit; per program; daftar kontrak belum dibayar, lewat tanggal, meluncur atau fisik 0%',
             '<b>Anggaran Operasi</b> (AO Distribusi): per unit, per kegiatan atau per PRK, sisa, prognosa; PRK yang melebihi pagu (AI dan AO)',
+            '<b>Kontrak AI dan AO</b>: cari dengan nomor kontrak (misalnya "kontrak 0046.SPK"), nama pekerjaan atau pelaksana; progres per kontrak per unit',
             '<b>MDU</b> (Rensisdist): PO per user Rendis/EPM dan per UP3, status bayar, material belum tiba, lewat SLA, per jenis material (trafo, kabel, meter, tiang)',
             '<b>Anggaran Transmisi</b> (AO dan AI)',
             '<b>EPM</b>: susut, penggantian meter (termasuk alasannya), P2TL; sebut nama bulan atau "per bulan"',
@@ -1347,13 +1349,13 @@
     var now = new Date(), b = now.getMonth(), lalu = (b + 11) % 12;
     return s.replace(/\bbulan (lalu|kemarin|sebelumnya)\b/gi, BLN[lalu]).replace(/\bbulan ini\b/gi, BLN[b]);
   }
-  var TOPIK = /(\sai\s|\sao\s|investasi|operasi|anggaran|pagu|serapan|penyerapan|terbayar|terkontrak|kontrak|program|kegiatan|\sprk\s|prognosa|susut|losses|meter|\sgm\s|p2tl|pelanggaran|saidi|saifi|gangguan|penyulang|health|kronis|sakit|gardu|trafo|\sjtm\s|jaringan|tiang|switching|beban|aset|transmisi|scada|prosis|rensisdist|ophardist|\sepm\s|kinerja|\smdu\s|material|perhatian|ringkasan|rapor|keseluruhan|sumber|warna|diperbarui|kapan|tentang)/;
+  var TOPIK = /(\sai\s|\sao\s|investasi|operasi|anggaran|pagu|serapan|penyerapan|terbayar|terkontrak|kontrak|program|kegiatan|\sprk\s|prognosa|susut|losses|meter|\sgm\s|p2tl|pelanggaran|saidi|saifi|gangguan|penyulang|health|kronis|sakit|gardu|trafo|\sjtm\s|jaringan|tiang|switching|beban|aset|transmisi|scada|prosis|rensisdist|ophardist|\sepm\s|kinerja|\smdu\s|material|perhatian|ringkasan|rapor|keseluruhan|sumber|warna|diperbarui|kapan|tentang|\sspk\s|\sspbj\s|pelaksana|vendor)/;
   var LANJUT = /^\s*(bagaimana dengan|lalu bagaimana|kalau untuk|bagaimana|bgmn|gimana|kalau|kalo|lalu|terus|trus|dan|untuk|yang|lha|sedangkan|kemudian|lanjut)\b/i;
   var CTX = null;
   var NOKOREKSI = ['pelanggan', 'pelanggannya'];
   function kataAsing(q){ // kata isi yang tidak dikenali (bukan kosakata, bukan kata umum, bukan unit)
     var V = kosa();
-    return norm(q).trim().split(' ').filter(function(w){ return w.length >= 3 && !/\d/.test(w) && !V[w] && JANGAN.indexOf(w) < 0 && !LANJUT.test(w) && !/^(per|ulp|up3|uiw|up3b|up2k|epm|mdu|prk|jtm|lbs|fco|kva|kms|rc|nya|sla|apa)$/.test(w) &&
+    return norm(q).trim().split(' ').filter(function(w){ return w.length >= 3 && !/\d/.test(w) && !V[w] && JANGAN.indexOf(w) < 0 && !LANJUT.test(w) && !/^(per|ulp|up3|uiw|up3b|up2k|epm|mdu|prk|jtm|lbs|fco|kva|kms|rc|nya|sla|apa|spk|spbj|spbl|lol|loi|pj|no)$/.test(w) &&
       !BLNK.some(function(a){ return a.indexOf(w) >= 0; }); });
   }
   var SAPA = [[/^\s*(terima ?kasih|makasih|thanks|thank you|trims|tq)\b/i, 'Sama-sama. Silakan tanyakan data lain kapan saja.'],
@@ -1361,7 +1363,7 @@
     [/^\s*(siapa (kamu|anda)|kamu siapa|anda siapa)\b/i, 'Saya asisten Tanya Data. Saya membaca data yang sama dengan yang tampil di dashboard ini dan menjawabnya dengan aturan kata kunci, tanpa AI dan tanpa mengirim data ke luar halaman.'],
     [/^\s*(oke|ok|sip|siap|mantap|baik)\s*[.!]*\s*$/i, 'Baik. Ada data lain yang ingin dilihat?']];
   function topikKunci(t){
-    return /\smdu\s|material/.test(t) ? 'mdu' : /saidi|saifi|ophardist/.test(t) ? 'op' : /gangguan|penyulang|health|kronis/.test(t) ? 'hi' : /p2tl/.test(t) ? 'p2tl' : /meter|\sgm\s/.test(t) ? 'gm' : /susut/.test(t) ? 'susut' :
+    return /\smdu\s|material/.test(t) ? 'mdu' : /(\skontrak|\sspk\s|\sspbj\s|pelaksana|vendor)/.test(t) && !/belum (di)?bayar|lewat|meluncur/.test(t) ? 'kontrak' : /saidi|saifi|ophardist/.test(t) ? 'op' : /gangguan|penyulang|health|kronis/.test(t) ? 'hi' : /p2tl/.test(t) ? 'p2tl' : /meter|\sgm\s/.test(t) ? 'gm' : /susut/.test(t) ? 'susut' :
       /(\sao\s|operasi)/.test(t) ? 'ao' : /(\sai\s|investasi|kontrak|program)/.test(t) ? 'ai' : /anggaran|pagu|serapan|terbayar/.test(t) ? 'ang' : /transmisi|scada/.test(t) ? 'trs' :
       /gardu|trafo|\sjtm\s|tiang|aset|beban/.test(t) ? 'aset' : /rapor|perhatian|ringkasan|(semua|seluruh) (up3|unit)|keseluruhan/.test(t) ? 'umum' : null;
   }
@@ -1375,6 +1377,7 @@
       p2tl:['P2TL' + x + ' per bulan', 'Susut' + x, 'Ganti meter' + x],
       op:['SAIFI' + x, 'Penurunan gangguan' + x, 'Penyebab gangguan' + (x || ' Ambon')],
       hi:['Penyulang kronis' + x, 'Penyebab gangguan' + (x || ' Sofifi'), 'Penurunan gangguan' + x],
+      kontrak:['Progres kontrak AO' + x, 'Progres kontrak AI' + x, 'Kontrak AI belum dibayar' + x],
       mdu:['MDU belum tiba' + x, 'MDU trafo', 'MDU EPM'],
       trs:['Keberhasilan RC per bulan', 'Anggaran Transmisi', 'Rapor semua UP3'],
       aset:['Penyulang kronis' + x, 'Beban penyulang' + x, 'Panjang JTM' + (x || ' per UP3')],
@@ -1396,6 +1399,7 @@
   function jawabCerdas(raw){
     var asli = String(raw || '').trim();
     for (var i = 0; i < SAPA.length; i++) if (SAPA[i][0].test(asli)) return jawab({judul:SAPA[i][1], isi:'', chips:['Apa yang perlu perhatian?', 'Rapor semua UP3', 'Kapan data diperbarui?']});
+    RAW_ASLI = asli;
     var q = asli.toLowerCase(); SINONIM.forEach(function(s){ q = q.replace(s[0], s[1]); });
     q = bulanRelatif(q);
     var kr = koreksi(q); q = kr.teks;
@@ -1428,6 +1432,95 @@
     return o;
   }
 
+
+  /* ---------- N. Kontrak per nomor dan progres per kontrak (AI: ai_kontrak; AO: window.__AOK) ---------- */
+  var RAW_ASLI = '';
+  var PRO_AO = ['Terbayar', 'Pemberkasan pembayaran', 'Pelaksanaan pekerjaan', 'Proses pengadaan', 'Progres belum diisi'];
+  function proAO(r){ return r.pr === 'TERBAYAR' ? PRO_AO[0] : r.pr === 'PEMBERKASAN PEMBAYARAN' ? PRO_AO[1] : r.pr === 'PELAKSANAAN PEKERJAAN' ? PRO_AO[2] : (r.pr === 'LAKDAN' || r.st === 'BELUM TERKONTRAK') ? PRO_AO[3] : PRO_AO[4]; }
+  function cariNomor(raw){
+    var m = /\b(\d{2,4})\s*[.\/]?\s*(spk|spbj|pj|spbl|lol|loi|sp|spp|kr)\b[^\s,;?]*/i.exec(raw) || /\b(spk|spbj|pj|spbl|lol|loi)\s*(?:no\.?|nomor)?\s*(\d{2,4})\b/i.exec(raw);
+    if (m) { var d = /^\d/.test(m[1]) ? m[1] : m[2], ty = /^\d/.test(m[1]) ? m[2] : m[1], full = key(m[0]);
+      return {d:('0000' + d).slice(-4), ty:ty.toUpperCase(), full:full.length > 10 ? full : null}; }
+    var n = /(?:nomor|no\.?)\s*(?:kontrak|spk|po)?\s*:?\s*(\d{2,4})\b/i.exec(raw) || /\bkontrak\s+(\d{3,4})\b/i.exec(raw);
+    return n ? {d:('0000' + n[1]).slice(-4), ty:null, full:null} : null;
+  }
+  function cocokNomor(no, c){
+    var k = key(no); if (!k) return false;
+    if (c.full && k.indexOf(c.full) === 0) return true;
+    var d = k.replace(/^0+/, ''), cd = c.d.replace(/^0+/, ''); // nomor di sheet kadang tanpa nol di depan
+    if (!(k.indexOf(c.d) === 0 || d.indexOf(cd) === 0 && !/^\d/.test(d.slice(cd.length)))) return false;
+    return !c.ty || k.slice(0, 12).indexOf(c.ty) >= 0;
+  }
+  function kataCari(raw){
+    var buang = /^(kontrak|progres|progress|status|nomor|nilai|pekerjaan|daftar|rincian|detail|per|semua|anggaran|investasi|operasi|sudah|belum|dimana|posisi|tahap|bagaimana|berapa|apakah|cari|carikan|tolong|lihat|vendor|pelaksana|rekanan|penyedia|mana|yang|dengan|untuk|dari|kontraknya|progresnya)$/;
+    return norm(raw).trim().split(' ').filter(function(w){ return w.length >= 4 && !buang.test(w) && JANGAN.indexOf(w) < 0 && UP3.indexOf(judulN(w)) < 0 && !/^(ai|ao|uiw|up3|up3b|ulp|lkai|spk|spbj)$/.test(w); });
+  }
+  function semuaKontrak(jenis, us){
+    var L = [];
+    if (jenis !== 'ao') (opt('ai_kontrak') || []).forEach(function(r){ if (r.jenis === 'Semua' && (!us.length || us.indexOf(r.unit) >= 0 || us.indexOf(AIU[r.unit] || r.unit) >= 0))
+      L.push({j:'AI', u:r.unit, ur:r.pekerjaan, no:r.no_kontrak || '', v:r.pelaksana || '', n:r.nilai_rp || (r.nilai_jt || 0) * 1e6, pr:r.progres || 'Belum diisi', grp:r.kelompok || '', ak:r.tgl_selesai || '', lewat:r.lewat_tgl_selesai === 'ya', ket:(r.status || '') + (r.terbayar_jt != null ? ', terbayar Rp' + nf(r.terbayar_jt, 1) + ' juta' : '') + (r.rencana ? ', rencana bayar ' + r.rencana : ''), prk:r.prk || '', prog:r.program || ''}); });
+    if (jenis !== 'ai' && window.__AOK) window.__AOK.k.forEach(function(r){ var uu = r.u === 'UP3B Maluku' ? 'UP3B' : r.u; if (!us.length || us.indexOf(uu) >= 0 || us.indexOf(r.u) >= 0)
+      L.push({j:'AO', u:r.u, ur:r.ur, no:r.no, v:r.v, n:r.n, pr:proAO(r), grp:proAO(r), ak:r.ak || r.ak_t || '', lewat:r.lewat, ket:(r.kel === 'MURNI' ? 'AO murni' : 'Hutang usaha') + (r.ren ? ', rencana bayar ' + r.ren : '') + (r.bln ? '; per bulan: ' + Object.keys(r.bln).map(function(b){ return b + ' ' + nf(r.bln[b] / 1e9, 2); }).join(', ') + ' (Rp miliar)' : ''), prk:r.prk, no_sah:r.no_sah}); });
+    return L;
+  }
+  function adaKontrakTeks(kata){
+    if (!kata.length) return false;
+    return semuaKontrak(null, []).some(function(x){ var s = (x.ur + ' ' + x.v + ' ' + (x.prog || '')).toLowerCase(); return kata.every(function(w){ return s.indexOf(w) >= 0; }); });
+  }
+  function kartuKontrak(x){
+    return '<div class="tq-kartu"><b>' + esc(x.ur) + '</b><br><small>' + x.j + ' Distribusi · ' + esc(x.u) + (x.prk ? ' · ' + esc(x.prk) : '') + '</small>' + ul([
+      'Nomor kontrak: <b>' + esc(x.no || '–') + '</b>', 'Pelaksana: ' + esc(x.v || '–'), 'Nilai: <b>Rp' + nf(x.n / 1e6, 1) + ' juta</b>' + (x.j === 'AO' ? ' (termasuk PPN)' : ''),
+      'Progres: <b>' + esc(x.pr) + '</b>' + (x.lewat ? ' · <span class="tq-merah">lewat tanggal akhir ' + esc(tgl(x.ak)) + '</span>' : x.ak ? ' · akhir kontrak ' + esc(/^\d{4}-/.test(x.ak) ? tgl(x.ak) : x.ak) : ''),
+      x.ket ? esc(x.ket.replace(/^, /, '')) : '']) + '</div>';
+  }
+  function jwbKontrak(t, units, nomor){
+    var jenis = /(\sao\s|operasi)/.test(t) && !/(\sai\s|investasi)/.test(t) ? 'ao' : /(\sai\s|investasi|lkai)/.test(t) && !/(\sao\s|operasi)/.test(t) ? 'ai' : null;
+    var us = units.map(function(u){ return u === 'UP3B' ? 'UP3B' : u; });
+    var L = semuaKontrak(jenis, us);
+    var srcAI = 'LKAI 2026 (rincian kontrak, posisi ' + tgl(((opt('ai_unit') || [])[0] || {}).posisi) + ')', srcAO = window.__AOK ? 'Monitoring AO 2026 Post 53 DIS, tabel rincian pekerjaan per unit (dibaca ' + tgl(window.__AOK.posisi) + ')' : '';
+    var src = (jenis === 'ai' ? srcAI : jenis === 'ao' ? srcAO : srcAI + '; ' + srcAO) + '.';
+    var link = function(j, u){ return j === 'AI' ? {label:'Lihat AI' + (u ? ' (' + u + ')' : ''), params:{hal:'ai', up3_ai:u ? (AIU[u] || u) : null}} : {label:'Lihat AO' + (u ? ' (' + u + ')' : ''), params:{hal:'ao', up3_ao:u ? (AOU[u] || u) : null, ao_kel:null}}; };
+    if (nomor) {
+      var H = L.filter(function(x){ return cocokNomor(x.no, nomor); });
+      if (!H.length && us.length) H = semuaKontrak(jenis, []).filter(function(x){ return cocokNomor(x.no, nomor); });
+      if (!H.length) return jawab({judul:'Kontrak nomor ' + esc(nomor.d + (nomor.ty ? ' ' + nomor.ty : '')), isi:'<p>Nomor kontrak itu tidak ditemukan di data ' + (jenis ? jenis.toUpperCase() : 'AI dan AO') + ' Distribusi. Coba tulis lengkap, misalnya "0046.SPK/DAN.01.03/F17000000/2026", atau cari dengan nama pekerjaan atau pelaksana.</p>', sumber:src});
+      return jawab({judul:H.length === 1 ? 'Kontrak ' + H[0].no : H.length + ' kontrak dengan nomor ' + nomor.d + (nomor.ty ? ' ' + nomor.ty : ''),
+        isi:(H.length > 1 ? '<p>Nomor yang sama dipakai di beberapa unit atau PRK. Tulis nomor lengkap atau sebut unitnya untuk mempersempit.</p>' : '') + H.slice(0, 6).map(kartuKontrak).join('') + (H.length > 6 ? '<p>' + (H.length - 6) + ' kontrak lain tidak ditampilkan.</p>' : ''),
+        sumber:src, tautan:H.slice(0, 2).map(function(x){ return link(x.j, x.u); })});
+    }
+    var kata = kataCari(RAW_ASLI || t);
+    if (kata.length) {
+      var sk = L.map(function(x){ var s = (x.ur + ' ' + x.v + ' ' + x.prog).toLowerCase(); return {x:x, s:kata.filter(function(w){ return s.indexOf(w) >= 0; }).length}; }).filter(function(o){ return o.s > 0; });
+      var mx = Math.max.apply(null, sk.map(function(o){ return o.s; }).concat([0]));
+      var H2 = sk.filter(function(o){ return o.s === mx; }).map(function(o){ return o.x; }).sort(function(a, b){ return b.n - a.n; });
+      if (H2.length) {
+        var sebagian = mx < kata.length;
+        var catSb = sebagian ? '<p>Tidak ada kontrak yang memuat semua kata "' + esc(kata.join(' ')) + '"' + (us.length ? ' di ' + esc(us.join(', ')) : '') + '; berikut yang paling mendekati.</p>' : '';
+        if (H2.length <= 2) return jawab({judul:'Kontrak: ' + kata.join(' '), isi:catSb + H2.map(kartuKontrak).join(''), sumber:src, tautan:H2.map(function(x){ return link(x.j, x.u); })});
+        return jawab({judul:'Kontrak yang cocok dengan "' + kata.join(' ') + '"' + (us.length ? ', ' + us.join(', ') : ''),
+          isi:catSb + '<p>' + H2.length + ' kontrak' + (H2.length > 10 ? ', ditampilkan 10 nilai terbesar' : '') + '. Tanyakan nomor kontraknya untuk rincian lengkap.</p>' +
+            tabel(['Pekerjaan', 'Rp juta', 'Progres'], H2.slice(0, 10).map(function(x){ return {cells:[esc(potong(x.ur, 80)) + '<small>' + x.j + ' · ' + esc(x.u) + ' · ' + esc(x.no || 'tanpa nomor') + (x.v ? ' · ' + esc(x.v) : '') + '</small>', nf(x.n / 1e6, 1), esc(x.pr) + (x.lewat ? ' <span class="tq-merah">(lewat)</span>' : '')]}; }), null, true),
+          sumber:src, tautan:[link(H2[0].j, us.length === 1 ? us[0] : null)]});
+      }
+    }
+    // ringkasan progres per kontrak
+    var isi = '', taut = [];
+    ['ai', 'ao'].forEach(function(j){
+      if (jenis && jenis !== j) return;
+      var A = L.filter(function(x){ return x.j === j.toUpperCase(); }); if (!A.length) return;
+      var g = {}; A.forEach(function(x){ var k = x.grp || x.pr; (g[k] = g[k] || {n:0, v:0}).n++; g[k].v += x.n; });
+      var urut = Object.keys(g).sort(function(a, b){ return g[b].v - g[a].v; });
+      var blm = A.filter(function(x){ return !/^terbayar$/i.test(x.grp || x.pr); }).sort(function(a, b){ return (b.lewat - a.lewat) || (b.n - a.n); });
+      isi += '<h4 class="tq-h">' + j.toUpperCase() + ' Distribusi: ' + A.length + ' kontrak, Rp' + nf(sum(A, function(x){ return x.n; }) / 1e9, 2) + ' miliar</h4>' +
+        tabel(['Progres', 'Kontrak', 'Rp miliar'], urut.map(function(k){ return {cells:[esc(k), nf(g[k].n), nf(g[k].v / 1e9, 2)]}; })) +
+        (blm.length ? '<p>Belum terbayar, nilai terbesar' + (blm.some(function(x){ return x.lewat; }) ? ' (yang lewat tanggal akhir didahulukan)' : '') + ':</p>' +
+          tabel(['Pekerjaan', 'Rp juta', 'Progres'], blm.slice(0, 6).map(function(x){ return {cells:[esc(potong(x.ur, 70)) + '<small>' + esc(x.u) + ' · ' + esc(x.no || 'tanpa nomor') + '</small>', nf(x.n / 1e6, 1), esc(x.pr) + (x.lewat ? ' <span class="tq-merah">(lewat)</span>' : '')]}; }), null, true) : '');
+      taut.push(link(j.toUpperCase(), us.length === 1 ? us[0] : null));
+    });
+    if (!isi) isi = '<p>Tidak ada data kontrak untuk lingkup ini.</p>';
+    return jawab({judul:'Progres kontrak' + (jenis ? ' ' + jenis.toUpperCase() : ' AI dan AO') + (us.length ? ', ' + us.join(', ') : ', seluruh unit'), isi:isi + '<p>Tanyakan nomor kontrak (misalnya "kontrak 0046.SPK") atau nama pekerjaan/pelaksana untuk rincian satu kontrak.</p>', sumber:src, tautan:taut});
+  }
+
   /* ---------- mesin: kenali maksud pertanyaan ---------- */
   function jawabPertanyaan(raw){
     var t = norm(raw);
@@ -1441,7 +1534,13 @@
     if (/(arti warna|arti status|maksud warna|warna (hijau|kuning|merah|status|garis|peta)|apa arti|artinya|rumus|cara (hitung|menghitung)|dihitung|perhitungan|polaritas|legenda)/.test(t)) return jwbWarna();
     if (/(kapan|diperbarui|pembaruan|update|tanggal data|posisi data|data terakhir|otomatis|terjadwal)/.test(t)) return jwbTanggal();
     // MDU (sub-tab MDU di tab Rensisdist)
-    if (window.__MDU && /(\smdu\s|material|spbj|purchase order|\spo\s)/.test(t)) return jwbMDU(t, units);
+    // kontrak per nomor / progres per kontrak (AI dan AO)
+    var nomorK = cariNomor(raw) || (RAW_ASLI ? cariNomor(RAW_ASLI) : null);
+    if (nomorK && /(kontrak|\sspk\s|\sspbj\s|nomor|\sno\s|\spj\s)/.test(t)) return jwbKontrak(t, units, nomorK);
+    if (/(\skontrak|\spelaksana\s|\svendor\s|\srekanan\s)/.test(t) && !katKontrak(t) &&
+      (/(progres|progress|status|per kontrak|nomor|pelaksana|vendor|rekanan|rincian kontrak|daftar kontrak)/.test(t) || adaKontrakTeks(kataCari(RAW_ASLI || raw)) ||
+       (/(\sao\s|operasi)/.test(t) && !/(\sai\s|investasi|lkai)/.test(t)))) return jwbKontrak(t, units, null);
+    if (window.__MDU && /(\smdu\s|material|purchase order|\spo\s)/.test(t)) return jwbMDU(t, units);
     // anggaran dan program (dipakai juga untuk memisahkan "SCADA" Transmisi dari kegiatan/program Distribusi)
     var ai = /(\sai\s|investasi|lkai|\skontrak\s|belum (di)?bayar|meluncur|luncuran|program|\sprk\s)/.test(t);
     var ao = /(\sao\s|operasi|prognosa|hutang usaha|kegiatan|yantek|sppd|keypoint)/.test(t) && !/operasi pemeliharaan/.test(t);
