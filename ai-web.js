@@ -1,4 +1,5 @@
 /* Tab Anggaran Investasi versi web: konsep "Tiga Gauge" (pilihan Zuhal 27 Nov 2026, tanpa grafik bulanan, dengan per progres fisik).
+   Card Per PRK terhubung dengan Per unit: Konsep A pilihan Zuhal 8 Des 2026 (anggaran/ai/konsep-per-prk/terhubung/).
    Konsep: /mnt/project-files/anggaran/ai/konsep-tata-letak/p3-konsep-1-tiga-gauge*.png (skrip gen3.js).
    Menyembunyikan isi lama tab AI lewat ai-web.css, lalu menyisipkan #aiw setelah bilah filter. Angka dibaca dari calc halaman
    (ai_unit, ai_progres, ai_kontrak) lewat dash.data dan mengikuti filter unit (up3_ai) serta status (ai_jenis).
@@ -39,14 +40,16 @@
   root.innerHTML =
     '<div class="aiw-head"><h2 class="aiw-title" data-aiw="judul">Anggaran Investasi Distribusi 2026</h2><p class="aiw-meta" data-aiw="meta"></p></div>' +
     '<section class="aiw-gauges" data-aiw="gauges"></section>' +
-    '<section class="aiw-row">' +
+    '<section class="aiw-row aiw-row-up">' +
     '<div class="aiw-card"><h3>Per unit</h3>' +
     '<div class="aiw-seg" role="group" aria-label="Pilih ukuran"><button type="button" data-ukur="bayar" aria-pressed="true">Terbayar</button><button type="button" data-ukur="kontrak" aria-pressed="false">Terkontrak</button></div>' +
-    '<p class="aiw-q" data-aiw="units-q"></p><div class="aiw-units" data-aiw="units"></div></div>' +
+    '<div data-aiw="units-chip"></div><p class="aiw-q" data-aiw="units-q"></p><div class="aiw-units" data-aiw="units"></div></div>' +
+    '<div class="aiw-card aiw-prk"><h3>Per PRK</h3><div data-aiw="prk-chip"></div><p class="aiw-q" data-aiw="prk-q"></p><div class="aiw-prkl" data-aiw="prk"></div><div data-aiw="prk-tot"></div></div></section>' +
+    '<section class="aiw-row aiw-row-bp">' +
     '<div class="aiw-card"><h3>Proyeksi pembayaran</h3><p class="aiw-q">Rp miliar, menurut rencana bayar tiap kontrak. Klik kolom untuk melihat daftar kontraknya.</p>' +
-    '<div class="aiw-cols" data-aiw="bayar"></div><p class="aiw-note" data-aiw="bayar-note"></p></div></section>' +
+    '<div class="aiw-cols" data-aiw="bayar"></div><p class="aiw-note" data-aiw="bayar-note"></p></div>' +
     '<section class="aiw-card aiw-pf"><h3>Per progres fisik</h3><p class="aiw-q">Jumlah dan nilai kontrak menurut tahap progres fisik. Klik baris untuk melihat daftar kontraknya.</p>' +
-    '<div class="aiw-pfg"><div class="aiw-donut" data-aiw="donut"></div><div data-aiw="tahap"></div></div></section>';
+    '<div class="aiw-pfg"><div class="aiw-donut" data-aiw="donut"></div><div data-aiw="tahap"></div></div></section></section>';
   var akt = sec.querySelector('.ai-aktif');
   (akt || bar).insertAdjacentElement('afterend', root);
   var Q = function (k) { return root.querySelector('[data-aiw="' + k + '"]'); };
@@ -63,15 +66,20 @@
     dash.setParams({ ai_kat: kat === 'Semua' ? null : kat, ai_all: null });
     if (det) { det.open = true; setTimeout(function () { det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
   }
-  var ukur = 'bayar';
+  var ukur = 'bayar', prkPilih = null, lanjutBuka = false;
   root.addEventListener('click', function (ev) {
     var g = ev.target.closest('[data-ukur]'); if (g) { ukur = g.getAttribute('data-ukur'); render(); return; }
     var k = ev.target.closest('[data-kat]'); if (k) { ev.preventDefault(); bukaDaftar(k.getAttribute('data-kat')); return; }
+    var x = ev.target.closest('[data-hapus]');
+    if (x) { if (x.getAttribute('data-hapus') === 'prk') { prkPilih = null; render(); } else dash.setParams({ up3_ai: 'Semua' }); return; }
+    var lj = ev.target.closest('[data-lanjutan]'); if (lj) { lanjutBuka = !lanjutBuka; render(); return; }
+    var pk = ev.target.closest('[data-prk]');
+    if (pk) { var kd = pk.getAttribute('data-prk'); prkPilih = prkPilih === kd ? null : kd; render(); return; }
     var r = ev.target.closest('[data-unit]');
     if (r) { var u = r.getAttribute('data-unit'); dash.setParams({ up3_ai: prm().u === u ? 'Semua' : u }); }
   });
   root.addEventListener('keydown', function (ev) {
-    var r = ev.target.closest('[data-unit],[data-kat]');
+    var r = ev.target.closest('[data-unit],[data-kat],[data-prk]');
     if (r && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); r.click(); }
   });
 
@@ -216,23 +224,84 @@
       }).join('');
     }
 
-    /* per unit untuk status terpilih: sakelar Terbayar / Terkontrak (Konsep C, 30 Nov 2026) */
+    /* per unit dan per PRK, saling terhubung (Konsep A "Kembar batang", pilihan Zuhal 8 Des 2026).
+       Klik unit = filter unit halaman (card Per PRK ikut unit itu). Klik PRK = card Per unit menampilkan sebaran PRK itu per unit.
+       Sakelar Terbayar / Terkontrak berlaku untuk kedua card. Angka per PRK dihitung dari dataset ai_dist_prk. */
     var byr = ukur === 'bayar';
     var pk = byr ? 'pct_bayar' : 'pct_kontrak', vk = byr ? 'terbayar_miliar' : 'terkontrak_miliar';
-    var us = U.filter(function (d) { return d.jenis === p.j && d.unit !== 'Semua'; }).sort(function (a, b) { return (a[pk] || 0) - (b[pk] || 0); });
     Array.prototype.forEach.call(root.querySelectorAll('[data-ukur]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ukur') === ukur)); });
-    Q('units-q').textContent = (byr ? 'Terbayar' : 'Terkontrak') + ' dibanding pagu tiap unit, urut dari terendah. Klik baris untuk memfilter unit.';
-    var pr = PC;
-    var baris = function (d, total) {
-      var on = !total && p.u === d.unit, v = d[pk] || 0;
+    var PR = (data('ai_dist_prk') || []).filter(function (d) { return p.j === 'Semua' || d.jenis === p.j; });
+    function kumpul(rows) {
+      var o = { pagu_miliar: 0, terkontrak_miliar: 0, terbayar_miliar: 0 };
+      rows.forEach(function (d) { o.pagu_miliar += (+d.pagu || 0) / 1e9; o.terkontrak_miliar += (+d.terkontrak || 0) / 1e9; o.terbayar_miliar += (+d.terbayar || 0) / 1e9; });
+      o.pct_kontrak = o.pagu_miliar ? o.terkontrak_miliar / o.pagu_miliar * 100 : 0;
+      o.pct_bayar = o.pagu_miliar ? o.terbayar_miliar / o.pagu_miliar * 100 : 0;
+      return o;
+    }
+    function kelompok(rows, kunci) {
+      var m = {}, urut = [];
+      rows.forEach(function (d) { var k = d[kunci]; if (!m[k]) { m[k] = []; urut.push(k); } m[k].push(d); });
+      return urut.map(function (k) { var o = kumpul(m[k]); o.kode = k; o.r0 = m[k][0]; return o; });
+    }
+    var nyata = function (o) { return o.pagu_miliar >= 0.001; }; /* PRK berpagu di bawah Rp 1 juta tidak ditampilkan */
+    if (prkPilih && !PR.some(function (d) { return d.prk === prkPilih; })) prkPilih = null;
+    var urutPk = function (a, b) { return (a[pk] || 0) - (b[pk] || 0); };
+    var tip = function (nm, d) { return esc(nm) + ': pagu ' + RP(d.pagu_miliar) + ', terkontrak ' + RP(d.terkontrak_miliar) + ' (' + PC(d.pct_kontrak) + '), terbayar ' + RP(d.terbayar_miliar) + ' (' + PC(d.pct_bayar) + ')'; };
+    var batang = function (d) { return '<span class="aiw-usb"><i class="' + (byr ? 'b' : 'k') + '" style="width:' + Math.max(0, Math.min(100, d[pk] || 0)) + '%"></i></span>'; };
+    var nilai = function (d) { return '<span class="aiw-usv"><b>' + PC(d[pk] || 0) + '</b><small>' + RP(d[vk]) + ' dari ' + RP(d.pagu_miliar) + '</small></span>'; };
+    var namaPrk = function (s) { return String(s || '').replace(/\s*UIW MMU.*$/i, '').replace(/\s+Tahun \d{4}$/i, '').trim(); };
+    var ukurTeks = byr ? 'Terbayar' : 'Terkontrak';
+
+    /* card Per unit */
+    var baris = function (d, total, label) {
+      var on = !total && p.u === d.unit;
       var atr = total ? ' class="aiw-us tot"' : ' class="aiw-us' + (on ? ' on' : '') + '" data-unit="' + esc(d.unit) + '" tabindex="0" role="button" aria-pressed="' + on + '"';
-      return '<div' + atr + ' title="' + esc(total ? 'Semua unit' : nama(d.unit)) + ': pagu ' + RP(d.pagu_miliar) + ', terkontrak ' + RP(d.terkontrak_miliar) + ' (' + PC(d.pct_kontrak) + '), terbayar ' + RP(d.terbayar_miliar) + ' (' + PC(d.pct_bayar) + ')">' +
-        '<span class="aiw-un">' + esc(total ? 'Total' : pendek(d.unit)) + '</span>' +
-        '<span class="aiw-usb"><i class="' + (byr ? 'b' : 'k') + '" style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></span>' +
-        '<span class="aiw-usv"><b>' + pr(v) + '</b><small>' + RP(d[vk]) + ' dari ' + RP(d.pagu_miliar) + '</small></span></div>';
+      return '<div' + atr + ' title="' + tip(total ? label : nama(d.unit), d) + '">' +
+        '<span class="aiw-un">' + esc(total ? label : pendek(d.unit)) + '</span>' + batang(d) + nilai(d) + '</div>';
     };
-    var tt = row(p.j, 'Semua');
-    Q('units').innerHTML = us.map(function (d) { return baris(d, false); }).join('') + (tt ? baris(tt, true) : '');
+    var us, tt;
+    if (prkPilih) {
+      var rp = PR.filter(function (d) { return d.prk === prkPilih; });
+      us = kelompok(rp, 'unit').filter(nyata).map(function (o) { o.unit = o.kode; return o; }).sort(urutPk);
+      tt = kumpul(rp);
+      var nmP = namaPrk(rp[0].uraian);
+      Q('units-chip').innerHTML = '<button type="button" class="aiw-chip" data-hapus="prk" title="Hapus pilihan PRK"><span>PRK ' + esc(prkPilih) + ' · ' + esc(nmP) + '</span><b aria-hidden="true">✕</b></button>';
+      Q('units-q').textContent = ukurTeks + ' PRK ini di tiap unit, dibanding pagunya, urut dari terendah. Klik baris untuk memfilter unit.';
+    } else {
+      us = U.filter(function (d) { return d.jenis === p.j && d.unit !== 'Semua'; }).sort(urutPk);
+      tt = row(p.j, 'Semua');
+      Q('units-chip').innerHTML = '';
+      Q('units-q').textContent = ukurTeks + ' dibanding pagu tiap unit, urut dari terendah. Klik baris untuk memfilter unit dan melihat PRK-nya.';
+    }
+    Q('units').innerHTML = us.map(function (d) { return baris(d, false); }).join('') + (tt ? baris(tt, true, prkPilih ? 'Total PRK' : 'Total') : '');
+
+    /* card Per PRK */
+    var rowsU = PR.filter(function (d) { return p.u === 'Semua' || d.unit === p.u; });
+    var daftarPrk = kelompok(rowsU, 'prk').filter(nyata);
+    daftarPrk.forEach(function (o) { o.jenis = o.r0.jenis; o.nm = namaPrk(o.r0.uraian); });
+    var mur = daftarPrk.filter(function (o) { return o.jenis === 'Murni'; }).sort(urutPk);
+    var lun = daftarPrk.filter(function (o) { return o.jenis !== 'Murni'; }).sort(urutPk);
+    Q('prk-chip').innerHTML = p.u !== 'Semua' ? '<button type="button" class="aiw-chip" data-hapus="unit" title="Tampilkan semua unit"><span>Unit: ' + esc(nama(p.u)) + '</span><b aria-hidden="true">✕</b></button>' : '';
+    Q('prk-q').textContent = ukurTeks + ' dibanding pagu tiap PRK' + (p.u !== 'Semua' ? ' di unit ini' : '') + ', urut dari terendah. Klik PRK untuk melihat sebarannya per unit.';
+    var bPrk = function (o) {
+      var on = prkPilih === o.kode;
+      return '<div class="aiw-ps' + (on ? ' on' : '') + '" data-prk="' + esc(o.kode) + '" tabindex="0" role="button" aria-pressed="' + on + '" title="' + tip(o.kode + ' ' + o.r0.uraian, o) + '">' +
+        '<span class="aiw-pn"><span>' + esc(o.nm) + '</span><small>' + esc(o.kode) + '</small></span>' + batang(o) + nilai(o) + '</div>';
+    };
+    var judulGrup = function (nm, a) { var s = kumpul([]); a.forEach(function (o) { s.pagu_miliar += o.pagu_miliar; }); return '<div class="aiw-pg">' + nm + ' <span>' + a.length + ' PRK · pagu ' + RP(s.pagu_miliar) + '</span></div>'; };
+    var h = '';
+    if (mur.length) h += (lun.length ? judulGrup('Murni', mur) : '') + mur.map(bPrk).join('');
+    var buka = false;
+    if (lun.length) {
+      buka = !mur.length || lanjutBuka || lun.some(function (o) { return o.kode === prkPilih; });
+      var sl = kumpul(rowsU.filter(function (d) { return d.jenis !== 'Murni'; }));
+      h += (mur.length ? judulGrup('Lanjutan', lun) : '') + (buka ? lun.map(bPrk).join('') : '') +
+        (mur.length ? '<button type="button" class="aiw-pmore" data-lanjutan="1" aria-expanded="' + buka + '"><span>' + (buka ? '▾ Sembunyikan PRK lanjutan' : '▸ Tampilkan ' + lun.length + ' PRK lanjutan') + '</span><span>' + PC(sl[pk]) + ' ' + ukurTeks.toLowerCase() + '</span></button>' : '');
+    }
+    Q('prk').classList.toggle('buka', !!(mur.length && lun.length && buka));
+    Q('prk').innerHTML = h || '<p class="aiw-q">Tidak ada PRK untuk pilihan ini.</p>';
+    var tp = kumpul(rowsU);
+    Q('prk-tot').innerHTML = daftarPrk.length ? '<div class="aiw-us tot aiw-ps-tot" title="' + tip('Total', tp) + '"><span class="aiw-un">Total ' + daftarPrk.length + ' PRK</span>' + batang(tp) + nilai(tp) + '</div>' : '';
 
     var nk = t ? t.n_kontrak : 0;
     var nd = document.querySelector('[data-aiw="ndaftar"]'); if (nd) nd.textContent = '(' + nk + ' kontrak)';
