@@ -1,0 +1,58 @@
+/* Sub-tab SLO di Rensisdist (slo-web.js), 9 Des 2026. */
+html:not(.rs-v-slo) #slo{display:none!important}
+.slo .slo-fbar{margin:4px 0 18px}
+.slo-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.slo-card{border:1px solid var(--color-border-line);border-top:4px solid var(--c);border-radius:10px;padding:12px 14px;background:#fff;min-width:0}
+.slo-card .l{font-size:13px;font-weight:600}
+.slo-card .v{font-family:var(--font-anthropic-serif);font-size:26px;color:var(--c);margin:4px 0;line-height:1.15}
+.slo-card .v small{font-size:15px;color:var(--color-fg-muted)}
+.slo-card .n{font-size:12px;color:var(--color-fg-muted);line-height:1.45}
+.slo-row{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-bottom:18px}
+.slo-box{padding:16px 18px;margin-bottom:18px}
+.slo-row .slo-box{margin-bottom:0}
+.slo-box h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.slo-h3b{margin-top:16px!important}
+.slo-sub{margin:0 0 4px}
+.slo-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--color-fg-muted);margin:6px 0 8px}
+.slo-leg span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.slo-kbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#EEF3F8}
+.slo-scroll{overflow-x:auto}
+table.slo-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.slo-t th{text-align:left;font-weight:600;color:var(--color-fg-muted);font-size:11.5px;border-bottom:1px solid var(--color-border-line);padding:7px 6px}
+.slo-t td{border-bottom:1px solid #EEF3F8;padding:7px 6px;vertical-align:top}
+.slo-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slo-t .nw{white-space:nowrap}
+.slo-t tr.tot td{font-weight:600;border-top:1px solid var(--color-border-line)}
+.slo-t .sm{color:var(--color-fg-muted);font-size:11px;font-weight:400}
+.slo-tb{margin-top:12px}
+.slo-cols{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--color-border-line);padding-top:18px}
+.slo-cols.th,.slo-xl.th{gap:28px;padding-left:30px;padding-right:30px}
+.slo-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.slo-col b{position:absolute;top:-17px;left:-4px;right:-4px;text-align:center;font-size:11px;font-weight:600}
+.slo-col i{display:block}
+.slo-xl{display:flex;gap:6px}.slo-xl span{flex:1;text-align:center;font-size:11px;color:var(--color-fg-muted);padding-top:4px}
+.slo-heat th.c{text-align:center}
+.slo-heat td.c{text-align:center;padding:2px}
+.slo-heat td.c button,.slo-heat .slo-tot{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;border:0;border-radius:6px;width:100%;min-width:30px;padding:6px 2px;cursor:pointer;background:#F3F7FB;color:var(--color-fg)}
+.slo-heat .slo-tot{background:none;font-weight:600;text-align:right;text-decoration:underline dotted;width:auto}
+.slo-heat td.c button:hover{outline:2px solid var(--pln-blue,#2E75B6)}
+.slo-heat td.c span{color:#B5C2CE}
+.slo-cat{font-size:12.5px;color:var(--color-fg-muted);margin-bottom:12px}
+.slo-cat summary{cursor:pointer}
+.slo-cat ol{margin:8px 0 0;padding-left:20px;line-height:1.55}
+.slo-kosong{padding:24px;text-align:center;color:var(--color-fg-muted)}
+.slo-dlg{position:fixed;inset:0;background:rgba(18,40,60,.45);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px}
+.slo-dlg[hidden]{display:none}
+.slo-pop{background:#fff;border-radius:14px;max-width:1000px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(18,40,60,.3)}
+.slo-pop-h{display:flex;justify-content:space-between;gap:12px;padding:16px 18px 8px;border-bottom:1px solid var(--color-border-line)}
+.slo-pop-h h3{margin:0;font-size:16px}.slo-pop-h p{margin:2px 0 0}
+.slo-x{font:inherit;font-size:24px;line-height:1;border:0;background:none;cursor:pointer;color:var(--color-fg-muted);padding:0 4px}
+.slo-pop-b{overflow:auto;padding:4px 18px 16px}
+.slo-tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;color:#fff;background:var(--c)}
+@media (max-width:900px){.slo-cards{grid-template-columns:repeat(3,1fr)}.slo-row{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .slo-cards{grid-template-columns:1fr 1fr}
+  .slo-cols{gap:3px}.slo-xl{gap:3px}.slo-col b{font-size:9.5px}.slo-xl span{font-size:9.5px}
+  .slo-cols.th,.slo-xl.th{gap:16px;padding-left:10px;padding-right:10px}
+  .slo-hp-x{display:none}
+}

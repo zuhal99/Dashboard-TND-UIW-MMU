@@ -9,7 +9,7 @@
   var D = window.__MDU; var kin = document.getElementById('kinerja');
   if (!D || !kin) return;
 
-  var RS_SUB = [{ k: 'kinerja', t: 'Kinerja' }, { k: 'mdu', t: 'MDU' }];
+  var RS_SUB = [{ k: 'kinerja', t: 'Kinerja' }, { k: 'mdu', t: 'MDU' }, { k: 'slo', t: 'SLO' }];
   var ST = ['Pabrikasi', 'Delivery', 'Onsite', 'Invoice', 'Terbayar'];
   var S3 = { T: ['Terbayar', 'var(--mdu-hijau)'], A: ['Menunggu AKI', 'var(--mdu-kuning)'], B: ['Belum terbayar (progres fisik)', 'var(--mdu-merah)'] };
   var UP3 = ['Ambon', 'Masohi', 'Saumlaki', 'Tual', 'Ternate', 'Tobelo', 'Sofifi'];
