@@ -27,7 +27,7 @@ periode,up3,jenis,jumlah
 2026-01,Tual,Sementara,9
 2026-01,Tual,Cleansing,0
 2026-01,Tual,Logsheet,16
-2026-01,UIW,Realisasi 2025 kumulatif,465
+2026-01,UIW,Realisasi 2025 kumulatif,310
 2026-02,Ambon,Permanen,33
 2026-02,Ambon,Sementara,17
 2026-02,Ambon,Cleansing,15
@@ -56,7 +56,7 @@ periode,up3,jenis,jumlah
 2026-02,Tual,Sementara,7
 2026-02,Tual,Cleansing,0
 2026-02,Tual,Logsheet,5
-2026-02,UIW,Realisasi 2025 kumulatif,930
+2026-02,UIW,Realisasi 2025 kumulatif,621
 2026-03,Ambon,Permanen,49
 2026-03,Ambon,Sementara,4
 2026-03,Ambon,Cleansing,35
@@ -85,7 +85,7 @@ periode,up3,jenis,jumlah
 2026-03,Tual,Sementara,7
 2026-03,Tual,Cleansing,0
 2026-03,Tual,Logsheet,20
-2026-03,UIW,Realisasi 2025 kumulatif,1395
+2026-03,UIW,Realisasi 2025 kumulatif,931
 2026-04,Ambon,Permanen,29
 2026-04,Ambon,Sementara,7
 2026-04,Ambon,Cleansing,0
@@ -114,7 +114,7 @@ periode,up3,jenis,jumlah
 2026-04,Tual,Sementara,8
 2026-04,Tual,Cleansing,0
 2026-04,Tual,Logsheet,18
-2026-04,UIW,Realisasi 2025 kumulatif,1860
+2026-04,UIW,Realisasi 2025 kumulatif,1242
 2026-05,Ambon,Permanen,45
 2026-05,Ambon,Sementara,3
 2026-05,Ambon,Cleansing,0
@@ -143,7 +143,7 @@ periode,up3,jenis,jumlah
 2026-05,Tual,Sementara,6
 2026-05,Tual,Cleansing,0
 2026-05,Tual,Logsheet,13
-2026-05,UIW,Realisasi 2025 kumulatif,2325
+2026-05,UIW,Realisasi 2025 kumulatif,1552
 2026-06,Ambon,Permanen,52
 2026-06,Ambon,Sementara,8
 2026-06,Ambon,Cleansing,1
@@ -172,7 +172,7 @@ periode,up3,jenis,jumlah
 2026-06,Tual,Sementara,1
 2026-06,Tual,Cleansing,0
 2026-06,Tual,Logsheet,17
-2026-06,UIW,Realisasi 2025 kumulatif,2790
+2026-06,UIW,Realisasi 2025 kumulatif,1863
 2026-07,Ambon,Permanen,69
 2026-07,Ambon,Sementara,5
 2026-07,Ambon,Cleansing,5
@@ -201,7 +201,7 @@ periode,up3,jenis,jumlah
 2026-07,Tual,Sementara,0
 2026-07,Tual,Cleansing,0
 2026-07,Tual,Logsheet,0
-2026-07,UIW,Realisasi 2025 kumulatif,3255
+2026-07,UIW,Realisasi 2025 kumulatif,2173
 2026-08,Ambon,Permanen,23
 2026-08,Ambon,Sementara,2
 2026-08,Ambon,Cleansing,0
@@ -230,7 +230,7 @@ periode,up3,jenis,jumlah
 2026-08,Tual,Sementara,5
 2026-08,Tual,Cleansing,0
 2026-08,Tual,Logsheet,0
-2026-08,UIW,Realisasi 2025 kumulatif,3720
+2026-08,UIW,Realisasi 2025 kumulatif,2483
 2026-09,Ambon,Permanen,44
 2026-09,Ambon,Sementara,2
 2026-09,Ambon,Cleansing,0
@@ -259,7 +259,7 @@ periode,up3,jenis,jumlah
 2026-09,Tual,Sementara,0
 2026-09,Tual,Cleansing,0
 2026-09,Tual,Logsheet,0
-2026-09,UIW,Realisasi 2025 kumulatif,4185
+2026-09,UIW,Realisasi 2025 kumulatif,2794
 2026-10,Ambon,Permanen,51
 2026-10,Ambon,Sementara,20
 2026-10,Ambon,Cleansing,0
@@ -288,4 +288,33 @@ periode,up3,jenis,jumlah
 2026-10,Tual,Sementara,79
 2026-10,Tual,Cleansing,0
 2026-10,Tual,Logsheet,0
-2026-10,UIW,Realisasi 2025 kumulatif,4650
+2026-10,UIW,Realisasi 2025 kumulatif,3104
+2026-11,Ambon,Permanen,19
+2026-11,Ambon,Sementara,4
+2026-11,Ambon,Cleansing,0
+2026-11,Ambon,Logsheet,0
+2026-11,Masohi,Permanen,26
+2026-11,Masohi,Sementara,31
+2026-11,Masohi,Cleansing,0
+2026-11,Masohi,Logsheet,0
+2026-11,Saumlaki,Permanen,3
+2026-11,Saumlaki,Sementara,13
+2026-11,Saumlaki,Cleansing,0
+2026-11,Saumlaki,Logsheet,0
+2026-11,Sofifi,Permanen,0
+2026-11,Sofifi,Sementara,73
+2026-11,Sofifi,Cleansing,0
+2026-11,Sofifi,Logsheet,0
+2026-11,Ternate,Permanen,4
+2026-11,Ternate,Sementara,16
+2026-11,Ternate,Cleansing,0
+2026-11,Ternate,Logsheet,0
+2026-11,Tobelo,Permanen,2
+2026-11,Tobelo,Sementara,17
+2026-11,Tobelo,Cleansing,0
+2026-11,Tobelo,Logsheet,0
+2026-11,Tual,Permanen,3
+2026-11,Tual,Sementara,45
+2026-11,Tual,Cleansing,0
+2026-11,Tual,Logsheet,0
+2026-11,UIW,Realisasi 2025 kumulatif,3415
