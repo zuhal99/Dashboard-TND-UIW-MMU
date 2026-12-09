@@ -52,7 +52,7 @@
   function tambahRptRn(D) {
     var X = window.__RPTRN; if (!X || !X.rpt || !X.rn) return;
     function kos() { var a = []; for (var j = 0; j < 12; j++) a[j] = null; return a; }
-    var T = X.target_rpt || 30; D.rpt = {}; D.rn = {}; D.wo = {};
+    var T = X.target_rpt || 30; D.rpt = {}; D.rn = {}; D.wo = {}; D.rptBln = X.bln;
     UNIT.forEach(function (u) { var r = X.rpt[u], n = X.rn[u]; if (!r || !n) return;
       var a = { kum: kos(), tgt: kos(), bul: kos(), tbul: kos(), cap: kos(), pct: kos() }, c = { kum: kos(), tgt: kos(), bul: kos(), tbul: kos(), cap: kos(), pct: kos(), txt: kos() };
       for (var m = 0; m < X.bln; m++) {
@@ -80,12 +80,15 @@
   function nama(u) { return u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u; }
   var M = D.bln - 1, UP = D.unit.filter(function (u) { return u !== 'UIW'; });
   function g(k, u) { return D[k][u]; }
-  function capNow(k, u) { return g(k, u).cap[M]; }
+  /* RPT dan rating negatif bisa tertinggal dari KPI lain: pakai bulan terakhir yang terisi (MR) */
+  var MR = D.rptBln ? Math.min(M, D.rptBln - 1) : M;
+  function mk(k) { return k === 'rpt' || k === 'rn' ? MR : M; }
+  function capNow(k, u) { return g(k, u).cap[mk(k)]; }
   /* teks realisasi vs target; UIW penurunan gangguan mengikuti sheet (% turun terhadap 2025) */
-  function rt(k, u, m) { m = m == null ? M : m; var d = g(k, u);
-    if (d.txt && d.txt[m]) return d.txt[m];
+  function rt(k, u, m) { var lag = m == null && mk(k) < M ? ' · s.d. ' + BLN[mk(k)] : ''; m = m == null ? mk(k) : m; var d = g(k, u);
+    if (d.txt && d.txt[m]) return d.txt[m] + lag;
     if (k === 'gg' && u === 'UIW') return 'turun ' + fx(d.pct[m], 2) + '% dari 2025 · target turun 5%';
-    return val(k, d.kum[m]) + ' · target ' + val(k, d.tgt[m]); }
+    return val(k, d.kum[m]) + ' · target ' + val(k, d.tgt[m]) + lag; }
 
   function gauge(v, col, sz) {
     var R = 80, L = Math.PI * R, f = Math.max(0, Math.min(v || 0, 100)) / 100 * L;
@@ -123,7 +126,7 @@
     var tp = tg.map(function (v, i) { return v == null ? null : (P.l + i * bw + bw / 2).toFixed(1) + ' ' + Y(v).toFixed(1); }).filter(Boolean);
     s += '<path d="M' + tp.join(' L') + '" fill="none" stroke="' + C.kuning + '" stroke-width="3" stroke-dasharray="7 6"/>';
     BL.forEach(function (b, i) { s += '<text x="' + (P.l + i * bw + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="' + (hp ? 11 : 12.5) + '" fill="' + (i <= M ? '#4A5F73' : '#B4C1CD') + '">' + b + '</text>'; });
-    var lv = mode === 'jenis' ? d.bul[M] : ys[M]; if (lv != null) s += '<text x="' + (P.l + M * bw + bw / 2) + '" y="' + (Y(lv) - 12) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#132C42">' + fx(lv, mode === 'kum' || k === 'gg' ? K[k].d : K[k].d) + '</text>';
+    var ML = mode === 'jenis' ? M : mk(k), lv = mode === 'jenis' ? d.bul[M] : ys[ML]; if (lv != null) s += '<text x="' + (P.l + ML * bw + bw / 2) + '" y="' + (Y(lv) - 12) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#132C42">' + fx(lv, mode === 'kum' || k === 'gg' ? K[k].d : K[k].d) + '</text>';
     return s + '</svg>'; }
   function legend(k, mode, u) {
     if (mode === 'jenis') return '<div class="kb-lg">' + JN.map(function (j, i) { return '<span><b style="background:' + JW[i] + '"></b>' + j + '</span>'; }).join('') + '<span><b class="t"></b>' + 'Target' + '</span></div>';
@@ -146,7 +149,7 @@
     var r = '<table class="kb-t"><thead><tr><th>Unit</th><th>Per bulan</th><th>Kumulatif</th><th>Target</th><th>Capaian</th></tr></thead><tbody>';
     D.unit.forEach(function (u) { var d = g(k, u); r += '<tr' + (u === 'UIW' ? ' class="kb-tot"' : '') + '><td>' + nama(u) + '</td><td>' + fx(d.bul[m], dd) + '</td><td>' + fx(d.kum[m], dd) + '</td><td>' + (k === 'gg' && u === 'UIW' ? 'turun 5%' : fx(d.tgt[m], dd)) + '</td><td><i class="kb-pil" style="background:' + st(d.cap[m]) + '">' + pc(d.cap[m]) + '</i></td></tr>'; });
     return r + '</tbody></table>'; }
-  function bukaUnit(k, u) { var d = g(k, u); laci(K[k].n + ' · ' + nama(u), rt(k, u) + ' · capaian ' + pc(d.cap[M]),
+  function bukaUnit(k, u) { var d = g(k, u); laci(K[k].n + ' · ' + nama(u), rt(k, u) + ' · capaian ' + pc(d.cap[mk(k)]),
     (k === 'gg' ? komposisi(u) : '') + '<div class="kb-lchart">' + chart(k, u, { h: 220, mode: 'bul' }) + '</div>' + legend(k, 'bul', u) + tabelUnit(k, u)); }
   /* rincian satu bulan: gangguan per UP3 per jenis, dibanding target bulan itu (UIW: target UIW bulan itu) */
   function bukaJenis(m) { var J = D.jenis, r25 = D.r25[m] - (m ? D.r25[m - 1] : 0);
@@ -171,7 +174,7 @@
         (function f(now) { var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); t.textContent = pc(n * e); if (p < 1) requestAnimationFrame(f); })(t0); });
     }); }); }
   function chips(sel) { return '<div class="kb-chips" role="group" aria-label="Pilih unit">' + ['UIW'].concat(UP).map(function (u) { return '<button type="button" class="kb-chip' + (u === sel ? ' on' : '') + '" data-u="' + u + '" aria-pressed="' + (u === sel) + '">' + (u === 'UIW' ? 'Semua UP3' : u) + '</button>'; }).join('') + '</div>'; }
-      return { D: D, K: K, C: C, ORD: ORD, JN: JN, JW: JW, BL: BL, BLN: BLN, M: M, UP: UP, fx: fx, val: val, pc: pc, st: st, nama: nama, g: g, capNow: capNow, rt: rt, gauge: gauge, ring: ring, chart: chart, legend: legend, laci: laci, bukaUnit: bukaUnit, bukaBulan: bukaBulan, bukaJenis: bukaJenis, animasi: animasi, chips: chips, komposisi: komposisi, nice: nice };
+      return { D: D, K: K, C: C, ORD: ORD, JN: JN, JW: JW, BL: BL, BLN: BLN, M: M, MR: MR, mk: mk, UP: UP, fx: fx, val: val, pc: pc, st: st, nama: nama, g: g, capNow: capNow, rt: rt, gauge: gauge, ring: ring, chart: chart, legend: legend, laci: laci, bukaUnit: bukaUnit, bukaBulan: bukaBulan, bukaJenis: bukaJenis, animasi: animasi, chips: chips, komposisi: komposisi, nice: nice };
   }
   function kepala(sub) { return '<div class="kb-head"><div><h2>Kinerja Ophardist 2026</h2><p>' + sub + '</p></div><div class="kb-ups"><a class="kp-upbtn" href="' + SAIDI + '" target="_blank" rel="noopener noreferrer">SAIDI SAIFI <span aria-hidden="true">↗</span></a><a class="kp-upbtn" href="' + APKT + '" target="_blank" rel="noopener noreferrer">Gangguan APKT <span aria-hidden="true">↗</span></a>' + (B && B.K.rpt ? '<a class="kp-upbtn" href="' + RPTRN + '" target="_blank" rel="noopener noreferrer">RPT &amp; Rating Negatif <span aria-hidden="true">↗</span></a>' : '') + '</div></div>'; }
 
@@ -185,12 +188,12 @@
   /* capaian per UP3, diurutkan dari terendah; batang penuh = 200%, garis tegak = 100% */
   function peringkat(k) { return '<div class="opk-rk">' + B.UP.map(function (x) { return { u: x, c: B.capNow(k, x) }; }).sort(function (a, b) { return (a.c == null ? 1e9 : a.c) - (b.c == null ? 1e9 : b.c); }).map(function (r) {
       return '<div class="opk-rr kb-click" data-unit="' + r.u + '" data-kk="' + k + '"><span>' + r.u + '</span><small>' + B.rt(k, r.u) + '</small><div class="opk-tr"><i data-w="' + Math.max(0, Math.min(100, (r.c || 0) / 2)).toFixed(1) + '%" style="background:' + B.st(r.c) + '"></i><em></em></div><b>' + B.pc(r.c) + '</b></div>'; }).join('') + '</div>'; }
-  function rptUP3() { var M = B.M, r = B.UP.map(function (u) { var d = B.g('rpt', u), w = (B.D.wo[u] || []).slice(0, M + 1).reduce(function (a, b) { return a + (b || 0); }, 0); return { u: u, v: d.kum[M], wo: w }; }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); });
+  function rptUP3() { var M = B.mk('rpt'), r = B.UP.map(function (u) { var d = B.g('rpt', u), w = (B.D.wo[u] || []).slice(0, M + 1).reduce(function (a, b) { return a + (b || 0); }, 0); return { u: u, v: d.kum[M], wo: w }; }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); });
     var mx = Math.max(36, r[0].v || 0) * 1.0;
     return '<div class="opk-bars">' + r.map(function (x) { var c = B.capNow('rpt', x.u);
       return '<div class="opk-bar kb-click" data-unit="' + x.u + '" data-kk="rpt"><span>' + x.u + '</span><div class="opk-tr"><i data-w="' + ((x.v || 0) / mx * 100).toFixed(1) + '%" style="background:' + B.st(c) + '"></i><em style="left:' + (30 / mx * 100).toFixed(1) + '%;border-left-style:dashed;border-color:#FFC000;opacity:1"></em></div><b>' + B.fx(x.v, 2) + '</b><small>' + B.fx(x.wo) + ' WO</small></div>'; }).join('') +
       '</div><div class="kb-lg"><span><b style="background:#2E9D5B"></b>RPT kumulatif (menit)</span><span><b class="t"></b>Target 30 menit</span></div>'; }
-  function rnUP3() { var M = B.M, r = B.UP.map(function (u) { var d = B.g('rn', u); return { u: u, v: d.kum[M] || 0, t: d.tgt[M] || 0 }; }).sort(function (a, b) { return b.v / (b.t || 1) - a.v / (a.t || 1); });
+  function rnUP3() { var M = B.mk('rn'), r = B.UP.map(function (u) { var d = B.g('rn', u); return { u: u, v: d.kum[M] || 0, t: d.tgt[M] || 0 }; }).sort(function (a, b) { return b.v / (b.t || 1) - a.v / (a.t || 1); });
     return '<div class="opk-rn">' + r.map(function (x) { var c = B.capNow('rn', x.u), s = '';
       for (var i = 0; i < Math.max(x.v, x.t); i++) s += '<i' + (i < x.v ? ' style="background:' + (x.v >= x.t ? '#C2410C' : '#F4625E') + '"' : '') + '></i>';
       return '<div class="opk-rnr kb-click" data-unit="' + x.u + '" data-kk="rn"><span>' + x.u + '</span><div class="opk-dots">' + s + '</div><b>' + x.v + ' / ' + x.t + '</b><i class="kb-pil" style="background:' + B.st(c) + '">' + B.pc(c) + '</i></div>'; }).join('') +
@@ -261,7 +264,7 @@
     return '<div class="kb-card opg-c" data-k="gg"><h3>Pencapaian kumulatif gangguan penyulang</h3>' + subBulan(u) + '</div>' +
       '<div class="kb-card opg-c" id="opg-j">' + kartuJenis() + '</div>'; }
   function gambarGangguan() { var el = document.getElementById('opg-j'); if (!el) return; el.innerHTML = kartuJenis(); el.classList.remove('kb-go'); B.animasi(el); }
-  function bagianKpi(k, u) { var M = B.M, nm = u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u, mode = k === 'rn' ? 'kum' : 'bul';
+  function bagianKpi(k, u) { var M = B.mk(k), nm = u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u, mode = k === 'rn' ? 'kum' : 'bul';
     var kanan = k === 'rpt' ? '<div class="kb-card"><h3>RPT per UP3</h3><p class="kb-q">Kumulatif s.d. ' + B.BLN[M] + ', makin pendek makin baik.</p>' + rptUP3() + '</div>'
       : k === 'rn' ? '<div class="kb-card"><h3>Rating negatif per UP3</h3><p class="kb-q">Jumlah s.d. ' + B.BLN[M] + ' dibanding kuota target.</p>' + rnUP3() + '</div>'
       : '<div class="kb-card" data-k="' + k + '"><h3>' + B.K[k].n + ' kumulatif · ' + nm + '</h3><p class="kb-q">Garis putus = target kumulatif.</p>' + B.chart(k, u, { h: 260, mode: 'kum' }) + B.legend(k, 'kum', u) + '</div>';
