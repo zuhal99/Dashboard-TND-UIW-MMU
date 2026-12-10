@@ -3,12 +3,16 @@
    Web membaca sheet langsung (gviz JSONP) bila sheet dapat dilihat siapa saja dengan tautan;
    bila gagal, memakai salinan window.TUGAS_DATA (tugas-data.js).
    Aturan tampil untuk tanggal D: baris tampil bila Tanggal <= D dan (belum close atau Tanggal close >= D).
-   Status pada D = CLOSE bila Tanggal close <= D, selain itu OPEN. */
+   Status pada D = CLOSE bila Tanggal close <= D, selain itu OPEN.
+   Input langsung (10 Des 2026): bila API (URL Aplikasi web Apps Script di sheet, berkas
+   tindak-lanjut/apps-script/Code.gs) diisi, data dibaca lewat API dan pengguna dapat menambah tugas
+   serta menandai CLOSE / membuka lagi dari dashboard, dengan PIN. */
 (function(){
   'use strict';
   if (window.__tugasWeb) return; window.__tugasWeb = true;
   var SSID = '1zj-t1iUJB3IO2b8phlCEH9QzSzR9tmc8iUDmVCCdzys';
   var URL_SHEET = 'https://docs.google.com/spreadsheets/d/' + SSID + '/edit#gid=0';
+  var API = window.TUGAS_API || '';
   var BID = {Rensisdist:'#0C9CB4', EPM:'#E0A800', Ophardist:'#F4625E', Transmisi:'#B740DC'};
   var BIDS = Object.keys(BID);
   var JN = {'Laporan harian':'#2E75B6', 'Laporan mingguan':'#216279', 'Laporan bulanan':'#153A5E', 'Pending item':'#B86E00'};
@@ -32,7 +36,7 @@
   function fTgl(ms, panjang){ var d = new Date(ms); return panjang ? HARI[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + BLN[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : d.getUTCDate() + ' ' + BLS[d.getUTCMonth()]; }
   function norm(r){
     var o = {tgl:tgl(r[0]), bid:String(r[1] || '').trim(), jn:String(r[2] || '').trim(), ur:String(r[3] || '').trim(), pic:String(r[4] || '').trim(),
-      tgt:tgl(r[5]), jam:String(r[6] == null ? '' : r[6]).trim(), st:String(r[7] || '').trim().toUpperCase(), cl:tgl(r[8]), cat:String(r[9] || '').trim()};
+      tgt:tgl(r[5]), jam:String(r[6] == null ? '' : r[6]).trim(), st:String(r[7] || '').trim().toUpperCase(), cl:tgl(r[8]), cat:String(r[9] || '').trim(), id:String(r[10] || '')};
     if (!o.ur || o.tgl == null) return null;
     if (o.st === 'CLOSE' && o.cl == null) o.cl = o.tgl;
     if (o.st !== 'CLOSE') o.cl = null;
@@ -40,6 +44,21 @@
   }
 
   // ---------- data ----------
+  function jsonp(url, ok, gagal){
+    var cb = '__tugasCb' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script'), selesai = false;
+    var t = setTimeout(function(){ if (!selesai) { selesai = true; delete window[cb]; gagal('waktu habis'); } }, 12000);
+    window[cb] = function(res){ if (selesai) return; selesai = true; clearTimeout(t); delete window[cb]; s.remove(); ok(res); };
+    s.onerror = function(){ if (!selesai) { selesai = true; clearTimeout(t); gagal('tidak dapat dibuka'); } };
+    s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cb + '&_=' + Date.now();
+    document.head.appendChild(s);
+  }
+  function muat(){
+    if (!API) { muatLangsung(); return; }
+    jsonp(API + '?aksi=daftar', function(res){
+      if (!res || !res.ok) { muatLangsung(); return; }
+      rows = res.rows.map(norm).filter(Boolean); sumber = 'langsung dari spreadsheet, dibaca ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); gambar();
+    }, function(){ muatLangsung(); });
+  }
   function muatLangsung(){
     var cb = '__tugasCb' + Date.now(), s = document.createElement('script'), selesai = false;
     var t = setTimeout(function(){ if (!selesai) { selesai = true; cadangan('waktu habis'); } }, 8000);
@@ -81,7 +100,9 @@
     if (!op) m.push('<span class="tgw-ok">close ' + fTgl(x.cl) + '</span>');
     else if (x.tgt != null) m.push(lewat(x, D) ? '<span class="tgw-late">lewat tenggat ' + fTgl(x.tgt) + (x.jam ? ' ' + esc(x.jam) : '') + '</span>' : '<span>tenggat ' + fTgl(x.tgt) + (x.jam ? ' ' + esc(x.jam) : '') + '</span>');
     if (op && umur(x, D) > 0) m.push('<span class="tgw-age">open ' + umur(x, D) + ' hari</span>');
-    return '<div class="tgw-it' + (op ? '' : ' c') + '"><span class="tgw-chk' + (op ? '' : ' on') + '">' + (op ? '' : '✓') + '</span><div class="t"><b>' + esc(x.ur) + '</b><div class="m">' + m.join('<span class="sep">·</span>') + '</div>' +
+    var chk = API && x.id ? '<button type="button" class="tgw-chk' + (op ? '' : ' on') + '" data-ubah="' + esc(x.id) + '" title="' + (op ? 'Tandai CLOSE' : 'Buka lagi') + '" aria-label="' + (op ? 'Tandai CLOSE: ' : 'Buka lagi: ') + esc(x.ur) + '">' + (op ? '' : '✓') + '</button>'
+      : '<span class="tgw-chk' + (op ? '' : ' on') + '">' + (op ? '' : '✓') + '</span>';
+    return '<div class="tgw-it' + (op ? '' : ' c') + '">' + chk + '<div class="t"><b>' + esc(x.ur) + '</b><div class="m">' + m.join('<span class="sep">·</span>') + '</div>' +
       (x.cat ? '<div class="cat">' + esc(x.cat) + '</div>' : '') + '</div>' + stB(s) + '</div>';
   }
   function urut(a, b){ var sa = stPada(a, D), sb = stPada(b, D); if (sa !== sb) return sa === 'OPEN' ? -1 : 1; return (a.tgt || 9e15) - (b.tgt || 9e15); }
@@ -104,7 +125,7 @@
     h += '<div class="tgw-bar"><label for="tgw-bid">Bidang</label>' + sel('tgw-bid', F.bid, [['Semua', 'Semua bidang']].concat(BIDS.map(function(b){ return [b, b]; }))) +
       '<label for="tgw-st">Status</label>' + sel('tgw-st', F.st, [['Semua', 'Semua'], ['OPEN', 'Open'], ['CLOSE', 'Close']]) +
       '<label for="tgw-pic">PIC</label>' + sel('tgw-pic', F.pic, [['Semua', 'Semua PIC']].concat(picL.map(function(p){ return [p, p]; }))) +
-      '<a class="tgw-btn" href="' + URL_SHEET + '" target="_blank" rel="noopener">Update di spreadsheet ↗</a></div>';
+      (API ? '<button type="button" class="tgw-btn" data-tambah="">+ Tambah tugas</button><a class="tgw-btn2" href="' + URL_SHEET + '" target="_blank" rel="noopener">Spreadsheet ↗</a>' : '<a class="tgw-btn" href="' + URL_SHEET + '" target="_blank" rel="noopener">Update di spreadsheet ↗</a>') + '</div>';
     var kartu = BIDS.filter(function(b){ return F.bid === 'Semua' || F.bid === b; }).map(function(b){
       var xs = it.filter(function(x){ return x.bid === b; }).sort(urut);
       var c = xs.filter(function(x){ return stPada(x, D) === 'CLOSE'; }).length;
@@ -113,11 +134,12 @@
         : '<p class="tgw-kosong">Tidak ada tugas pada tanggal ini.</p>';
       return '<section class="tgw-b" style="--c:' + BID[b] + '"><div class="tgw-bh"><h3>' + dot(BID[b]) + b + '</h3><small><b>' + c + '/' + xs.length + '</b> close</small></div>' +
         '<div class="tgw-prog"><i style="width:' + (xs.length ? c / xs.length * 100 : 0) + '%"></i></div>' + isi +
-        '<a class="tgw-add" href="' + URL_SHEET + '" target="_blank" rel="noopener">+ Tambah tugas di spreadsheet</a></section>';
+        (API ? '<button type="button" class="tgw-add" data-tambah="' + b + '">+ Tambah tugas ' + b + '</button>' : '<a class="tgw-add" href="' + URL_SHEET + '" target="_blank" rel="noopener">+ Tambah tugas di spreadsheet</a>') + '</section>';
     }).join('');
     var lain = semua.filter(function(x){ return BIDS.indexOf(x.bid) < 0; });
     h += '<div class="tgw-grid">' + kartu + '</div>';
     if (lain.length) h += '<p class="tgw-note">' + lain.length + ' baris di spreadsheet memakai nama bidang yang tidak dikenal dan tidak ditampilkan.</p>';
+    if (API) h += '<p class="tgw-note">Klik lingkaran di kiri tugas untuk menandai CLOSE atau membuka lagi. Perubahan memerlukan PIN.</p>';
     h += '<p class="tgw-note">Sumber: spreadsheet TUGAS HARIAN BIDANG T&amp;D UIW MMU 2026 (tab TUGAS), ' + esc(sumber) + '.</p>';
     sec.innerHTML = h;
     if (btn) { var tg = btn.querySelector('.sb-tag'), n = hariItu(hariIni()).filter(function(x){ return stPada(x, hariIni()) === 'OPEN'; }).length; tg.textContent = n; tg.hidden = !n; }
@@ -125,7 +147,9 @@
   function ikat(){
     sec.addEventListener('click', function(e){
       var g = e.target.closest('[data-geser]'); if (g) { D += (+g.getAttribute('data-geser')) * 864e5; gambar(); return; }
-      if (e.target.closest('[data-hariini]')) { D = hariIni(); gambar(); }
+      if (e.target.closest('[data-hariini]')) { D = hariIni(); gambar(); return; }
+      var a = e.target.closest('[data-tambah]'); if (a) { formTambah(a.getAttribute('data-tambah')); return; }
+      var u = e.target.closest('[data-ubah]'); if (u) { formUbah(u.getAttribute('data-ubah')); }
     });
     sec.addEventListener('change', function(e){
       var t = e.target;
@@ -134,6 +158,58 @@
       else if (t.id === 'tgw-st') { F.st = t.value; gambar(); }
       else if (t.id === 'tgw-pic') { F.pic = t.value; gambar(); }
     });
+  }
+
+  // ---------- input langsung ----------
+  var dlg;
+  function simpanan(k, v){ try { if (v === undefined) return localStorage.getItem('tgw_' + k) || ''; if (v === null) localStorage.removeItem('tgw_' + k); else localStorage.setItem('tgw_' + k, v); } catch (e) { return ''; } }
+  function isoD(ms){ return new Date(ms).toISOString().slice(0, 10); }
+  function bukaDlg(judul, isi, aksi){
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'tgw-dlg'; document.body.appendChild(dlg); }
+    var pin = simpanan('pin'), oleh = simpanan('oleh');
+    dlg.innerHTML = '<form method="dialog" class="tgw-f"><h3>' + judul + '</h3>' + isi +
+      '<div class="tgw-fr2"><label>Nama Anda<input name="oleh" value="' + esc(oleh) + '" maxlength="60" required placeholder="mis. Staf EPM"></label>' +
+      '<label>PIN<input name="pin" type="password" inputmode="numeric" value="' + esc(pin) + '" required autocomplete="off"></label></div>' +
+      '<p class="tgw-ferr" hidden></p><div class="tgw-fbtn"><button type="button" class="tgw-batal">Batal</button><button type="submit" class="tgw-ok-btn">Simpan</button></div></form>';
+    var f = dlg.querySelector('form'), err = dlg.querySelector('.tgw-ferr'), ok = dlg.querySelector('.tgw-ok-btn');
+    dlg.querySelector('.tgw-batal').onclick = function(){ dlg.close(); };
+    f.onsubmit = function(ev){
+      ev.preventDefault(); var d = {}; new FormData(f).forEach(function(v, k){ d[k] = String(v).trim(); });
+      ok.disabled = true; ok.textContent = 'Menyimpan…'; err.hidden = true;
+      kirim(aksi(d), function(res){
+        simpanan('oleh', d.oleh); simpanan('pin', d.pin); dlg.close(); muat();
+      }, function(pesan){
+        if (/PIN/.test(pesan)) simpanan('pin', null);
+        err.textContent = 'Gagal menyimpan: ' + pesan; err.hidden = false; ok.disabled = false; ok.textContent = 'Simpan';
+      });
+      return false;
+    };
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    var p = dlg.querySelector('input:not([type=hidden]),select,textarea'); if (p) p.focus();
+  }
+  function kirim(data, ok, gagal){
+    fetch(API, {method:'POST', body:JSON.stringify(data)}).then(function(r){ return r.json(); })
+      .then(function(res){ if (res && res.ok) ok(res); else gagal((res && res.galat) || 'tidak diketahui'); })
+      .catch(function(e){ gagal('koneksi ke spreadsheet gagal (' + e.message + ')'); });
+  }
+  function opsi(list, pilih){ return list.map(function(v){ return '<option' + (v === pilih ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join(''); }
+  function formTambah(bid){
+    var picL = []; (rows || []).forEach(function(x){ if (x.pic && picL.indexOf(x.pic) < 0) picL.push(x.pic); });
+    var isi = '<div class="tgw-fr2"><label>Bidang<select name="bidang" required>' + opsi(BIDS, bid || (F.bid !== 'Semua' ? F.bid : BIDS[0])) + '</select></label>' +
+      '<label>Jenis<select name="jenis" required>' + opsi(Object.keys(JN), 'Pending item') + '</select></label></div>' +
+      '<label>Pekerjaan<textarea name="pekerjaan" rows="2" maxlength="300" required placeholder="Uraian singkat pekerjaan"></textarea></label>' +
+      '<label>PIC<input name="pic" list="tgw-pics" maxlength="80" required placeholder="Nama atau jabatan di UIW"></label><datalist id="tgw-pics">' + picL.map(function(p){ return '<option value="' + esc(p) + '">'; }).join('') + '</datalist>' +
+      '<div class="tgw-fr3"><label>Tanggal<input type="date" name="tanggal" value="' + isoD(D) + '" required></label><label>Tenggat<input type="date" name="tenggat" value="' + isoD(D) + '" required></label><label>Jam tenggat<input name="jam" placeholder="15.00" maxlength="5"></label></div>' +
+      '<label>Catatan<input name="catatan" maxlength="300" placeholder="Opsional"></label>';
+    bukaDlg('Tambah tugas', isi, function(d){ d.aksi = 'tambah'; return d; });
+  }
+  function formUbah(id){
+    var x = (rows || []).filter(function(r){ return r.id === id; })[0]; if (!x) return;
+    var op = stPada(x, D) === 'OPEN';
+    var isi = '<p class="tgw-fdesk"><b>' + esc(x.ur) + '</b><br>' + esc(x.bid) + ' · ' + esc(x.pic) + '</p>' +
+      (op ? '<label>Tanggal close<input type="date" name="tanggal_close" value="' + isoD(Math.min(D, hariIni())) + '" required></label>' : '<p class="tgw-fdesk">Status akan dikembalikan menjadi OPEN.</p>') +
+      '<label>Catatan tindak lanjut<input name="catatan" maxlength="300" value="' + esc(x.cat) + '" placeholder="Opsional"></label>';
+    bukaDlg(op ? 'Tandai CLOSE' : 'Buka lagi', isi, function(d){ d.aksi = op ? 'close' : 'buka'; d.id = id; return d; });
   }
 
   // ---------- halaman dan menu ----------
@@ -163,7 +239,7 @@
     nav.appendChild(btn);
     ikat(); dash.onData(segarkan);
     if ((location.hash || '').slice(1) === 'tugas' && dash.params().hal !== 'tugas') dash.setParams({hal:'tugas'});
-    segarkan(); gambar(); muatLangsung();
+    segarkan(); gambar(); muat();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
 })();
