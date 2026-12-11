@@ -29,8 +29,13 @@
   function tgl(v){ // -> ms UTC tengah malam, atau null
     if (v == null || v === '') return null;
     var m = String(v).match(/^Date\((\d+),(\d+),(\d+)/); if (m) return Date.UTC(+m[1], +m[2], +m[3]);
+    m = String(v).match(/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})$/); // waktu ISO lengkap: ambil tanggal WIT
+    if (m) { var w = new Date(new Date(String(v)).getTime() + 9 * 3600e3); if (!isNaN(w)) return Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate()); }
     m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
     m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+    // tanggal yang dikirim Apps Script sebagai teks Date JavaScript, mis. "Fri Dec 11 2026 00:00:00 GMT+0900 (...)"
+    m = String(v).match(/^[A-Za-z]{3},? +([A-Za-z]{3}) +(\d{1,2}),? +(\d{4})/);
+    if (m) { var b = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1]); if (b >= 0) return Date.UTC(+m[3], b, +m[2]); }
     return null;
   }
   function fTgl(ms, panjang){ var d = new Date(ms); return panjang ? HARI[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + BLN[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : d.getUTCDate() + ' ' + BLS[d.getUTCMonth()]; }
