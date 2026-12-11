@@ -52,12 +52,20 @@
     s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cb + '&_=' + Date.now();
     document.head.appendChild(s);
   }
+  function terima(res){
+    rows = res.rows.map(norm).filter(Boolean); galat = '';
+    sumber = 'langsung dari spreadsheet, dibaca pukul ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); gambar();
+  }
   function muat(){
     if (!API) { muatLangsung(); return; }
-    jsonp(API + '?aksi=daftar', function(res){
-      if (!res || !res.ok) { muatLangsung(); return; }
-      rows = res.rows.map(norm).filter(Boolean); sumber = 'langsung dari spreadsheet, dibaca ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); gambar();
-    }, function(){ muatLangsung(); });
+    // fetch tanpa cookie lebih andal daripada JSONP bila browser masuk ke beberapa akun Google
+    fetch(API + '?aksi=daftar&_=' + Date.now(), {credentials:'omit', cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(res){ if (!res || !res.ok) throw new Error((res && res.galat) || 'jawaban kosong'); terima(res); })
+      .catch(function(e1){
+        jsonp(API + '?aksi=daftar', function(res){ if (res && res.ok) terima(res); else { galat = (res && res.galat) || e1.message; muatLangsung(); } },
+          function(e2){ galat = e1.message + '; ' + e2; muatLangsung(); });
+      });
   }
   function muatLangsung(){
     var cb = '__tugasCb' + Date.now(), s = document.createElement('script'), selesai = false;
@@ -75,7 +83,7 @@
     document.head.appendChild(s);
   }
   function cadangan(alasan){
-    galat = alasan;
+    galat = galat ? galat + '; ' + alasan : alasan;
     var T = window.TUGAS_DATA;
     if (T && T.rows) { rows = T.rows.map(norm).filter(Boolean); sumber = 'salinan per ' + T.posisi; }
     else { rows = []; sumber = 'data belum tersedia'; }
@@ -139,6 +147,7 @@
     var lain = semua.filter(function(x){ return BIDS.indexOf(x.bid) < 0; });
     h += '<div class="tgw-grid">' + kartu + '</div>';
     if (lain.length) h += '<p class="tgw-note">' + lain.length + ' baris di spreadsheet memakai nama bidang yang tidak dikenal dan tidak ditampilkan.</p>';
+    if (API && sumber.indexOf('langsung') < 0) h += '<p class="tgw-warn">Data terbaru dari spreadsheet belum dapat dibaca (' + esc(galat) + '). Yang tampil adalah ' + esc(sumber) + '. <button type="button" data-muat="1">Coba lagi</button></p>';
     if (API) h += '<p class="tgw-note">Klik lingkaran di kiri tugas untuk menandai CLOSE atau membuka lagi. Perubahan memerlukan PIN.</p>';
     h += '<p class="tgw-note">Sumber: spreadsheet TUGAS HARIAN BIDANG T&amp;D UIW MMU 2026 (tab TUGAS), ' + esc(sumber) + '.</p>';
     sec.innerHTML = h;
@@ -148,6 +157,7 @@
     sec.addEventListener('click', function(e){
       var g = e.target.closest('[data-geser]'); if (g) { D += (+g.getAttribute('data-geser')) * 864e5; gambar(); return; }
       if (e.target.closest('[data-hariini]')) { D = hariIni(); gambar(); return; }
+      if (e.target.closest('[data-muat]')) { galat = ''; muat(); return; }
       var a = e.target.closest('[data-tambah]'); if (a) { formTambah(a.getAttribute('data-tambah')); return; }
       var u = e.target.closest('[data-ubah]'); if (u) { formUbah(u.getAttribute('data-ubah')); }
     });
@@ -176,8 +186,10 @@
     f.onsubmit = function(ev){
       ev.preventDefault(); var d = {}; new FormData(f).forEach(function(v, k){ d[k] = String(v).trim(); });
       ok.disabled = true; ok.textContent = 'Menyimpan…'; err.hidden = true;
-      kirim(aksi(d), function(res){
-        simpanan('oleh', d.oleh); simpanan('pin', d.pin); dlg.close(); muat();
+      var data = aksi(d);
+      kirim(data, function(res){
+        simpanan('oleh', d.oleh); simpanan('pin', d.pin); dlg.close();
+        terapkanLokal(data, res); gambar(); muat();
       }, function(pesan){
         if (/PIN/.test(pesan)) simpanan('pin', null);
         err.textContent = 'Gagal menyimpan: ' + pesan; err.hidden = false; ok.disabled = false; ok.textContent = 'Simpan';
@@ -186,6 +198,11 @@
     };
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     var p = dlg.querySelector('input:not([type=hidden]),select,textarea'); if (p) p.focus();
+  }
+  function terapkanLokal(p, res){
+    if (!rows) rows = [];
+    if (p.aksi === 'tambah') { var x = norm([p.tanggal, p.bidang, p.jenis, p.pekerjaan, p.pic, p.tenggat, p.jam, 'OPEN', '', p.catatan, res.id]); if (x) rows.push(x); return; }
+    rows.forEach(function(x){ if (x.id === p.id) { if (p.aksi === 'close') { x.st = 'CLOSE'; x.cl = tgl(p.tanggal_close) || hariIni(); } else { x.st = 'OPEN'; x.cl = null; } if (p.catatan) x.cat = p.catatan; } });
   }
   function kirim(data, ok, gagal){
     fetch(API, {method:'POST', body:JSON.stringify(data)}).then(function(r){ return r.json(); })
