@@ -12,7 +12,7 @@
   if (window.__tugasWeb) return; window.__tugasWeb = true;
   var SSID = '1zj-t1iUJB3IO2b8phlCEH9QzSzR9tmc8iUDmVCCdzys';
   var URL_SHEET = 'https://docs.google.com/spreadsheets/d/' + SSID + '/edit#gid=0';
-  var API = window.TUGAS_API || '';
+  var API = window.TUGAS_API || 'https://script.google.com/macros/s/AKfycbyP98aFehCt6pNYvkxhqMAPFeYPTHLWhBEO4w6Jh-F05Haoudli6OnrDO1U-8rIV6owQg/exec'; // Aplikasi web Apps Script, dipasang Zuhal 11 Des 2026
   var BID = {Rensisdist:'#0C9CB4', EPM:'#E0A800', Ophardist:'#F4625E', Transmisi:'#B740DC'};
   var BIDS = Object.keys(BID);
   var JN = {'Laporan harian':'#2E75B6', 'Laporan mingguan':'#216279', 'Laporan bulanan':'#153A5E', 'Pending item':'#B86E00'};
