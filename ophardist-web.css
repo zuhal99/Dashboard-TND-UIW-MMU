@@ -86,7 +86,7 @@
 .opg-sel select{font:inherit;font-size:15px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);padding:8px 34px 8px 12px;border:1px solid #C9D6E2;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23216279' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;min-width:210px;cursor:pointer}
 .opg-ks{display:flex;gap:10px;flex-wrap:wrap}.opg-ks>div{background:#F5F8FB;border-radius:12px;padding:8px 14px;min-width:120px}
 .opg-ks small{display:block;font-size:12px;color:var(--ink3)}.opg-ks b{font-size:20px;font-weight:700}.opg-ks em{display:block;font-style:normal;font-size:12px;color:var(--ink2)}
-.opg-ks .opg-dn b{color:#2E9D5B}.opg-ks .opg-up b{color:#D64541}
+.opg-ks .opg-dn b{color:#1E9E5A}.opg-ks .opg-up b{color:#D62E24}
 .opg-h{margin:0}
 .opg-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
 .opg-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:14.5px}

@@ -27,7 +27,7 @@
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fx(v, d) { return (+v || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function RP(v) { return 'Rp ' + fx(v, 1) + ' M'; }
+  function RP(v) { return 'Rp ' + fx(v, 2) + ' M'; }
   function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v, 2) + '%'; }
   function tgl(s) { var p = String(s || '').split('-'); return p.length === 3 ? +p[2] + ' ' + BLN[+p[1] - 1] + ' ' + p[0] : '—'; }
   function nama(u) { return u === 'Semua' ? 'Semua unit' : (window.TD && TD.unitNama ? TD.unitNama(u) : u); }
@@ -46,7 +46,7 @@
     '<div data-aiw="units-chip"></div><p class="aiw-q" data-aiw="units-q"></p><div class="aiw-units" data-aiw="units"></div></div>' +
     '<div class="aiw-card aiw-prk"><h3>Per PRK</h3><div data-aiw="prk-chip"></div><p class="aiw-q" data-aiw="prk-q"></p><div class="aiw-prkl" data-aiw="prk"></div><div data-aiw="prk-tot"></div></div></section>' +
     '<section class="aiw-row aiw-row-bp">' +
-    '<div class="aiw-card"><h3>Proyeksi pembayaran</h3><p class="aiw-q">Rp miliar, menurut rencana bayar tiap kontrak. Klik kolom untuk melihat daftar kontraknya.</p>' +
+    '<div class="aiw-card"><h3>Proyeksi pembayaran</h3><p class="aiw-q">Rp M (miliar), menurut rencana bayar tiap kontrak. Klik kolom untuk melihat daftar kontraknya.</p>' +
     '<div class="aiw-cols" data-aiw="bayar"></div><p class="aiw-note" data-aiw="bayar-note"></p></div>' +
     '<section class="aiw-card aiw-pf"><h3>Per progres fisik</h3><p class="aiw-q">Jumlah dan nilai kontrak menurut tahap progres fisik. Klik baris untuk melihat daftar kontraknya.</p>' +
     '<div class="aiw-pfg"><div class="aiw-donut" data-aiw="donut"></div><div data-aiw="tahap"></div></div></section></section>';
@@ -202,7 +202,7 @@
       var klik = pasangKatBayar();
       var mx = Math.max.apply(null, cols.map(function (c) { return c[1]; })) || 1;
       Q('bayar').innerHTML = cols.map(function (c) {
-        return '<div class="aiw-col' + (klik ? ' aiw-klik" data-kat="' + c[4] + '" role="button" tabindex="0"' : '"') + ' title="' + c[0] + ': ' + RP(c[1]) + (klik ? '. Klik untuk melihat daftar kontraknya.' : '') + '"><b>' + fx(c[1], 1) + '</b><i style="height:calc((100% - 72px) * ' + Math.max(0.01, c[1] / mx).toFixed(3) + ');background:' + c[2] + '"></i><span>' + c[0] + '</span><small>' + c[3] + '</small></div>';
+        return '<div class="aiw-col' + (klik ? ' aiw-klik" data-kat="' + c[4] + '" role="button" tabindex="0"' : '"') + ' title="' + c[0] + ': ' + RP(c[1]) + (klik ? '. Klik untuk melihat daftar kontraknya.' : '') + '"><b>' + fx(c[1], 2) + '</b><i style="height:calc((100% - 72px) * ' + Math.max(0.01, c[1] / mx).toFixed(3) + ');background:' + c[2] + '"></i><span>' + c[0] + '</span><small>' + c[3] + '</small></div>';
       }).join('');
       var th = t.terbayar_miliar + o.nov[0] + o.des[0];
       Q('bayar-note').innerHTML = 'Bila rencana Nov–Des terealisasi, terbayar 2026 mencapai <b>' + RP(th) + '</b> (' + PC(th / t.pagu_miliar * 100) + ' pagu). ' +

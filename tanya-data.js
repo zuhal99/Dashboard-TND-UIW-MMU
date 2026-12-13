@@ -27,7 +27,7 @@
   }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function nf(v, d){ if (v == null || v === '' || isNaN(v)) return '–'; d = d || 0; return Number(v).toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d}); }
-  function rp(v){ return v != null && v < 0 ? '−Rp' + nf(-v, 2) + ' miliar' : 'Rp' + nf(v, 2) + ' miliar'; }
+  function rp(v){ return v != null && v < 0 ? '−Rp ' + nf(-v, 2) + ' M' : 'Rp ' + nf(v, 2) + ' M'; }
   function nd(v){ return v == null || v === '' ? 'belum ada di data' : nf(v); }
   function pc(v){ return v == null ? '–' : nf(v, 1) + '%'; }
   function tgl(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? (+m[3]) + ' ' + BLN[+m[2]-1] + ' ' + m[1] : (s || '–'); }
@@ -35,7 +35,7 @@
   function sum(a, f){ return a.reduce(function(t, d){ var v = f(d); return t + (v == null || isNaN(v) ? 0 : +v); }, 0); }
   function norm(s){ return (' ' + String(s || '').toLowerCase().replace(/[^a-z0-9%\.\s-]/g, ' ').replace(/\s+/g, ' ') + ' '); }
   function has(t, re){ return re.test(t); }
-  var STW = {hijau:'#1E9E5A', kuning:'#D9A400', merah:'#D64541'};
+  var STW = {hijau:'#1E9E5A', kuning:'#E0A100', merah:'#D62E24'};
   function stat(c){ return c == null ? '' : (c >= 100 ? 'hijau' : c >= 95 ? 'kuning' : 'merah'); }
   function dot(st){ return st ? '<i class="tq-dot" style="background:' + (STW[st] || '#999') + '" title="' + esc(st) + '"></i>' : ''; }
   function tabel(head, rows, hi, wrap, kiri){
@@ -232,8 +232,8 @@
     if (!d.length) return '<p>Tidak ada kontrak ' + k.nama + (u === 'Semua' ? '' : ' di ' + esc(u)) + '.</p>';
     var top = d.slice(0, 5);
     return '<h4 class="tq-h">Kontrak ' + k.nama + ' dengan nilai terbesar (' + top.length + ' dari ' + d.length + ')</h4>' +
-      tabel(['Pekerjaan', 'Rp juta', 'Progres'], top.map(function(r){
-        return {cells:[esc(potong(r.pekerjaan, 90)) + '<small>' + esc((u === 'Semua' ? r.unit + ' · ' : '') + (r.pelaksana || '–') + (r.tgl_selesai ? ' · selesai ' + tgl(r.tgl_selesai) : '')) + '</small>', nf(r.nilai_jt), esc(r.progres || '–')]};
+      tabel(['Pekerjaan', 'Rp M', 'Progres'], top.map(function(r){
+        return {cells:[esc(potong(r.pekerjaan, 90)) + '<small>' + esc((u === 'Semua' ? r.unit + ' · ' : '') + (r.pelaksana || '–') + (r.tgl_selesai ? ' · selesai ' + tgl(r.tgl_selesai) : '')) + '</small>', nf((r.nilai_jt || 0) / 1000, 2), esc(r.progres || '–')]};
       }), null, true);
   }
   /* program AI */
@@ -292,7 +292,7 @@
         if (!lebih(x) || x.unit === 'Semua' || x.jenis === 'Semua' || (ua.length && ua.indexOf(x.unit) < 0)) return false;
         var k = x.jenis + '|' + x.unit + '|' + x.prk; if (seen[k]) return false; seen[k] = 1; return true; });
       isi += '<h4 class="tq-h">Anggaran Investasi (AI Distribusi)</h4>' + (ra.length ?
-        tabel(['PRK', 'Pagu', 'Terkontrak', 'Lebih'], ra.map(function(x){ var l = x.terkontrak_jt - x.pagu_jt; return {cells:[esc(x.prk) + '<small>' + esc(namaAI(x.unit) + ' · ' + x.program + ' · ' + x.jenis.toLowerCase()) + '</small>', nf(x.pagu_jt, 1), nf(x.terkontrak_jt, 1), nf(l, 1)]}; }), null, true)
+        tabel(['PRK', 'Pagu', 'Terkontrak', 'Lebih'], ra.map(function(x){ var l = x.terkontrak_jt - x.pagu_jt; return {cells:[esc(x.prk) + '<small>' + esc(namaAI(x.unit) + ' · ' + x.program + ' · ' + x.jenis.toLowerCase()) + '</small>', nf(x.pagu_jt / 1000, 2), nf(x.terkontrak_jt / 1000, 2), nf(l / 1000, 2)]}; }), null, true)
         : '<p>Tidak ada PRK AI yang terkontrak melebihi pagu' + (ua.length ? ' di unit ini' : '') + '.</p>');
       src.push('LKAI 2026'); taut.push({label:'Lihat AI', params:{hal:'ai', up3_ai:ua.length === 1 ? ua[0] : null, ai_jenis:null}});
     }
@@ -300,11 +300,11 @@
       var uo = units.map(function(u){ return AOU[u] || u; });
       var ro = need('ao_rincian').filter(function(x){ return lebih(x) && (!uo.length || uo.indexOf(x.unit) >= 0); });
       isi += '<h4 class="tq-h">Anggaran Operasi (AO Distribusi)</h4>' + (ro.length ?
-        tabel(['PRK', 'Pagu', 'Terkontrak', 'Lebih'], ro.map(function(x){ var l = x.terkontrak_jt - x.pagu_jt; return {cells:[esc(x.deskripsi || x.kode) + '<small>' + esc(x.unit + ' · ' + x.kode + (x.kelompok === 'HUTANG USAHA' ? ' · hutang usaha' : '')) + '</small>', nf(x.pagu_jt, 1), nf(x.terkontrak_jt, 1), nf(l, 1)]}; }), null, true)
+        tabel(['PRK', 'Pagu', 'Terkontrak', 'Lebih'], ro.map(function(x){ var l = x.terkontrak_jt - x.pagu_jt; return {cells:[esc(x.deskripsi || x.kode) + '<small>' + esc(x.unit + ' · ' + x.kode + (x.kelompok === 'HUTANG USAHA' ? ' · hutang usaha' : '')) + '</small>', nf(x.pagu_jt / 1000, 2), nf(x.terkontrak_jt / 1000, 2), nf(l / 1000, 2)]}; }), null, true)
         : '<p>Tidak ada PRK AO yang terkontrak melebihi pagu' + (uo.length ? ' di unit ini' : '') + '.</p>');
       src.push('Monitoring AO (pagu Rekomposisi II)'); taut.push({label:'Lihat AO', params:{hal:'ao', up3_ao:uo.length === 1 ? uo[0] : null, ao_kel:null}});
     }
-    return jawab({judul:'PRK yang terkontrak melebihi pagu', isi:isi, sumber:src.join(' dan ') + '. Nilai dalam juta rupiah.', tautan:taut});
+    return jawab({judul:'PRK yang terkontrak melebihi pagu', isi:isi, sumber:src.join(' dan ') + '. Nilai dalam Rp M (miliar).', tautan:taut});
   }
 
   /* ---------- B. Anggaran Operasi ---------- */
@@ -1208,7 +1208,7 @@
     [/\sct\s|\spt\s|trafo arus|trafo tegangan/, /^(CT|PT);/, 'CT/PT'], [/kubikel|cubicle|\scub\s/, /^CUB/, 'Kubikel'], [/recloser|\srecl\s/, /^RECL/, 'Recloser'],
     [/\spts\s|pole top|\slbs\s/, /POLE TOP SWITCH|RTU PTS/, 'Pole top switch (LBS)']];
   function jwbMDU(t, units){
-    var D = window.__MDU, rpM = function(v){ return 'Rp' + nf(v / 1e9, 2) + ' miliar'; };
+    var D = window.__MDU, rpM = function(v){ return 'Rp ' + nf(v / 1e9, 2) + ' M'; };
     var user = /\srendis\s|rensisdist|keandalan/.test(t) ? 'Rendis' : /\sepm\s|efisiensi/.test(t) ? 'EPM' : null;
     var up = units.filter(function(u){ return UP3.indexOf(u) >= 0; });
     var mat = null; for (var i = 0; i < MATK.length; i++) if (MATK[i][0].test(t)) { mat = MATK[i]; break; }
@@ -1257,8 +1257,8 @@
     var nLebih = d.filter(lebih).length, n = Math.min(d.length, 10);
     return jawab({judul:'AO Distribusi per PRK: ' + lk,
       isi:'<p>' + d.length + ' PRK, diurutkan menurut ' + ket + (d.length > n ? ' (ditampilkan ' + n + ' teratas)' : '') + '.' + (nLebih ? ' ' + nLebih + ' PRK terkontrak melebihi pagu (baris disorot).' : '') + '</p>' +
-        tabel(['PRK', 'Unit', 'Pagu', '% kontrak', '% bayar'], d.slice(0, n).map(function(r){ return {x:r, cells:[esc(potong(r.deskripsi, 60)), esc(r.unit), nf(r.pagu_jt, 1), pc(r.pct_kontrak), pc(r.pct_bayar)]}; }), function(r){ return lebih(r.x); }, true, [1]),
-      sumber:'Monitoring AO 2026 Post 53 Distribusi (pagu Rekomposisi II), posisi ' + tgl((need('ao_unit')[0] || {}).posisi) + '. Pagu dalam juta rupiah.', tautan:link});
+        tabel(['PRK', 'Unit', 'Pagu', '% kontrak', '% bayar'], d.slice(0, n).map(function(r){ return {x:r, cells:[esc(potong(r.deskripsi, 60)), esc(r.unit), nf(r.pagu_jt / 1000, 2), pc(r.pct_kontrak), pc(r.pct_bayar)]}; }), function(r){ return lebih(r.x); }, true, [1]),
+      sumber:'Monitoring AO 2026 Post 53 Distribusi (pagu Rekomposisi II), posisi ' + tgl((need('ao_unit')[0] || {}).posisi) + '. Pagu dalam Rp M (miliar).', tautan:link});
   }
 
   /* ---------- L. Rapor semua UP3 (perbandingan lintas aspek) ---------- */
@@ -1458,7 +1458,7 @@
   function semuaKontrak(jenis, us){
     var L = [];
     if (jenis !== 'ao') (opt('ai_kontrak') || []).forEach(function(r){ if (r.jenis === 'Semua' && (!us.length || us.indexOf(r.unit) >= 0 || us.indexOf(AIU[r.unit] || r.unit) >= 0))
-      L.push({j:'AI', u:r.unit, ur:r.pekerjaan, no:r.no_kontrak || '', v:r.pelaksana || '', n:r.nilai_rp || (r.nilai_jt || 0) * 1e6, pr:r.progres || 'Belum diisi', grp:r.kelompok || '', ak:r.tgl_selesai || '', lewat:r.lewat_tgl_selesai === 'ya', ket:(r.status || '') + (r.terbayar_jt != null ? ', terbayar Rp' + nf(r.terbayar_jt, 1) + ' juta' : '') + (r.rencana ? ', rencana bayar ' + r.rencana : ''), prk:r.prk || '', prog:r.program || ''}); });
+      L.push({j:'AI', u:r.unit, ur:r.pekerjaan, no:r.no_kontrak || '', v:r.pelaksana || '', n:r.nilai_rp || (r.nilai_jt || 0) * 1e6, pr:r.progres || 'Belum diisi', grp:r.kelompok || '', ak:r.tgl_selesai || '', lewat:r.lewat_tgl_selesai === 'ya', ket:(r.status || '') + (r.terbayar_jt != null ? ', terbayar Rp ' + nf(r.terbayar_jt / 1000, 2) + ' M' : '') + (r.rencana ? ', rencana bayar ' + r.rencana : ''), prk:r.prk || '', prog:r.program || ''}); });
     if (jenis !== 'ai' && window.__AOK) window.__AOK.k.forEach(function(r){ var uu = r.u === 'UP3B Maluku' ? 'UP3B' : r.u; if (!us.length || us.indexOf(uu) >= 0 || us.indexOf(r.u) >= 0)
       L.push({j:'AO', u:r.u, ur:r.ur, no:r.no, v:r.v, n:r.n, pr:proAO(r), grp:proAO(r), ak:r.ak || r.ak_t || '', lewat:r.lewat, ket:(r.kel === 'MURNI' ? 'AO murni' : 'Hutang usaha') + (r.ren ? ', rencana bayar ' + r.ren : '') + (r.bln ? '; per bulan: ' + Object.keys(r.bln).map(function(b){ return b + ' ' + nf(r.bln[b] / 1e9, 2); }).join(', ') + ' (Rp miliar)' : ''), prk:r.prk, no_sah:r.no_sah}); });
     return L;
@@ -1469,7 +1469,7 @@
   }
   function kartuKontrak(x){
     return '<div class="tq-kartu"><b>' + esc(x.ur) + '</b><br><small>' + x.j + ' Distribusi · ' + esc(x.u) + (x.prk ? ' · ' + esc(x.prk) : '') + '</small>' + ul([
-      'Nomor kontrak: <b>' + esc(x.no || '–') + '</b>', 'Pelaksana: ' + esc(x.v || '–'), 'Nilai: <b>Rp' + nf(x.n / 1e6, 1) + ' juta</b>' + (x.j === 'AO' ? ' (termasuk PPN)' : ''),
+      'Nomor kontrak: <b>' + esc(x.no || '–') + '</b>', 'Pelaksana: ' + esc(x.v || '–'), 'Nilai: <b>Rp ' + nf(x.n / 1e9, 2) + ' M</b>' + (x.j === 'AO' ? ' (termasuk PPN)' : ''),
       'Progres: <b>' + esc(x.pr) + '</b>' + (x.lewat ? ' · <span class="tq-merah">lewat tanggal akhir ' + esc(tgl(x.ak)) + '</span>' : x.ak ? ' · akhir kontrak ' + esc(/^\d{4}-/.test(x.ak) ? tgl(x.ak) : x.ak) : ''),
       x.ket ? esc(x.ket.replace(/^, /, '')) : '']) + '</div>';
   }
@@ -1499,7 +1499,7 @@
         if (H2.length <= 2) return jawab({judul:'Kontrak: ' + kata.join(' '), isi:catSb + H2.map(kartuKontrak).join(''), sumber:src, tautan:H2.map(function(x){ return link(x.j, x.u); })});
         return jawab({judul:'Kontrak yang cocok dengan "' + kata.join(' ') + '"' + (us.length ? ', ' + us.join(', ') : ''),
           isi:catSb + '<p>' + H2.length + ' kontrak' + (H2.length > 10 ? ', ditampilkan 10 nilai terbesar' : '') + '. Tanyakan nomor kontraknya untuk rincian lengkap.</p>' +
-            tabel(['Pekerjaan', 'Rp juta', 'Progres'], H2.slice(0, 10).map(function(x){ return {cells:[esc(potong(x.ur, 80)) + '<small>' + x.j + ' · ' + esc(x.u) + ' · ' + esc(x.no || 'tanpa nomor') + (x.v ? ' · ' + esc(x.v) : '') + '</small>', nf(x.n / 1e6, 1), esc(x.pr) + (x.lewat ? ' <span class="tq-merah">(lewat)</span>' : '')]}; }), null, true),
+            tabel(['Pekerjaan', 'Rp M', 'Progres'], H2.slice(0, 10).map(function(x){ return {cells:[esc(potong(x.ur, 80)) + '<small>' + x.j + ' · ' + esc(x.u) + ' · ' + esc(x.no || 'tanpa nomor') + (x.v ? ' · ' + esc(x.v) : '') + '</small>', nf(x.n / 1e9, 2), esc(x.pr) + (x.lewat ? ' <span class="tq-merah">(lewat)</span>' : '')]}; }), null, true),
           sumber:src, tautan:[link(H2[0].j, us.length === 1 ? us[0] : null)]});
       }
     }
@@ -1511,10 +1511,10 @@
       var g = {}; A.forEach(function(x){ var k = x.grp || x.pr; (g[k] = g[k] || {n:0, v:0}).n++; g[k].v += x.n; });
       var urut = Object.keys(g).sort(function(a, b){ return g[b].v - g[a].v; });
       var blm = A.filter(function(x){ return !/^terbayar$/i.test(x.grp || x.pr); }).sort(function(a, b){ return (b.lewat - a.lewat) || (b.n - a.n); });
-      isi += '<h4 class="tq-h">' + j.toUpperCase() + ' Distribusi: ' + A.length + ' kontrak, Rp' + nf(sum(A, function(x){ return x.n; }) / 1e9, 2) + ' miliar</h4>' +
-        tabel(['Progres', 'Kontrak', 'Rp miliar'], urut.map(function(k){ return {cells:[esc(k), nf(g[k].n), nf(g[k].v / 1e9, 2)]}; })) +
+      isi += '<h4 class="tq-h">' + j.toUpperCase() + ' Distribusi: ' + A.length + ' kontrak, Rp' + nf(sum(A, function(x){ return x.n; }) / 1e9, 2) + ' M</h4>' +
+        tabel(['Progres', 'Kontrak', 'Rp M'], urut.map(function(k){ return {cells:[esc(k), nf(g[k].n), nf(g[k].v / 1e9, 2)]}; })) +
         (blm.length ? '<p>Belum terbayar, nilai terbesar' + (blm.some(function(x){ return x.lewat; }) ? ' (yang lewat tanggal akhir didahulukan)' : '') + ':</p>' +
-          tabel(['Pekerjaan', 'Rp juta', 'Progres'], blm.slice(0, 6).map(function(x){ return {cells:[esc(potong(x.ur, 70)) + '<small>' + esc(x.u) + ' · ' + esc(x.no || 'tanpa nomor') + '</small>', nf(x.n / 1e6, 1), esc(x.pr) + (x.lewat ? ' <span class="tq-merah">(lewat)</span>' : '')]}; }), null, true) : '');
+          tabel(['Pekerjaan', 'Rp M', 'Progres'], blm.slice(0, 6).map(function(x){ return {cells:[esc(potong(x.ur, 70)) + '<small>' + esc(x.u) + ' · ' + esc(x.no || 'tanpa nomor') + '</small>', nf(x.n / 1e9, 2), esc(x.pr) + (x.lewat ? ' <span class="tq-merah">(lewat)</span>' : '')]}; }), null, true) : '');
       taut.push(link(j.toUpperCase(), us.length === 1 ? us[0] : null));
     });
     if (!isi) isi = '<p>Tidak ada data kontrak untuk lingkup ini.</p>';
