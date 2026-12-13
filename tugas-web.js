@@ -21,7 +21,7 @@
   var BLS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   var IK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  var rows = null, sumber = '', galat = '', D = hariIni(), F = {bid:'Semua', st:'Semua', pic:'Semua'};
+  var terakhir = 0, sedang = false, rows = null, sumber = '', galat = '', D = hariIni(), F = {bid:'Semua', st:'Semua', pic:'Semua'};
   var sec, btn;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -57,18 +57,35 @@
     s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cb + '&_=' + Date.now();
     document.head.appendChild(s);
   }
+  function jamStr(t){ return new Date(t).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); }
   function terima(res){
-    rows = res.rows.map(norm).filter(Boolean); galat = '';
-    sumber = 'langsung dari spreadsheet, dibaca pukul ' + new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); gambar();
+    rows = res.rows.map(norm).filter(Boolean); galat = ''; terakhir = Date.now();
+    sumber = 'langsung dari spreadsheet, dibaca pukul ' + jamStr(terakhir); gambar();
+    try { localStorage.setItem('tgw_cache', JSON.stringify({t:terakhir, rows:res.rows})); } catch (e) {}
+  }
+  // Data terakhir yang tersimpan di browser: halaman langsung terisi tanpa menunggu Apps Script.
+  function dariCache(){
+    try { var c = JSON.parse(localStorage.getItem('tgw_cache') || 'null'); if (!c || !c.rows) return false;
+      rows = c.rows.map(norm).filter(Boolean); sumber = 'data tersimpan pukul ' + jamStr(c.t) + ', sedang diperbarui'; return true; } catch (e) { return false; }
+  }
+  // Pembacaan latar belakang saat halaman dibuka: hanya fetch, tanpa tag script, setelah dashboard selesai dimuat.
+  function muatLatar(){
+    if (!API) return;
+    sedang = true;
+    fetch(API + '?aksi=daftar&_=' + Date.now(), {credentials:'omit', cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(res){ sedang = false; if (res && res.ok) terima(res); })
+      .catch(function(){ sedang = false; });
   }
   function muat(){
+    sedang = true;
     if (!API) { muatLangsung(); return; }
     // fetch tanpa cookie lebih andal daripada JSONP bila browser masuk ke beberapa akun Google
     fetch(API + '?aksi=daftar&_=' + Date.now(), {credentials:'omit', cache:'no-store'})
       .then(function(r){ return r.json(); })
-      .then(function(res){ if (!res || !res.ok) throw new Error((res && res.galat) || 'jawaban kosong'); terima(res); })
+      .then(function(res){ if (!res || !res.ok) throw new Error((res && res.galat) || 'jawaban kosong'); sedang = false; terima(res); })
       .catch(function(e1){
-        jsonp(API + '?aksi=daftar', function(res){ if (res && res.ok) terima(res); else { galat = (res && res.galat) || e1.message; muatLangsung(); } },
+        jsonp(API + '?aksi=daftar', function(res){ sedang = false; if (res && res.ok) terima(res); else { galat = (res && res.galat) || e1.message; muatLangsung(); } },
           function(e2){ galat = e1.message + '; ' + e2; muatLangsung(); });
       });
   }
@@ -88,7 +105,9 @@
     document.head.appendChild(s);
   }
   function cadangan(alasan){
+    sedang = false;
     galat = galat ? galat + '; ' + alasan : alasan;
+    if (terakhir || dariCache()) { if (!terakhir) sumber = sumber.replace(', sedang diperbarui', ''); gambar(); return; }
     var T = window.TUGAS_DATA;
     if (T && T.rows) { rows = T.rows.map(norm).filter(Boolean); sumber = 'salinan per ' + T.posisi; }
     else { rows = []; sumber = 'data belum tersedia'; }
@@ -152,7 +171,7 @@
     var lain = semua.filter(function(x){ return BIDS.indexOf(x.bid) < 0; });
     h += '<div class="tgw-grid">' + kartu + '</div>';
     if (lain.length) h += '<p class="tgw-note">' + lain.length + ' baris di spreadsheet memakai nama bidang yang tidak dikenal dan tidak ditampilkan.</p>';
-    if (API && sumber.indexOf('langsung') < 0) h += '<p class="tgw-warn">Data terbaru dari spreadsheet belum dapat dibaca (' + esc(galat) + '). Yang tampil adalah ' + esc(sumber) + '. <button type="button" data-muat="1">Coba lagi</button></p>';
+    if (API && galat && sumber.indexOf('langsung') < 0) h += '<p class="tgw-warn">Data terbaru dari spreadsheet belum dapat dibaca (' + esc(galat) + '). Yang tampil adalah ' + esc(sumber) + '. <button type="button" data-muat="1">Coba lagi</button></p>';
     if (API) h += '<p class="tgw-note">Klik lingkaran di kiri tugas untuk menandai CLOSE atau membuka lagi. Perubahan memerlukan PIN.</p>';
     h += '<p class="tgw-note">Sumber: spreadsheet TUGAS HARIAN BIDANG T&amp;D UIW MMU 2026 (tab TUGAS), ' + esc(sumber) + '.</p>';
     sec.innerHTML = h;
@@ -245,6 +264,7 @@
       else btn.removeAttribute('aria-current');
     }
     if (on) { var sm = document.querySelector('.sb-toptx small'); if (sm) sm.textContent = 'Tindak lanjut · Tugas Harian'; }
+    if (on && !sedang && Date.now() - terakhir > 60e3) muat();
   }
   function pasang(){
     var td = document.querySelector('#dash-root .td'), nav = document.querySelector('#sb-side .sb-nav');
@@ -261,7 +281,11 @@
     nav.appendChild(btn);
     ikat(); dash.onData(segarkan);
     if ((location.hash || '').slice(1) === 'tugas' && dash.params().hal !== 'tugas') dash.setParams({hal:'tugas'});
-    segarkan(); gambar(); muat();
+    if (!dariCache()) { var T = window.TUGAS_DATA; if (T && T.rows) { rows = T.rows.map(norm).filter(Boolean); sumber = 'salinan per ' + T.posisi + ', sedang diperbarui'; } }
+    segarkan(); gambar();
+    // tunda pembacaan sheet sampai dashboard selesai dimuat agar tidak berebut dengan data dashboard
+    var mulaiLatar = function(){ setTimeout(function(){ if (!sedang && !terakhir) muatLatar(); }, 2500); };
+    if (document.readyState === 'complete') mulaiLatar(); else window.addEventListener('load', mulaiLatar);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
 })();
