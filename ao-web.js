@@ -12,7 +12,7 @@
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fx(v, d) { return (+v || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function RP(v, d) { return 'Rp ' + fx(v, d == null ? 1 : d) + ' M'; }
+  function RP(v, d) { return 'Rp ' + fx(v, d == null ? 2 : d) + ' M'; }
   function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v, 2) + '%'; }
   function tgl(s) { var p = String(s || '').split('-'); return p.length === 3 ? +p[2] + ' ' + BLN[+p[1] - 1] + ' ' + p[0] : '—'; }
   function nama(u) { return u === 'Semua' ? 'Semua unit' : (u === 'UIW' || /^UP/.test(u) ? u : 'UP3 ' + u); }
@@ -26,7 +26,7 @@
   var root = E('div', 'aiw aow'); root.id = 'aow';
   bar.insertAdjacentElement('afterend', root);
   var rinc = document.getElementById('ao-rincian');
-  if (rinc) { var det = E('details', 'aiw-det'); det.id = 'aow-rincian'; det.appendChild(E('summary', null, 'Rincian per PRK <span>(Rp juta)</span>')); det.addEventListener('toggle', function () { if (det.open) dash.draw(); }); rinc.parentNode.insertBefore(det, rinc); det.appendChild(rinc); }
+  if (rinc) { var det = E('details', 'aiw-det'); det.id = 'aow-rincian'; det.appendChild(E('summary', null, 'Rincian per PRK <span>(Rp M)</span>')); det.addEventListener('toggle', function () { if (det.open) dash.draw(); }); rinc.parentNode.insertBefore(det, rinc); det.appendChild(rinc); }
   root.addEventListener('click', function (ev) {
     var r = ev.target.closest('[data-unit]'); if (r) { var u = r.getAttribute('data-unit'); dash.setParams({ up3_ao: prm().u === u ? 'Semua' : u }); return; }
     var k = ev.target.closest('[data-kel]'); if (k) { var v = k.getAttribute('data-kel'); dash.setParams({ ao_kel: prm().k === v ? 'Semua' : v }); }

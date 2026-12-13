@@ -26,7 +26,7 @@ function E(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cl
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function fx(v,d){return v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});}
 function rp(v){if(v==null||isNaN(v))return '—';var a=Math.abs(v);
-  if(a>=1e9)return 'Rp '+fx(v/1e9,2)+' M';if(a>=1e6)return 'Rp '+fx(v/1e6,1)+' jt';if(a===0)return 'Rp 0';return 'Rp '+fx(v,0);}
+  if(a===0)return 'Rp 0';return 'Rp '+fx(v/1e9,2)+' M';} /* semua rupiah dalam M = miliar */
 function rpPenuh(v){return v==null?'—':'Rp '+Math.round(v).toLocaleString('id-ID');}
 function pc(v,d){return v==null||!isFinite(v)?'—':fx(v,d==null?1:d)+'%';}
 function link(href,txt){return '<a class="kp-upbtn trs-upbtn" href="'+href+'" target="_blank" rel="noopener noreferrer">'+txt+' <span aria-hidden="true">↗</span></a>';}

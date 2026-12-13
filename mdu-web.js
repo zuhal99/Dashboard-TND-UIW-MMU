@@ -23,7 +23,7 @@
   function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fx(v, d) { return v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function M(v) { return fx(v / 1e9, 1); }
+  function M(v) { return fx(v / 1e9, 2); }
   function RP(v) { return 'Rp ' + M(v) + ' M'; }
   function PC(v) { return v == null || !isFinite(v) ? '—' : fx(v * 100, 1) + '%'; }
   function N(v) { return v.toLocaleString('id-ID'); }

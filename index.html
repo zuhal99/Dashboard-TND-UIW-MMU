@@ -464,8 +464,8 @@ padding-block:0 24px; padding-left:max(16px,env(safe-area-inset-left,0px)); padd
 <th aria-sort="none"><button type="button" class="ai-sort" data-sort="progres">Progres fisik</button></th>
 <th aria-sort="none"><button type="button" class="ai-sort" data-sort="tgl_kontrak">Tgl kontrak</button></th>
 <th aria-sort="none"><button type="button" class="ai-sort" data-sort="tgl_selesai">Tgl selesai</button></th>
-<th aria-sort="none"><button type="button" class="ai-sort" data-sort="nilai_jt">Nilai (Rp jt)</button></th>
-<th aria-sort="none"><button type="button" class="ai-sort" data-sort="terbayar_jt">Terbayar (Rp jt)</button></th>
+<th aria-sort="none"><button type="button" class="ai-sort" data-sort="nilai_jt">Nilai (Rp M)</button></th>
+<th aria-sort="none"><button type="button" class="ai-sort" data-sort="terbayar_jt">Terbayar (Rp M)</button></th>
 <th>Rencana selesai/bayar</th>
 </tr></thead>
 <tbody data-draw="ai-dt"></tbody>
@@ -475,7 +475,7 @@ padding-block:0 24px; padding-left:max(16px,env(safe-area-inset-left,0px)); padd
 </div>
 
 <details class="pa-catdet ai-rincdet" id="ai-rincian">
-<summary>Rincian keuangan per PRK (Rp juta)</summary>
+<summary>Rincian keuangan per PRK (Rp M)</summary>
 <div class="td-scroll">
 <table class="td-table ai-table" data-source="ai_rincian">
 <thead><tr><th>PRK</th><th>Pagu</th><th>Terkontrak</th><th>Terbayar</th><th>% Kontrak</th><th>% Bayar</th><th>Sisa</th><th>Baris kontrak</th><th>Fisik ±</th></tr></thead>
@@ -535,13 +535,13 @@ padding-block:0 24px; padding-left:max(16px,env(safe-area-inset-left,0px)); padd
 <div class="ao-chart" data-draw="ao-keg" data-source="ao_kegiatan"></div>
 </div>
 <div class="td-card" id="ao-rekomposisi">
-<h3>Pergeseran pagu (pagu awal ke Rekomposisi II), Rp miliar</h3>
+<h3>Pergeseran pagu (pagu awal ke Rekomposisi II), Rp M</h3>
 <div class="ao-chart" data-draw="ao-rekomp" data-source="ao_unit"></div>
 <p class="td-note">Positif: unit menerima tambahan pagu. Negatif: pagu unit dialihkan.</p>
 </div>
 </div>
 <div class="td-sec" id="ao-rincian">
-<h2>Rincian per PRK (Rp juta)</h2>
+<h2>Rincian per PRK (Rp M)</h2>
 <div class="td-scroll">
 <table class="td-table ao-table" data-source="ao_rincian">
 <thead><tr><th>PRK</th><th>Unit</th><th>Pagu</th><th>Terkontrak</th><th>Terbayar</th><th>% Kontrak</th><th>% Bayar</th><th>Sisa</th></tr></thead>
@@ -1420,7 +1420,7 @@ button.epm-kpi[aria-pressed="true"]{background:#EFF5FB;box-shadow:inset 0 0 0 2p
 .epm-kpi .go{font-size:11.5px;color:var(--pln-blue);font-weight:600;margin-top:3px}
 .epm-sw{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-anthropic-sans);font-size:11px;font-weight:700;padding:1px 8px;border-radius:9px;line-height:1.5}
 .epm-sw::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.epm-sw.ok,.epm-ch.ok{background:#DDF2E5;color:#13693B}.epm-sw.warn,.epm-ch.warn{background:#FCEFC8;color:#FFC000}.epm-sw.bad,.epm-ch.bad{background:#F9D6D3;color:#9E1F17}
+.epm-sw.ok,.epm-ch.ok{background:#DDF2E5;color:#13693B}.epm-sw.warn,.epm-ch.warn{background:#FCEFC8;color:#8A6100}.epm-sw.bad,.epm-ch.bad{background:#F9D6D3;color:#9E1F17}
 .epm-dl{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.epm-dl.up{color:#13693B}.epm-dl.dn{color:#9E1F17}.epm-dl.eq{color:var(--color-fg-muted)}
 .epm-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--pln-blue);margin-bottom:calc(-1*var(--cds-gap-md))}
 .epm-tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;font-weight:600;font-size:var(--cds-font-size-body);color:var(--pln-blue-dark);background:#EEF4FA;border:1px solid var(--color-border-line);border-bottom:0;border-radius:9px 9px 0 0}
@@ -1823,7 +1823,7 @@ if(d.keterangan)ck.append(TD.span('epm_unit','keterangan',w,d.keterangan));else 
 (function(){
 const unitKey=(up3)=>up3==='Semua'?'Semua':up3;
 const fM=(v)=>v==null?'—':TD.loc.format(",.2f")(v);
-const fJ=(v)=>v==null?'—':TD.loc.format(",.1f")(v);
+const fJ=(v)=>v==null?'—':TD.loc.format(",.2f")(v/1000); /* nilai sumber Rp juta, tampil Rp M (miliar) */
 const uRow=()=>{const r=dash.data('ao_unit');if(r.status!=='ok'||!r.data)return null;const p=TD.params();return r.data.find(d=>d.unit===unitKey(p.up3)&&d.kelompok===p.kel)||null;};
 const uName=(u)=>TD.UP3.includes(u)?'UP3 '+u:u;
 const kName=(k)=>k==='MURNI'?'AO murni':k==='HUTANG USAHA'?'hutang usaha':'';
@@ -1837,13 +1837,13 @@ dash.draw('ao-posisi',el=>{const d=uRow();el.textContent=d?d3.utcFormat('%-d %B 
 dash.draw('ao-scope',el=>{const p=TD.params();el.textContent=(p.up3==='Semua'?'Total Pos 53 Distribusi: UIW, 7 UP3, dan UP3B Maluku':'AO '+uName(p.up3))+(p.kel==='Semua'?'':' · '+kName(p.kel));});
 dash.draw('ao-pagu-label',el=>{const p=TD.params();el.textContent=(p.up3==='Semua'?'Total AO terbit Pos 53 Distribusi':'AO terbit '+uName(p.up3))+(p.kel==='Semua'?'':' ('+kName(p.kel)+')');});
 dash.draw('ao-pagu',el=>put(el,'pagu_miliar',fM,'Rp ',' M'));
-dash.draw('ao-pagu-sub',el=>put(el,'pagu_awal_miliar',fM,'Pagu terbit awal Rp ',' miliar'));
+dash.draw('ao-pagu-sub',el=>put(el,'pagu_awal_miliar',fM,'Pagu terbit awal Rp ',' M'));
 dash.draw('ao-kontrak',el=>put(el,'pct_kontrak',TD.pct));
-dash.draw('ao-kontrak-sub',el=>put(el,'terkontrak_miliar',fM,'Rp ',' miliar'));
+dash.draw('ao-kontrak-sub',el=>put(el,'terkontrak_miliar',fM,'Rp ',' M'));
 dash.draw('ao-bayar',el=>put(el,'pct_bayar',TD.pct));
-dash.draw('ao-bayar-sub',el=>put(el,'terbayar_miliar',fM,'Rp ',' miliar'));
+dash.draw('ao-bayar-sub',el=>put(el,'terbayar_miliar',fM,'Rp ',' M'));
 dash.draw('ao-sisa',el=>put(el,'sisa_miliar',fM,'Rp ',' M'));
-dash.draw('ao-prog-sub',el=>put(el,'prognosa_miliar',fM,'Prognosa terbayar murni Rp ',' miliar'));
+dash.draw('ao-prog-sub',el=>put(el,'prognosa_miliar',fM,'Prognosa terbayar murni Rp ',' M'));
 
 const stack=(el,rows,label,src,whereOf,onClick)=>{
 el.replaceChildren();
@@ -2040,8 +2040,8 @@ button.ai-kpi[aria-pressed="true"]{background:#EFF5FB;box-shadow:inset 0 0 0 2px
 <script>
 (function(){
 const fM=(v)=>v==null?'—':TD.loc.format(",.2f")(v);
-const fM1=(v)=>v==null?'—':TD.loc.format(",.1f")(v);
-const fJ=(v)=>v==null?'—':TD.loc.format(",.1f")(v);
+const fM1=(v)=>v==null?'—':TD.loc.format(",.2f")(v);
+const fJ=(v)=>v==null?'—':TD.loc.format(",.2f")(v/1000); /* nilai sumber Rp juta, tampil Rp M (miliar) */
 const fP=(v)=>v==null?'—':TD.loc.format(".1f")(v)+'%';
 const fP0=(v)=>v==null?'—':TD.loc.format(".0f")(v)+'%';
 const fN=(v)=>TD.loc.format(",d")(v);

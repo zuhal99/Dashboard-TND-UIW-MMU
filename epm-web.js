@@ -17,7 +17,8 @@
   function val(k, v) { return v == null ? '—' : k === 'susut' ? fx(v, 2) + '%' : k === 'p2tl' ? (v >= 1e6 ? fx(v / 1e6, 2) + ' juta kWh' : fx(v) + ' kWh') : fx(v) + ' meter'; }
   function num(k, v) { return v == null ? '—' : k === 'susut' ? fx(v, 2) + '%' : fx(v); }
   function pc(v) { return v == null || !isFinite(v) ? '—' : fx(v, 1) + '%'; }
-  function st(v) { return v == null ? C.abu : v >= 100 ? C.hijau : v >= 95 ? C.kuning : C.salmon; }
+  var S = { hijau: '#1E9E5A', kuning: '#E0A100', merah: '#D62E24' }; /* warna status kinerja baku, sama dengan --color-ok/warn/bad */
+  function st(v) { return v == null ? C.abu : v >= 100 ? S.hijau : v >= 95 ? S.kuning : S.merah; }
   function nama(u) { return u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function raw(id) { var r = dash.data(id); return r && r.status === 'ok' ? r.data : null; }

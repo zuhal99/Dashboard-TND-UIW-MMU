@@ -76,7 +76,8 @@
   function fx(v, d) { return v == null ? '—' : (+v).toLocaleString('id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function val(k, v) { return fx(v, K[k].d) + ' ' + K[k].s; }
   function pc(v) { return v == null ? '—' : fx(v, 1) + '%'; }
-  function st(v) { return v == null ? C.abu : v >= 100 ? C.hijau : v >= 95 ? C.kuning : C.salmon; }
+  var S = { hijau: '#1E9E5A', kuning: '#E0A100', merah: '#D62E24' }; /* warna status kinerja baku, sama dengan --color-ok/warn/bad */
+  function st(v) { return v == null ? C.abu : v >= 100 ? S.hijau : v >= 95 ? S.kuning : S.merah; }
   function nama(u) { return u === 'UIW' ? 'UIW MMU' : 'UP3 ' + u; }
   var M = D.bln - 1, UP = D.unit.filter(function (u) { return u !== 'UIW'; });
   function g(k, u) { return D[k][u]; }
@@ -116,7 +117,7 @@
       /* area klik satu bulan penuh (kolom + label bulan): membuka rincian per UP3 per jenis gangguan */
       for (m = 0; m <= M; m++) s += '<rect class="kb-click opw-hit" data-m="' + m + '" data-jenis="1" x="' + (P.l + m * bw) + '" y="' + P.t + '" width="' + bw + '" height="' + (h + P.b) + '" rx="6"><title>' + BLN[m] + ': rincian per UP3</title></rect>'; }
     else if (mode === 'bul') ys.forEach(function (v, i) { if (v == null) return; var x = P.l + i * bw + bw * .18, y = Y(v);
-      s += '<rect class="kb-col kb-click" data-m="' + i + '" x="' + x + '" y="' + y + '" width="' + bw * .64 + '" height="' + (P.t + h - y) + '" rx="5" fill="' + (tg[i] != null && v > tg[i] ? C.salmon : K[k].w) + '" style="--d:' + i * 40 + 'ms"/>'; });
+      s += '<rect class="kb-col kb-click" data-m="' + i + '" x="' + x + '" y="' + y + '" width="' + bw * .64 + '" height="' + (P.t + h - y) + '" rx="5" fill="' + (tg[i] != null && v > tg[i] ? S.merah : K[k].w) + '" style="--d:' + i * 40 + 'ms"/>'; });
     else { var pt = []; ys.forEach(function (v, i) { if (v != null) pt.push([P.l + i * bw + bw / 2, Y(v), i]); });
       s += '<path class="kb-line" d="M' + pt.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') + '" fill="none" stroke="' + K[k].w + '" stroke-width="4" stroke-linejoin="round" pathLength="1"/>';
       pt.forEach(function (p) { s += '<circle class="kb-dot kb-click" data-m="' + p[2] + '" cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#fff" stroke="' + K[k].w + '" stroke-width="3"/>'; }); }
@@ -177,7 +178,7 @@
 
   var B = null, s = { u: 'UIW', k: '', sd: null }, jejak = '';
   var PENDEK = { saidi: 'SAIDI', saifi: 'SAIFI', gg: 'Penurunan gangguan', rpt: 'RPT', rn: 'Rating negatif' };
-  var SKALA = '<div class="kb-lg"><span><b style="background:#2E9D5B"></b>≥ 100%</span><span><b style="background:#FFC000"></b>95 s.d. &lt; 100%</span><span><b style="background:#F4625E"></b>&lt; 95%</span></div>';
+  var SKALA = '<div class="kb-lg"><span><b style="background:#1E9E5A"></b>≥ 100%</span><span><b style="background:#E0A100"></b>95 s.d. &lt; 100%</span><span><b style="background:#D62E24"></b>&lt; 95%</span></div>';
   function matriks() {
     return '<div class="opk-sc"><table class="o3-m"><thead><tr><th>Unit</th>' + B.ORD.map(function (k) { return '<th>' + PENDEK[k] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       B.D.unit.map(function (x) { return '<tr' + (x === 'UIW' ? ' class="kb-tot"' : '') + '><td>' + (x === 'UIW' ? 'UIW MMU' : x) + '</td>' + B.ORD.map(function (k) { var c = B.capNow(k, x);
