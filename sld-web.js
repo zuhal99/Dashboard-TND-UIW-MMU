@@ -248,10 +248,15 @@
   }
 
   /* ---------- tampilan ---------- */
-  function setVB(){ svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); }
+  function fitW(){ var R = rect(); if (!R.width || !R.height) return full.w; var ar = R.width / R.height; return full.w / full.h > ar ? full.w : full.h * ar; }
+  function clampVB(){ // diagram tidak boleh digeser keluar layar
+    if (vb.w >= full.w) vb.x = (full.w - vb.w) / 2; else vb.x = Math.min(Math.max(vb.x, 0), full.w - vb.w);
+    if (vb.h >= full.h) vb.y = (full.h - vb.h) / 2; else vb.y = Math.min(Math.max(vb.y, 0), full.h - vb.h);
+  }
+  function setVB(){ clampVB(); svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); }
   function rect(){ return svg.getBoundingClientRect(); }
   function fit(){ var R = rect(); if (!R.width || !R.height) return; var ar = R.width / R.height, w = full.w, h = full.h; if (w / h > ar) h = w / ar; else w = h * ar; vb = {x:(full.w - w) / 2, y:(full.h - h) / 2, w:w, h:h}; setVB(); }
-  function zoomAt(f, cx, cy){ var nw = Math.min(Math.max(vb.w * f, 60), full.w * 2.5), k = nw / vb.w; vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.h *= k; vb.w = nw; setVB(); }
+  function zoomAt(f, cx, cy){ var nw = Math.min(Math.max(vb.w * f, 60), fitW()) /* perkecil paling jauh = pas layar */, k = nw / vb.w; vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.h *= k; vb.w = nw; setVB(); }
   function toUser(ex, ey){ var R = rect(); return [vb.x + (ex - R.left) / R.width * vb.w, vb.y + (ey - R.top) / R.height * vb.h]; }
   function zoomTo(r, pad){ var R = rect(), ar = R.width / R.height, w = r[2] - r[0] + pad * 2, h = r[3] - r[1] + pad * 2; if (w / h > ar) h = w / ar; else w = h * ar; vb = {x:(r[0] + r[2]) / 2 - w / 2, y:(r[1] + r[3]) / 2 - h / 2, w:w, h:h}; setVB(); }
   function flash(r){ var f = el('rect', {'class':'flash', x:r[0] - 5, y:r[1] - 5, width:r[2] - r[0] + 10, height:r[3] - r[1] + 10}, D.hl); setTimeout(function(){ f.remove(); }, 1800); }
@@ -296,7 +301,7 @@
     };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     svg.addEventListener('pointerleave', function(){ tipEl.style.display = 'none'; });
-    if (window.ResizeObserver) new ResizeObserver(function(){ if (!vb) { if (siap) fit(); return; } var R = rect(); if (R.width && R.height) { vb.h = vb.w * R.height / R.width; setVB(); } }).observe(svg);
+    if (window.ResizeObserver) new ResizeObserver(function(){ if (!vb) { if (siap) fit(); return; } var R = rect(); if (R.width && R.height) { vb.h = vb.w * R.height / R.width; var m = fitW(); if (vb.w > m) { vb.h *= m / vb.w; vb.w = m; } setVB(); } }).observe(svg);
 
     sec.addEventListener('click', function(e){
       if (!siap) return;
