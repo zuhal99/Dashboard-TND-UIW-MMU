@@ -1,0 +1,67 @@
+/* Menu Simulasi Manuver SLD (sld-web.js) */
+body.sldw-aktif #dash-root .td > *:not(header):not(#sld-web){display:none !important}
+#sld-web{--ink:#132C42;--mut:#5d6f84;--line:#d6e2ee;--panel:#F0F8FA;--acc:#FFC000;--bad:#D62E24;--b:#3076B4;min-width:0;max-width:100%;font-size:14px;color:var(--ink);display:flex;flex-direction:column;gap:12px;margin-top:6px}
+#sld-web[hidden]{display:none}
+#sld-web *{box-sizing:border-box}
+#sld-web button{font:inherit;color:inherit;min-height:36px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer}
+#sld-web button:hover{border-color:var(--b);color:var(--b)}
+#sld-web button.on{background:var(--b);border-color:var(--b);color:#fff}
+#sld-web button:focus-visible,#sld-web input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.sldw-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between}
+.sldw-head h2{font-size:24px;margin:0 0 4px;font-weight:600}
+.sldw-head p{margin:0;color:var(--mut);max-width:72ch;line-height:1.5}
+.sldw-pilih{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.sldw-pilih select{font:inherit;font-size:14px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.sldw-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.sldw-stats{display:flex;gap:10px;flex-wrap:wrap}
+.sldw-st{background:#fff;border:1px solid var(--line);border-top:3px solid var(--b);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--mut);min-width:110px}
+.sldw-st b{display:block;font-size:20px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.sldw-st.sldw-warn{border-top-color:var(--bad)}.sldw-st.sldw-warn b{color:var(--bad)}
+.sldw-tools{display:flex;gap:6px;flex-wrap:wrap}
+.sldw-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;height:clamp(520px,80vh,900px)}
+.sldw-mapw{position:relative;overflow:hidden;background:#fff;touch-action:none;border:1px solid var(--line);border-radius:10px}
+.sldw-map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+.sldw-map.drag{cursor:grabbing}
+.sldw-map .sw{cursor:pointer}.sldw-map .sw:hover .hit{fill:rgba(255,192,0,.55)}
+.sldw-map .hit{fill:transparent}
+.sldw-map .fl{fill:none;stroke-dasharray:2.2 5.8;stroke-linecap:round;animation:sldw-mv .9s linear infinite;pointer-events:none}
+@keyframes sldw-mv{to{stroke-dashoffset:-8}}
+.sldw-map.noanim .fl{display:none}
+.sldw-map .ring{fill:none;stroke:var(--bad);stroke-width:3;animation:sldw-pl 1.2s ease-in-out infinite}
+@keyframes sldw-pl{50%{stroke-width:7;opacity:.5}}
+.sldw-map .flash{fill:none;stroke:#FFC000;stroke-width:5}
+@media (prefers-reduced-motion:reduce){.sldw-map .fl,.sldw-map .ring{animation:none}}
+.sldw-zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#sld-web .sldw-zoom button{width:40px;height:40px;padding:0;border-radius:8px;font-size:18px}
+.sldw-tip{position:fixed;pointer-events:none;background:#132C42;color:#fff;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:300px;border-radius:6px;display:none;z-index:60}
+.sldw-tip b{color:var(--acc)}
+.sldw-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);background:#fff}
+.sldw-side{overflow:auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.sldw-side h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.sldw-find{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px}
+.sldw-alerts:empty,.sldw-sel:empty{display:none}
+.sldw-al{border-left:5px solid var(--bad);background:#FDF1F0;padding:9px 11px;margin-bottom:6px;font-size:13.5px;border-radius:0 6px 6px 0}
+.sldw-al.ok{border-color:#2E9E5B;background:#EEF8F1}
+#sld-web .sldw-al button{min-height:30px;margin-top:6px;font-size:12.5px}
+.sldw-sel{background:var(--panel);padding:11px 12px;border-top:3px solid var(--acc);border-radius:0 0 8px 8px}
+.sldw-sel .t{font-weight:600;font-size:15px}.sldw-sel .m{font-size:12.5px;color:var(--mut)}
+#sld-web .sldw-sel button{margin-top:8px;min-height:32px}
+#sld-web ul,#sld-web ol{margin:0}
+.sldw-side ul{list-style:none;padding:0}
+.sldw-fd{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.sldw-fd:hover,.sldw-fd.hl{background:var(--panel)}
+.sldw-sq{width:14px;height:14px;border:1px solid rgba(0,0,0,.3);border-radius:3px}
+.sldw-fd small{color:var(--mut);font-size:11.5px;display:block}
+.sldw-fd .n{font-size:12.5px;color:var(--mut);text-align:right}
+.sldw-fd.off{opacity:.55}
+.sldw-gh{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.sldw-gh:hover{background:var(--panel)}.sldw-gh .c{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.sldw-chip{font-size:11.5px;padding:1px 6px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.sldw-dead{color:var(--bad);font-weight:600;font-size:12.5px}
+.sldw-log{padding-left:18px}
+.sldw-log li{font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sldw-log .fx{color:var(--mut);display:block}
+.sldw-log:empty::after{content:"Belum ada manuver.";color:var(--mut)}
+.sldw-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sldw-note{font-size:12px;color:var(--mut);line-height:1.5;margin:0}
+@media (max-width:1100px){.sldw-main{grid-template-columns:minmax(0,1fr);height:auto}.sldw-mapw{height:68vh}.sldw-side{max-height:none}}
