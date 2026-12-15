@@ -1,34 +1,32 @@
 /* Menu Simulasi SINCAL Sistem Namlea–Mako (permintaan Zuhal, 15 Des 2026).
    Sumber: file PSS SINCAL 22.5 "SINCAL NAMLEA_V7" (database jaringan + hasil aliran daya 25 Nov 2026).
-   SLD skematik dibangkitkan otomatis dari topologi SINCAL (data/sld/namlea_net.json), formatnya mengikuti menu Simulasi Manuver SLD:
-   garis berwarna per penyulang, saklar bisa dibuka/ditutup, panah dan garis bergerak menunjukkan arah aliran dari pembangkit.
-   Setiap manuver menghitung ulang tegangan dan arus saluran (sincal-pf.js, metode injeksi arus) dengan beban skenario SINCAL.
+   Dua panel yang saling terhubung: kiri tampilan geografis (koordinat gambar SINCAL), kanan SLD skematik ringkas
+   (dibangkitkan otomatis, tanpa simbol trafo) dengan format menu Simulasi Manuver SLD.
+   Klik saklar di panel mana pun untuk membuka/menutup; warna, arah aliran dan sorotan ikut di kedua panel.
+   Setiap manuver menghitung ulang tegangan dan arus saluran (sincal-pf.js, metode injeksi arus).
    Data dimuat hanya saat menu dibuka pertama kali. */
 (function(){
   'use strict';
   if (window.__sincalWeb) return; window.__sincalWeb = true;
   var HAL = 'sincal';
-  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215c'};
+  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215d'};
   var IK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3v6m-3 0h6M5 9v5l7 0v7m0-7h7v-4m-3 0h6M12 21h-3m3 0h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var NS = 'http://www.w3.org/2000/svg';
   var KN = {CB:'CB / Kopel', LBS:'LBS', REC:'Recloser', PMCB:'PMCB', SW:'Saklar (tanpa nama di SINCAL)'};
   var DEAD = '#c4c4c0', LOOP = '#e0281b', SRCC = '#1f2a37';
-  var ARR_STEP = 90, ARR_MIN = 24;
+  var ARR_STEP = 90, ARR_MIN = 24, GPX = 13; /* ukuran simbol saklar di peta geografis (px layar) */
   var VCOL = [[90, '#dc2626', '< 90% (di bawah batas)'], [95, '#f59e0b', '90–95% (mendekati batas)'], [105, '#16a34a', '95–105% (baik)'], [999, '#7c3aed', '> 105% (di atas batas)']];
   var LCOL = [[50, '#16a34a', '< 50%'], [80, '#eab308', '50–80%'], [100, '#f97316', '80–100%'], [1e9, '#dc2626', '> 100% (lebih beban)']];
   var sec, btn, dimuat = false, siap = false;
-  var D, st, st0, hist = [], res, pf, pf0, hlF = -1, anim = true, mode = 'f', vb, full, edgeEls = [], flowEls = [], arrEls = [], swEls = [], trEls = [], selI = -1, lastFind = '';
-  var svg, vp, tipEl;
+  var D, st, st0, hist = [], res, pf, pf0, hlF = -1, anim = true, mode = 'f', selI = -1, lastFind = '';
+  var PN = [], tipEl; /* PN[0] geografis, PN[1] skematik */
 
   function q(s){ return sec.querySelector(s); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function el(t, a, p){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function lum(h){ var n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; }
   function fx(v, d){ return isNaN(v) || v == null ? '–' : v.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d}); }
-  function pathD(p, rev){
-    var a = []; for (var i = 0; i < p.length; i += 2) a.push(p[i] + ',' + p[i + 1]);
-    if (rev) a.reverse(); return 'M' + a.join('L');
-  }
+  function pathD(p, rev){ var a = []; for (var i = 0; i < p.length; i += 2) a.push(p[i] + ',' + p[i + 1]); if (rev) a.reverse(); return 'M' + a.join('L'); }
   function arrowPos(p){
     var Q = []; for (var i = 0; i < p.length; i += 2) Q.push([p[i], p[i + 1]]);
     var L = [0]; for (i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
@@ -39,6 +37,7 @@
       out.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI]); }
     return out;
   }
+  function bbox(p, r){ r = r || [1e9, 1e9, -1e9, -1e9]; for (var j = 0; j < p.length; j += 2) { r[0] = Math.min(r[0], p[j]); r[1] = Math.min(r[1], p[j + 1]); r[2] = Math.max(r[2], p[j]); r[3] = Math.max(r[3], p[j + 1]); } return r; }
   function nF(){ return D.f.length; }
   function lname(l){ return l >= nF() ? D.src[l - nF()].nm : D.f[l].nm; }
   function lcol(l){ return l >= nF() ? SRCC : D.f[l].c; }
@@ -47,139 +46,150 @@
   function pemasok(s){ return uniq(s.n.map(function(n){ return res.lab[n]; }).filter(function(x){ return x >= 0; })).map(lname); }
   function vcol(v){ for (var i = 0; i < VCOL.length; i++) if (v < VCOL[i][0]) return VCOL[i][1]; return VCOL[3][1]; }
   function lcolr(v){ for (var i = 0; i < LCOL.length; i++) if (v < LCOL[i][0]) return LCOL[i][1]; return LCOL[3][1]; }
+  function txt(g, x, y, s, a){ var t = el('text', Object.assign({x:x, y:y}, a || {}), g); t.textContent = s; return t; }
 
+  function paneHTML(k, judul){
+    return '<div class="scw-mapw" data-p="' + k + '"><div class="scw-pt">' + judul + '</div><svg class="scw-map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + judul + ' ' + esc(SISTEM.nama) + '"><g></g></svg>' +
+      (k ? '<div class="scw-leg"></div>' : '') +
+      '<div class="scw-zoom"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="fit" aria-label="Tampilkan semua" style="font-size:12px">Fit</button></div>' +
+      '<div class="scw-load">Memuat…</div></div>';
+  }
   function kerangka(){
     sec.innerHTML =
       '<div class="scw-head"><div><h2>Simulasi SINCAL ' + esc(SISTEM.nama) + '</h2>' +
-      '<p>SLD skematik dibangkitkan dari file PSS SINCAL. Klik CB, LBS, PMCB, recloser atau saklar untuk membuka atau menutupnya. Setiap manuver menghitung ulang tegangan dan arus saluran. Pilih tampilan warna: penyulang pemasok, tegangan, atau pembebanan saluran.</p></div></div>' +
+      '<p>Kiri: tampilan geografis seperti di SINCAL. Kanan: SLD skematik ringkas. Keduanya terhubung: klik saklar di panel mana pun untuk membuka atau menutupnya, arahkan kursor ke saluran untuk menyorot saluran yang sama di panel lain, dan klik saluran untuk menampilkannya di panel sebelah. Setiap manuver menghitung ulang tegangan dan arus saluran.</p></div></div>' +
       '<div class="scw-bar"><div class="scw-stats"></div><div class="scw-tools">' +
       '<div class="scw-mode" role="group" aria-label="Warna garis"><button type="button" data-m="f" class="on" aria-pressed="true">Penyulang</button><button type="button" data-m="v" aria-pressed="false">Tegangan</button><button type="button" data-m="l" aria-pressed="false">Pembebanan</button></div>' +
       '<button type="button" data-a="undo" title="Batalkan langkah terakhir">Undo</button>' +
       '<button type="button" data-a="reset" title="Kembali ke kondisi normal sesuai file SINCAL">Reset normal</button>' +
       '<button type="button" data-a="anim" class="on" aria-pressed="true">Animasi</button>' +
       '<button type="button" data-a="arr" class="on" aria-pressed="true" title="Panah arah aliran daya">Panah arah</button>' +
-      '<button type="button" data-a="lbl" class="on" aria-pressed="true" title="Nama trafo distribusi">Nama trafo</button></div></div>' +
-      '<div class="scw-main"><div class="scw-mapw"><svg class="scw-map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram satu garis skematik ' + esc(SISTEM.nama) + '"><g></g></svg>' +
-      '<div class="scw-leg"></div>' +
-      '<div class="scw-zoom"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="fit" aria-label="Tampilkan semua" style="font-size:12px">Fit</button></div>' +
-      '<div class="scw-load">Memuat diagram…</div></div>' +
+      '<button type="button" data-a="lbl" class="on" aria-pressed="true" title="Nama saklar di SLD">Nama saklar</button></div></div>' +
+      '<div class="scw-maps">' + paneHTML(0, 'Geografis') + paneHTML(1, 'Skematik') + '</div>' +
       '<div class="scw-side">' +
-      '<div><input class="scw-find" list="scw-names" placeholder="Cari saklar atau trafo, mis. PMCB Waimiting" autocomplete="off" aria-label="Cari saklar atau trafo"><datalist id="scw-names"></datalist></div>' +
-      '<div class="scw-alerts"></div><div class="scw-sel"></div>' +
-      '<div class="scw-cmp"></div>' +
-      '<div><h3>Penyulang per sumber dan GH</h3><ul class="scw-feeders"></ul><p class="scw-note">Klik penyulang untuk menyorot daerah yang dipasoknya. Angka = jumlah trafo distribusi yang dipasok.</p></div>' +
-      '<div><h3>Pembangkit</h3><ul class="scw-gens"></ul></div>' +
-      '<div><details class="scw-trd"><summary>Trafo padam <span class="scw-trn"></span></summary><ul class="scw-trs" style="margin-top:6px"></ul></details></div>' +
-      '<div><details class="scw-tvd"><summary>Trafo bertegangan &lt; 90% <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details></div>' +
-      '<div><div class="scw-row" style="justify-content:space-between"><h3 style="margin:0">Log manuver</h3><button type="button" data-a="copy" style="min-height:30px;font-size:12.5px">Salin log</button></div><ol class="scw-log" style="margin-top:8px"></ol></div>' +
-      '<p class="scw-note scw-src"></p>' +
-      '</div></div>';
-    svg = q('.scw-map'); vp = svg.querySelector('g');
+      '<div class="scw-c1"><input class="scw-find" list="scw-names" placeholder="Cari saklar atau trafo, mis. PMCB Waimiting" autocomplete="off" aria-label="Cari saklar atau trafo"><datalist id="scw-names"></datalist>' +
+      '<div class="scw-sel" style="margin-top:10px"></div><div class="scw-alerts" style="margin-top:10px"></div><div class="scw-cmp" style="margin-top:10px"></div></div>' +
+      '<div><h3>Penyulang per sumber dan GH</h3><ul class="scw-feeders"></ul><p class="scw-note">Klik penyulang untuk menyorot daerah yang dipasoknya di kedua panel. Angka = jumlah trafo distribusi yang dipasok.</p></div>' +
+      '<div><h3>Pembangkit</h3><ul class="scw-gens"></ul>' +
+      '<details class="scw-trd" style="margin-top:12px"><summary>Trafo padam <span class="scw-trn"></span></summary><ul class="scw-trs" style="margin-top:6px"></ul></details>' +
+      '<details class="scw-tvd" style="margin-top:8px"><summary>Trafo bertegangan &lt; 90% <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details></div>' +
+      '<div><div class="scw-row" style="justify-content:space-between"><h3 style="margin:0">Log manuver</h3><button type="button" data-a="copy" style="min-height:30px;font-size:12.5px">Salin log</button></div><ol class="scw-log" style="margin-top:8px"></ol>' +
+      '<p class="scw-note scw-src" style="margin-top:12px"></p></div>' +
+      '</div>';
+    PN = [0, 1].map(function(k){ var w = sec.querySelector('.scw-mapw[data-p="' + k + '"]'), s = w.querySelector('svg');
+      return {k:k, wrap:w, svg:s, vp:s.querySelector('g'), vb:null, full:null, E:null, edgeEls:[], flowEls:[], arrEls:[], swEls:[], scl:[], byK:{}, hl:null}; });
     tipEl = document.createElement('div'); tipEl.className = 'scw-tip'; document.body.appendChild(tipEl);
-    ikat();
+    PN.forEach(ikatPane); ikat();
   }
-
   function muat(){
     if (dimuat) return; dimuat = true;
     kerangka();
     fetch(SISTEM.net).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(init).catch(function(e){ var l = q('.scw-load'); if (l) l.textContent = 'Gagal memuat data SINCAL: ' + e.message; });
+      .then(init).catch(function(e){ PN.forEach(function(P){ var l = P.wrap.querySelector('.scw-load'); if (l) l.textContent = 'Gagal memuat data SINCAL: ' + e.message; }); });
   }
 
-  function txt(g, x, y, s, a){ var t = el('text', Object.assign({x:x, y:y}, a || {}), g); t.textContent = s; return t; }
-  function init(d){
-    D = d; full = {x:0, y:0, w:D.W, h:D.H};
-    st0 = D.s.map(function(s){ return s.st; }); st = st0.slice();
-    D.gs = new Set(D.g);
-    /* latar: kotak stasiun, judul */
+  /* ---------- gambar ---------- */
+  function drawEdges(P, nonScale){
+    var gl = el('g', {'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'}, P.vp);
+    var gh = el('g', {'stroke-linecap':'round', fill:'none'}, P.vp), gf = el('g', {}, P.vp);
+    P.E.forEach(function(e, k){
+      var a = {d:pathD(e[2]), 'stroke-width':nonScale ? 2.4 : e[4] & 1 ? 5 : 2.4};
+      if (nonScale) a['vector-effect'] = 'non-scaling-stroke';
+      var p = el('path', a, gl);
+      if (e[4] & 2) p.setAttribute('stroke-dasharray', '6 4');
+      P.edgeEls.push(p);
+      var h = el('path', {'class':'eh', d:a.d, 'stroke-width':nonScale ? 12 : 10, 'data-e':k}, gh); if (nonScale) h.setAttribute('vector-effect', 'non-scaling-stroke');
+      var f = el('path', {'class':'fl', 'stroke-width':1.2}, gf); if (nonScale) f.setAttribute('vector-effect', 'non-scaling-stroke');
+      P.flowEls.push(f);
+      if (e[3] >= 0) (P.byK[e[3]] = P.byK[e[3]] || []).push(k);
+    });
+    var gar = el('g', {'class':'arr'}, P.vp);
+    P.E.forEach(function(e){
+      var pos = !nonScale && e[3] >= 0 ? arrowPos(e[2]) : [], g = el('g', {}, gar);
+      g.style.display = 'none';
+      pos.forEach(function(a){ el('path', {d:'M-3.6,-3.2L3.6,0L-3.6,3.2Z', transform:'translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + a[2].toFixed(1) + ')'}, g); });
+      P.arrEls.push({g:g, pos:pos, rev:null});
+    });
+  }
+  function drawSw(s, i, g, r){
+    var x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3], w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    var G = el('g', {'class':'sw', 'data-i':i}, g), o = {g:G};
+    if (s.sh === 'r') {
+      o.body = el('rect', {x:x0, y:y0, width:w, height:h, 'stroke-width':1.4}, G);
+      if (s.inc) { o.x1 = el('line', {x1:x0, y1:y0, x2:x1, y2:y1, 'stroke-width':1}, G); o.x2 = el('line', {x1:x1, y1:y0, x2:x0, y2:y1, 'stroke-width':1}, G); }
+      if (s.k === 'SW') { o.txt = el('text', {x:cx, y:cy + 2.5, 'text-anchor':'middle', 'font-size':7, 'font-weight':700}, G); o.txt.textContent = 'S'; }
+      o.hit = el('rect', {'class':'hit', x:x0 - 4, y:y0 - 4, width:w + 8, height:h + 8}, G);
+    } else {
+      var rr = w / 2 + 1.5;
+      o.body = el('circle', {cx:cx, cy:cy, r:rr, 'stroke-width':2.2}, G);
+      o.txt = el('text', {x:cx, y:cy + rr * .38, 'text-anchor':'middle', 'font-size':rr * 1.1, 'font-weight':700}, G); o.txt.textContent = {LBS:'M', PMCB:'P', REC:'R'}[s.k] || 'S';
+      o.hit = el('circle', {'class':'hit', cx:cx, cy:cy, r:rr + 4}, G);
+    }
+    return o;
+  }
+  function scaler(P, x, y, parent){ var g = el('g', {}, parent); P.scl.push({g:g, x:x, y:y}); return g; }
+  function drawSch(P){
+    var vp = P.vp; P.E = D.e; P.full = {x:0, y:0, w:D.W, h:D.H};
     var gb = el('g', {}, vp);
     el('rect', {x:0, y:0, width:D.W, height:D.H, fill:'#fff'}, gb);
     D.b.forEach(function(b){ var r = b.r;
       el('rect', {x:r[0], y:r[1], width:r[2] - r[0], height:r[3] - r[1], rx:4, fill:'#e4e7ea', stroke:'#9aa5b1', 'stroke-width':1}, gb);
       txt(gb, r[0], r[1] - 5, b.nm, {'font-size':11, 'font-weight':700, fill:'#c00000', 'text-decoration':'underline', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}); });
-    var tb = el('g', {}, gb);
-    el('rect', {x:20, y:12, width:540, height:40, rx:3, fill:'#216279'}, tb);
-    txt(tb, 290, 38, 'SLD SKEMATIK SISTEM NAMLEA–MAKO 20 KV', {'font-size':17, 'font-weight':700, fill:'#fff', 'text-anchor':'middle', 'letter-spacing':'.5'});
+    el('rect', {x:20, y:12, width:540, height:40, rx:3, fill:'#216279'}, gb);
+    txt(gb, 290, 38, 'SLD SKEMATIK SISTEM NAMLEA–MAKO 20 KV', {'font-size':17, 'font-weight':700, fill:'#fff', 'text-anchor':'middle', 'letter-spacing':'.5'});
     txt(gb, 572, 30, 'Dibangkitkan otomatis dari ' + D.meta.sumber, {'font-size':10, fill:'#5d6f84'});
-    txt(gb, 572, 44, 'Aliran daya SINCAL ' + D.meta.lf + ' · garis tebal = rel 20 kV · garis putus = saluran penghubung (tie)', {'font-size':10, fill:'#5d6f84'});
+    txt(gb, 572, 44, 'Garis tebal = rel 20 kV · garis putus = saluran penghubung (tie) · trafo distribusi tidak digambar', {'font-size':10, fill:'#5d6f84'});
     if (D.meta.pulau_y) txt(gb, 60, D.meta.pulau_y - 40, 'Bagian jaringan yang tidak tersambung ke sumber mana pun di file SINCAL', {'font-size':11, 'font-weight':700, fill:'#5d6f84'});
-    /* pembangkit di atas rel sumber */
     D.src.forEach(function(s){
-      var p = D.xy[s.o[0]], ng = s.gens.length, w = 15, x0 = p[0] - 4, y0 = p[1] - 64;
-      var gg = el('g', {}, gb);
-      s.gens.forEach(function(g, k){ var cx = x0 + k * w + 6, cy = y0;
-        el('line', {x1:cx, y1:cy + 6, x2:cx, y2:y0 + 20, stroke:'#555', 'stroke-width':1}, gg);
-        el('circle', {cx:cx, cy:cy, r:6, fill:g.op ? '#fff' : '#eee', stroke:g.op ? '#1f2a37' : '#aaa', 'stroke-width':1.3}, gg);
-        txt(gg, cx, cy + 3, 'G', {'font-size':7, 'font-weight':700, 'text-anchor':'middle', fill:g.op ? '#1f2a37' : '#aaa'}); });
+      var p = D.xy[s.o[0]], ng = s.gens.length, w = 15, x0 = p[0] - 4, y0 = p[1] - 64, gg = el('g', {}, gb);
+      s.gens.forEach(function(g, k){ var cx = x0 + k * w + 6;
+        el('line', {x1:cx, y1:y0 + 6, x2:cx, y2:y0 + 20, stroke:'#555', 'stroke-width':1}, gg);
+        el('circle', {cx:cx, cy:y0, r:6, fill:g.op ? '#fff' : '#eee', stroke:g.op ? '#1f2a37' : '#aaa', 'stroke-width':1.3}, gg);
+        txt(gg, cx, y0 + 3, 'G', {'font-size':7, 'font-weight':700, 'text-anchor':'middle', fill:g.op ? '#1f2a37' : '#aaa'}); });
       el('line', {x1:x0, y1:y0 + 20, x2:x0 + (ng - 1) * w + 12, y2:y0 + 20, stroke:'#555', 'stroke-width':1.5}, gg);
       el('line', {x1:p[0], y1:y0 + 20, x2:p[0], y2:p[1], stroke:'#555', 'stroke-width':1.5}, gg);
-      var op = s.gens.filter(function(g){ return g.op; }).length;
-      txt(gg, x0, y0 - 11, s.nm + ' · ' + op + '/' + ng + ' unit beroperasi', {'font-size':9.5, 'font-weight':700, fill:'#1f2a37'});
+      txt(gg, x0, y0 - 11, s.nm + ' · ' + s.gens.filter(function(g){ return g.op; }).length + '/' + ng + ' unit beroperasi', {'font-size':9.5, 'font-weight':700, fill:'#1f2a37'});
     });
     (D.ann || []).forEach(function(a){ var p = D.xy[a[0]]; if (!p) return;
       el('rect', {x:p[0] - 7, y:p[1] - 7, width:14, height:14, rx:2, fill:'#fff6d6', stroke:'#c08a00', 'stroke-width':1.2}, gb);
       txt(gb, p[0] - 9, p[1] - 4, a[1] + ' (data aset)', {'font-size':6.5, 'font-weight':700, fill:'#8a5a00', 'text-anchor':'end', stroke:'#fff', 'stroke-width':2.5, 'paint-order':'stroke'}); });
-    var gl = el('g', {'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'}, vp);
-    var gh = el('g', {'stroke-linecap':'round', fill:'none'}, vp);
-    var gf = el('g', {}, vp);
-    D.e.forEach(function(e, k){
-      var p = el('path', {d:pathD(e[2]), 'stroke-width':e[4] & 1 ? 5 : 2.4}, gl);
-      if (e[4] & 2) p.setAttribute('stroke-dasharray', '6 4');
-      edgeEls.push(p);
-      el('path', {'class':'eh', d:p.getAttribute('d'), 'stroke-width':10, 'data-e':k}, gh);
-      flowEls.push(el('path', {'class':'fl', 'stroke-width':1.2}, gf));
-    });
-    var gar = el('g', {'class':'arr'}, vp);
-    D.e.forEach(function(e){
-      var pos = e[3] >= 0 ? arrowPos(e[2]) : [], g = el('g', {}, gar);
-      g.style.display = 'none';
-      pos.forEach(function(a){ el('path', {d:'M-3.6,-3.2L3.6,0L-3.6,3.2Z', transform:'translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + a[2].toFixed(1) + ')'}, g); });
-      arrEls.push({g:g, pos:pos, rev:null});
-    });
-    /* trafo distribusi */
-    var gt = el('g', {}, vp), glb = el('g', {'class':'lbt'}, vp);
-    D.t.forEach(function(t, i){
-      var p = D.xy[t.n], G = el('g', {'class':'sw tr', 'data-t':i}, gt), y = t.y;
-      var o = {stub:el('path', {d:'M' + p[0] + ',' + p[1] + 'L' + p[0] + ',' + y + 'L' + (t.x + 1) + ',' + y, fill:'none', 'stroke-width':1.2}, G)};
-      o.c1 = el('circle', {cx:t.x + 4, cy:y, r:3.2, fill:'#fff', 'stroke-width':1.3}, G);
-      o.c2 = el('circle', {cx:t.x + 8.5, cy:y, r:3.2, fill:'none', 'stroke-width':1.3}, G);
-      el('rect', {'class':'hit', x:t.x - 1, y:y - 5, width:16, height:10}, G);
-      txt(glb, t.x + 14, y + 2.4, t.nm + ' ' + t.kva + 'kVA', {'font-size':6.2});
-      trEls.push(o);
-    });
-    var gs = el('g', {}, vp), gsl = el('g', {}, vp);
-    D.s.forEach(function(s, i){ swEls.push(drawSw(s, i, gs));
-      var r = s.r; txt(gsl, r[2] + 3, (r[1] + r[3]) / 2 + 2.6, s.lb, {'font-size':7.2, 'font-weight':600, fill:'#132C42'}); });
-    D.hl = el('g', {}, vp);
+    drawEdges(P, false);
+    var gs = el('g', {}, vp), gsl = el('g', {'class':'lbs'}, vp);
+    D.s.forEach(function(s, i){ P.swEls.push(drawSw(s, i, gs, s.r));
+      txt(gsl, s.r[2] + 3, (s.r[1] + s.r[3]) / 2 + 2.6, s.lb, {'font-size':7.2, 'font-weight':600, fill:'#132C42'}); });
+    P.hl = el('g', {}, vp);
+  }
+  function drawGeo(P){
+    var G = D.geo, vp = P.vp; P.E = G.e; P.full = {x:0, y:0, w:G.W, h:G.H};
+    el('rect', {x:0, y:0, width:G.W, height:G.H, fill:'#f6f8f5'}, vp);
+    drawEdges(P, true);
+    var gs = el('g', {}, vp);
+    D.s.forEach(function(s, i){ var p = G.s[i], g = scaler(P, p[0], p[1], gs); P.swEls.push(drawSw(s, i, g, [-5.5, -5.5, 5.5, 5.5])); });
+    D.src.forEach(function(s, i){ var p = G.src[i], g = scaler(P, p[0], p[1], vp);
+      el('rect', {x:-8, y:-8, width:16, height:16, rx:3, fill:'#1f2a37'}, g); txt(g, 0, 3.5, 'G', {'font-size':10, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
+      txt(g, 11, 4, s.nm, {'font-size':10.5, 'font-weight':700, fill:'#1f2a37', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}); });
+    (G.ann || []).forEach(function(a){ var g = scaler(P, a[1][0], a[1][1], vp);
+      el('rect', {x:-5, y:-5, width:10, height:10, rx:2, fill:'#fff6d6', stroke:'#c08a00', 'stroke-width':1.2}, g);
+      txt(g, 8, 3, a[2], {'font-size':9, 'font-weight':700, fill:'#8a5a00', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}); });
+    P.hl = el('g', {}, vp);
+  }
+  function init(d){
+    D = d;
+    st0 = D.s.map(function(s){ return s.st; }); st = st0.slice();
+    D.gs = new Set(D.g);
+    drawGeo(PN[0]); drawSch(PN[1]);
     q('#scw-names').innerHTML = D.s.map(function(s){ return '<option value="' + esc(label(s)) + '">'; }).join('') + D.t.map(function(t){ return '<option value="' + esc(t.nm) + '">'; }).join('');
     var m = D.meta;
-    q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi, ' + m.gen + ' unit pembangkit). Hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ' dipakai sebagai pembanding. ' +
-      'Beban memakai skenario SINCAL (cos φ 1); tegangan rel PLTD dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
+    q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi, ' + m.gen + ' unit pembangkit). Panel geografis memakai koordinat gambar SINCAL. Hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ' dipakai sebagai pembanding. ' +
+      'Beban memakai skenario SINCAL (cos φ 1); tegangan rel pembangkit dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
       (m.gabung.length ? m.gabung.length + ' celah gambar di SINCAL (ujung saklar yang belum menempel ke rel) disambungkan otomatis. ' : '') +
       (m.off.length ? 'Tidak beroperasi di file SINCAL: ' + esc(m.off.join(', ')) + ' (ditampilkan terbuka). ' : '') +
-      'Nama rel dicocokkan dengan lokasi di data aset GIS korporat: rel di lokasi PLTD Namlea memakai nama itu; PLTD Mako mengikuti SINCAL (nama PLTD Mako dan PLTD Batu Jungku di data aset tertukar). Rel pembangkit dan GI Namlea mengikuti nama di SINCAL karena data aset tidak memuat pembangkit di lokasi itu. GH Express tidak ada di data aset sehingga namanya disimpulkan dari penyulang Express 1 dan 2. GH dari data aset yang berada di jalur penyulang ditandai pada diagram.';
+      'Nama rel dicocokkan dengan lokasi di data aset GIS korporat: rel di lokasi PLTD Namlea memakai nama itu; PLTD Mako mengikuti SINCAL (nama PLTD Mako dan PLTD Batu Jungku di data aset tertukar). Rel pembangkit dan GI Namlea mengikuti nama di SINCAL. GH Express tidak ada di data aset sehingga namanya disimpulkan dari penyulang Express 1 dan 2.';
     siap = true;
-    var l = q('.scw-load'); if (l) l.remove();
+    PN.forEach(function(P){ var l = P.wrap.querySelector('.scw-load'); if (l) l.remove(); });
     run(null); pf0 = pf;
     panel();
-    requestAnimationFrame(fit);
-  }
-
-  function drawSw(s, i, g){
-    var x0 = s.r[0], y0 = s.r[1], x1 = s.r[2], y1 = s.r[3], w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    var G = el('g', {'class':'sw', 'data-i':i}, g), o = {g:G};
-    if (s.sh === 'r') {
-      o.body = el('rect', {x:x0, y:y0, width:w, height:h, 'stroke-width':1.4}, G);
-      if (s.inc) { o.x1 = el('line', {x1:x0, y1:y0, x2:x1, y2:y1, 'stroke-width':1}, G); o.x2 = el('line', {x1:x1, y1:y0, x2:x0, y2:y1, 'stroke-width':1}, G); }
-      if (s.k === 'SW') o.txt = el('text', {x:cx, y:cy + 2.5, 'text-anchor':'middle', 'font-size':7, 'font-weight':700}, G), o.txt.textContent = 'S';
-      o.hit = el('rect', {'class':'hit', x:x0 - 4, y:y0 - 4, width:w + 8, height:h + 8}, G);
-    } else {
-      var r = w / 2 + 1.5;
-      o.body = el('circle', {cx:cx, cy:cy, r:r, 'stroke-width':2.2}, G);
-      o.txt = el('text', {x:cx, y:cy + r * .38, 'text-anchor':'middle', 'font-size':r * 1.1, 'font-weight':700}, G); o.txt.textContent = {LBS:'M', PMCB:'P', REC:'R'}[s.k] || 'S';
-      o.hit = el('circle', {'class':'hit', cx:cx, cy:cy, r:r + 4}, G);
-    }
-    return o;
+    requestAnimationFrame(function(){ PN.forEach(fit); });
   }
 
   /* ---------- simulasi ---------- */
@@ -217,58 +227,53 @@
   }
 
   /* ---------- gambar ---------- */
-  function edgeColor(e, k, fi, loop){
+
+  /* ---------- pewarnaan ---------- */
+  function edgeColor(e, fi, loop){
     if (loop) return LOOP;
     if (fi < 0) return D.gs.has(e[0]) || D.gs.has(e[1]) ? '#555' : DEAD;
     if (mode === 'v') { var v = Math.min(pf.v[e[0]], pf.v[e[1]]); return isNaN(v) ? DEAD : vcol(v); }
     if (mode === 'l') { if (e[3] < 0) return e[4] & 1 ? '#555' : '#8a96a3'; var I = pf.I[e[3]]; return isNaN(I) ? DEAD : lcolr(I / D.ln[e[3]].ith * 100); }
     return lcol(fi);
   }
-  function paint(){
-    var lab = res.lab, dist = res.dist;
-    D.e.forEach(function(e, k){
-      var a = e[0], b = e[1], p = edgeEls[k], f = flowEls[k];
-      var la = lab[a], lb = lab[b], fi = la >= 0 ? la : lb, loop = la >= 0 && lb >= 0 && la !== lb && !(e[3] < 0 && (D.gs.has(a) || D.gs.has(b)));
-      var c = edgeColor(e, k, fi, loop);
+  function edgeLab(e){ var la = res.lab[e[0]], lb = res.lab[e[1]]; return {fi:la >= 0 ? la : lb, loop:la >= 0 && lb >= 0 && la !== lb && !(e[3] < 0 && (D.gs.has(e[0]) || D.gs.has(e[1])))}; }
+  function paintPane(P){
+    var dist = res.dist;
+    P.E.forEach(function(e, k){
+      var a = e[0], b = e[1], p = P.edgeEls[k], f = P.flowEls[k], L = edgeLab(e), fi = L.fi;
+      var c = edgeColor(e, fi, L.loop);
       p.setAttribute('stroke', c);
       p.setAttribute('opacity', hlF >= 0 && fi !== hlF ? .16 : 1);
-      if (fi >= 0 && !loop && (hlF < 0 || fi === hlF)) {
+      if (fi >= 0 && !L.loop && (hlF < 0 || fi === hlF)) {
         var rv = dist[a] > dist[b];
         f.setAttribute('d', pathD(e[2], rv));
         f.setAttribute('stroke', lum(c) > .55 ? '#111' : '#fff');
         f.style.display = '';
-        var ar = arrEls[k];
+        var ar = P.arrEls[k];
         if (ar.pos.length) {
           if (ar.rev !== rv) { var ch = ar.g.childNodes; ar.pos.forEach(function(x, m){ ch[m].setAttribute('transform', 'translate(' + x[0].toFixed(1) + ',' + x[1].toFixed(1) + ') rotate(' + (x[2] + (rv ? 180 : 0)).toFixed(1) + ')'); }); ar.rev = rv; }
           ar.g.setAttribute('fill', c); ar.g.setAttribute('stroke', lum(c) > .55 ? '#111' : '#132C42'); ar.g.style.display = '';
         }
-      } else { f.style.display = 'none'; arrEls[k].g.style.display = 'none'; }
+      } else { f.style.display = 'none'; P.arrEls[k].g.style.display = 'none'; }
     });
     D.s.forEach(function(s, i){
-      var o = swEls[i], on = st[i], fi = -1;
-      for (var j = 0; j < s.n.length; j++) if (lab[s.n[j]] >= 0) { fi = lab[s.n[j]]; break; }
+      var o = P.swEls[i], on = st[i], fi = -1;
+      for (var j = 0; j < s.n.length; j++) if (res.lab[s.n[j]] >= 0) { fi = res.lab[s.n[j]]; break; }
       var sc = fi >= 0 ? (mode === 'f' ? lcol(fi) : '#132C42') : '#888', changed = on !== st0[i];
-      if (s.sh === 'r') {
-        o.body.setAttribute('fill', on ? '#111' : '#fff'); o.body.setAttribute('stroke', changed ? '#e0a800' : sc); o.body.setAttribute('stroke-width', changed ? 2.8 : 1.6);
-        if (o.x1) { var xc = on ? '#fff' : '#111'; o.x1.setAttribute('stroke', xc); o.x2.setAttribute('stroke', xc); }
-        if (o.txt) o.txt.setAttribute('fill', on ? '#fff' : '#111');
-      } else {
-        o.body.setAttribute('fill', on ? '#111' : '#fff');
-        o.body.setAttribute('stroke', changed ? '#e0a800' : sc); o.body.setAttribute('stroke-width', changed ? 3.2 : 2.2);
-        if (o.txt) o.txt.setAttribute('fill', on ? '#fff' : '#111');
-      }
+      o.body.setAttribute('fill', on ? '#111' : '#fff');
+      o.body.setAttribute('stroke', changed ? '#e0a800' : sc);
+      o.body.setAttribute('stroke-width', s.sh === 'r' ? (changed ? 2.8 : 1.6) : (changed ? 3.2 : 2.2));
+      if (o.x1) { var xc = on ? '#fff' : '#111'; o.x1.setAttribute('stroke', xc); o.x2.setAttribute('stroke', xc); }
+      if (o.txt) o.txt.setAttribute('fill', on ? '#fff' : '#111');
     });
-    D.t.forEach(function(t, i){
-      var fi = res.tr[i], c = fi < 0 ? DEAD : mode === 'f' ? lcol(fi) : mode === 'v' ? vcol(pf.v[t.n]) : '#8a96a3';
-      var o = trEls[i], op = hlF >= 0 && fi !== hlF ? .25 : 1;
-      o.c1.setAttribute('stroke', c); o.c2.setAttribute('stroke', c); o.stub.setAttribute('stroke', c);
-      o.c1.setAttribute('opacity', op); o.c2.setAttribute('opacity', op); o.stub.setAttribute('opacity', op);
-    });
-    while (D.hl.firstChild) D.hl.removeChild(D.hl.firstChild);
-    res.conf.forEach(function(c){ var p = D.xy[c.n]; if (p) el('circle', {'class':'ring', cx:p[0], cy:p[1], r:14}, D.hl); });
-    svg.classList.toggle('noanim', !anim);
-    legenda();
+    while (P.hl.firstChild) P.hl.removeChild(P.hl.firstChild);
+    res.conf.forEach(function(c){ var p = confPos(P, c.n); if (p) { var g = P.k === 0 ? scaler(P, p[0], p[1], P.hl) : P.hl; el('circle', {'class':'ring', cx:P.k === 0 ? 0 : p[0], cy:P.k === 0 ? 0 : p[1], r:14}, g); } });
+    if (P.k === 0) skala(P);
+    P.svg.classList.toggle('noanim', !anim);
   }
+  function confPos(P, n){ return P.k === 1 ? D.xy[n] : D.geo.xy[n]; }
+  function paint(){ PN.forEach(paintPane); legenda(); }
+  /* ---------- panel ---------- */
   function legenda(){
     var L = q('.scw-leg');
     if (mode === 'v') L.innerHTML = '<b>Tegangan simpul 20 kV (hasil hitung)</b>' + VCOL.map(function(x){ return '<div><i style="background:' + x[1] + '"></i>' + x[2] + '</div>'; }).join('') + '<div><i style="background:' + DEAD + '"></i>padam</div>';
@@ -338,41 +343,134 @@
   }
 
   /* ---------- tampilan ---------- */
-  function fitW(){ var R = rect(); if (!R.width || !R.height) return full.w; var ar = R.width / R.height; return full.w / full.h > ar ? full.w : full.h * ar; }
-  function clampVB(){
+
+  /* ---------- tampilan per panel ---------- */
+  function rect(P){ return P.svg.getBoundingClientRect(); }
+  function fitW(P){ var R = rect(P); if (!R.width || !R.height) return P.full.w; var ar = R.width / R.height; return P.full.w / P.full.h > ar ? P.full.w : P.full.h * ar; }
+  function clampVB(P){ var vb = P.vb, full = P.full;
     if (vb.w >= full.w) vb.x = (full.w - vb.w) / 2; else vb.x = Math.min(Math.max(vb.x, 0), full.w - vb.w);
-    if (vb.h >= full.h) vb.y = (full.h - vb.h) / 2; else vb.y = Math.min(Math.max(vb.y, 0), full.h - vb.h);
+    if (vb.h >= full.h) vb.y = (full.h - vb.h) / 2; else vb.y = Math.min(Math.max(vb.y, 0), full.h - vb.h); }
+  function skala(P){ /* simbol di peta geografis tetap berukuran sama di layar */
+    if (!P.vb) return; var R = rect(P); if (!R.width) return;
+    var s = P.vb.w / R.width * GPX / 11;
+    P.scl.forEach(function(o){ o.g.setAttribute('transform', 'translate(' + o.x + ',' + o.y + ') scale(' + s.toFixed(4) + ')'); });
   }
-  function setVB(){ clampVB(); svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); }
-  function rect(){ return svg.getBoundingClientRect(); }
-  function fit(){ var R = rect(); if (!R.width || !R.height) return; var ar = R.width / R.height, w = full.w, h = full.h; if (w / h > ar) h = w / ar; else w = h * ar; vb = {x:(full.w - w) / 2, y:(full.h - h) / 2, w:w, h:h}; setVB(); }
-  function zoomAt(f, cx, cy){ var nw = Math.min(Math.max(vb.w * f, 160), fitW()), k = nw / vb.w; vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.h *= k; vb.w = nw; setVB(); }
-  function toUser(ex, ey){ var R = rect(); return [vb.x + (ex - R.left) / R.width * vb.w, vb.y + (ey - R.top) / R.height * vb.h]; }
-  function zoomTo(r, pad){ var R = rect(), ar = R.width / R.height, w = r[2] - r[0] + pad * 2, h = r[3] - r[1] + pad * 2; if (w / h > ar) h = w / ar; else w = h * ar; vb = {x:(r[0] + r[2]) / 2 - w / 2, y:(r[1] + r[3]) / 2 - h / 2, w:w, h:h}; setVB(); }
-  function flash(r){ var f = el('rect', {'class':'flash', x:r[0] - 5, y:r[1] - 5, width:r[2] - r[0] + 10, height:r[3] - r[1] + 10}, D.hl); setTimeout(function(){ f.remove(); }, 1800); }
-  function trRect(t){ return [t.x - 2, t.y - 5, t.x + 60, t.y + 5]; }
+  function setVB(P){ clampVB(P); P.svg.setAttribute('viewBox', P.vb.x + ' ' + P.vb.y + ' ' + P.vb.w + ' ' + P.vb.h); if (P.k === 0) skala(P); }
+  function fit(P){ var R = rect(P); if (!R.width || !R.height || !P.full) return; var ar = R.width / R.height, w = P.full.w, h = P.full.h; if (w / h > ar) h = w / ar; else w = h * ar; P.vb = {x:(P.full.w - w) / 2, y:(P.full.h - h) / 2, w:w, h:h}; setVB(P); }
+  function minW(P){ return P.k === 0 ? 60 : 160; }
+  function zoomAt(P, f, cx, cy){ var vb = P.vb, nw = Math.min(Math.max(vb.w * f, minW(P)), fitW(P)), k = nw / vb.w; vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.h *= k; vb.w = nw; setVB(P); }
+  function toUser(P, ex, ey){ var R = rect(P), vb = P.vb; return [vb.x + (ex - R.left) / R.width * vb.w, vb.y + (ey - R.top) / R.height * vb.h]; }
+  function zoomTo(P, r, pad){ var R = rect(P); if (!R.width) return; var ar = R.width / R.height, w = Math.max(r[2] - r[0] + pad * 2, minW(P)), h = r[3] - r[1] + pad * 2; if (w / h > ar) h = w / ar; else w = h * ar; P.vb = {x:(r[0] + r[2]) / 2 - w / 2, y:(r[1] + r[3]) / 2 - h / 2, w:w, h:h}; setVB(P); }
+  function padOf(P, base){ return P.k === 0 ? base * 4 : base; }
+  function flash(P, r){
+    var pad = P.vb ? P.vb.w / 120 : 5, f = el('rect', {'class':'flash', x:r[0] - pad, y:r[1] - pad, width:r[2] - r[0] + 2 * pad, height:r[3] - r[1] + 2 * pad, 'vector-effect':'non-scaling-stroke'}, P.hl);
+    setTimeout(function(){ f.remove(); }, 1800);
+  }
+  function swRect(P, i){ if (P.k === 1) return D.s[i].r; var p = D.geo.s[i]; return [p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1]; }
+  function nodeRect(P, n){ var p = confPos(P, n); return p ? [p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1] : null; }
+  function lnRect(P, k){ var r = null; (P.byK[k] || []).forEach(function(i){ r = bbox(P.E[i][2], r); }); return r; }
+  function fokusSw(i, both){ PN.forEach(function(P){ zoomTo(P, swRect(P, i), padOf(P, 170)); flash(P, swRect(P, i)); }); }
+  function fokusNode(n){ PN.forEach(function(P){ var r = nodeRect(P, n); if (r) { zoomTo(P, r, padOf(P, 140)); flash(P, r); } }); }
+  function center(P, r){ /* geser panel ke kotak r tanpa mengubah skala, kecuali sedang tampil penuh */
+    if (!P.vb || P.vb.w >= fitW(P) * .9) return zoomTo(P, r, padOf(P, 160));
+    P.vb.x = (r[0] + r[2]) / 2 - P.vb.w / 2; P.vb.y = (r[1] + r[3]) / 2 - P.vb.h / 2; setVB(P);
+  }
+  var lnkOn = [];
+  function sorot(k){ /* sorot saluran k (indeks cabang) di kedua panel */
+    lnkOn.forEach(function(x){ x.classList.remove('lnk'); }); lnkOn = [];
+    if (k == null || k < 0) return;
+    PN.forEach(function(P){ (P.byK[k] || []).forEach(function(i){ var p = P.edgeEls[i]; p.classList.add('lnk'); lnkOn.push(p); }); });
+  }
   function showTip(e, h){ tipEl.innerHTML = h; tipEl.style.display = 'block'; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px'; }
-  function tipMove(e, drag, moved){
-    if (!siap || (drag && moved > 4)) { tipEl.style.display = 'none'; return; }
+  function tipMove(P, e, drag, moved){
+    if (!siap || (drag && moved > 4)) { tipEl.style.display = 'none'; sorot(null); return; }
     var g = e.target.closest && e.target.closest('.sw');
-    if (!g && e.target.hasAttribute && e.target.hasAttribute('data-e')) return showTip(e, tipKonduktor(+e.target.getAttribute('data-e')));
+    if (!g && e.target.hasAttribute && e.target.hasAttribute('data-e')) { var ek = +e.target.getAttribute('data-e'); sorot(P.E[ek][3]); return showTip(e, tipKonduktor(P.E[ek])); }
+    sorot(null);
     if (!g) { tipEl.style.display = 'none'; return; }
-    if (g.hasAttribute('data-t')) { var ti = +g.getAttribute('data-t'), tt = D.t[ti], tf = res.tr[ti];
-      return showTip(e, '<b>' + esc(tt.nm) + '</b> · ' + tt.kva + ' kVA<br>' + (tf >= 0 ? esc(lname(tf)) + ' · ' + fx(pf.v[tt.n], 1) + '%' : 'Padam') + '<br>Beban ' + fx(tt.P * 1000, 1) + ' kW'); }
     var i = +g.getAttribute('data-i'), s = D.s[i], sides = pemasok(s);
     showTip(e, '<b>' + esc(s.lb) + '</b><br>' + esc(KN[s.k] || s.k) + (s.z ? ' · ' + esc(s.z) : '') + '<br>' + (st[i] ? 'Close' : 'Open') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'open' : 'close') + '</span>');
   }
-  function tipKonduktor(k){
-    var e = D.e[k], la = res.lab[e[0]], lb = res.lab[e[1]];
-    if (la >= 0 && lb >= 0 && la !== lb && !(e[3] < 0 && (D.gs.has(e[0]) || D.gs.has(e[1])))) return '<b style="color:#ff8a80">Paralel</b><br>' + esc(lname(la)) + ' ↔ ' + esc(lname(lb));
-    var fi = la >= 0 ? la : lb, h;
+  function tipKonduktor(e){
+    var L0 = edgeLab(e), fi = L0.fi, h;
+    if (L0.loop) return '<b style="color:#ff8a80">Paralel</b><br>' + esc(lname(res.lab[e[0]])) + ' ↔ ' + esc(lname(res.lab[e[1]]));
     if (fi < 0) h = '<b>Padam</b>';
     else h = '<b>' + (fi >= nF() ? esc(lname(fi)) : 'Penyulang ' + esc(lname(fi))) + '</b>' + (fi < nF() ? '<br>' + esc(D.f[fi].gi) : '');
     if (e[3] >= 0) { var L = D.ln[e[3]], I = pf.I[e[3]];
       h += '<br>' + esc(L.typ) + ' · ' + fx(L.km, 2) + ' km' + (L.n > 1 ? ' (' + L.n + ' segmen)' : '') + ' · KHA ' + L.ith + ' A';
       if (fi >= 0 && !isNaN(I)) h += '<br>Arus ' + fx(I, 1) + ' A (' + fx(I / L.ith * 100, 0) + '%)' + (L.lfI != null ? ' · SINCAL ' + fx(L.lfI, 1) + ' A' : '');
-      var v = Math.min(pf.v[e[0]], pf.v[e[1]]); if (fi >= 0 && !isNaN(v)) h += '<br>Tegangan ' + fx(v, 2) + '%'; }
+      var v = Math.min(pf.v[e[0]], pf.v[e[1]]); if (fi >= 0 && !isNaN(v)) h += '<br>Tegangan ' + fx(v, 2) + '%';
+      h += '<br><span style="opacity:.75">klik untuk menampilkan di panel sebelah</span>'; }
     return h;
+  }
+  function ikatPane(P){
+    var svg = P.svg;
+    svg.addEventListener('wheel', function(e){ if (!P.vb) return; e.preventDefault(); var u = toUser(P, e.clientX, e.clientY); zoomAt(P, e.deltaY > 0 ? 1.15 : 1 / 1.15, u[0], u[1]); }, {passive:false});
+    var ptr = new Map(), drag = null, moved = 0, pinch = null;
+    svg.addEventListener('pointerdown', function(e){
+      if (!P.vb) return;
+      svg.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
+      if (ptr.size === 1) drag = {x:e.clientX, y:e.clientY, vb:Object.assign({}, P.vb), t:e.target};
+      if (ptr.size === 2) { var p = Array.from(ptr.values()); pinch = {d:Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), vb:Object.assign({}, P.vb)}; drag = null; }
+    });
+    svg.addEventListener('pointermove', function(e){
+      if (ptr.has(e.pointerId)) ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && ptr.size === 2) { var p = Array.from(ptr.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2; P.vb = Object.assign({}, pinch.vb); var u = toUser(P, mx, my); zoomAt(P, pinch.d / d, u[0], u[1]); moved = 99; return; }
+      if (drag) { var R = rect(P), dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy)); if (moved > 4) { svg.classList.add('drag'); P.vb.x = drag.vb.x - dx / R.width * P.vb.w; P.vb.y = drag.vb.y - dy / R.height * P.vb.h; setVB(P); } }
+      // elemen di bawah kursor (bukan target capture)
+      var t = drag || ptr.size ? document.elementFromPoint(e.clientX, e.clientY) : e.target;
+      tipMove(P, {target:t || e.target, clientX:e.clientX, clientY:e.clientY}, drag, moved);
+    });
+    var end = function(e){
+      ptr.delete(e.pointerId); svg.classList.remove('drag');
+      if (drag && moved <= 4 && siap) {
+        var g = drag.t.closest && drag.t.closest('.sw');
+        if (g) { var i = +g.getAttribute('data-i'); toggle(i); var O = PN[1 - P.k]; center(O, swRect(O, i)); flash(O, swRect(O, i)); }
+        else if (drag.t.hasAttribute && drag.t.hasAttribute('data-e')) { var k = P.E[+drag.t.getAttribute('data-e')][3]; if (k >= 0) { var O2 = PN[1 - P.k], r = lnRect(O2, k); if (r) { center(O2, r); flash(O2, r); } } }
+      }
+      drag = null; if (ptr.size < 2) pinch = null;
+    };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('pointerleave', function(){ tipEl.style.display = 'none'; sorot(null); });
+    if (window.ResizeObserver) new ResizeObserver(function(){ if (!P.vb) { if (siap) fit(P); return; } var R = rect(P); if (R.width && R.height) { P.vb.h = P.vb.w * R.height / R.width; var m = fitW(P); if (P.vb.w > m) { P.vb.h *= m / P.vb.w; P.vb.w = m; } setVB(P); } }).observe(svg);
+    P.wrap.addEventListener('click', function(e){
+      var b = e.target.closest('[data-z]'); if (!b || !P.vb) return;
+      var z = b.getAttribute('data-z');
+      if (z === 'in') zoomAt(P, 1 / 1.4, P.vb.x + P.vb.w / 2, P.vb.y + P.vb.h / 2);
+      else if (z === 'out') zoomAt(P, 1.4, P.vb.x + P.vb.w / 2, P.vb.y + P.vb.h / 2);
+      else fit(P);
+    });
+  }
+  function ikat(){
+    sec.addEventListener('click', function(e){
+      if (!siap) return;
+      var t = e.target.closest('button,[data-f],[data-t]'); if (!t || !sec.contains(t) || t.hasAttribute('data-z')) return;
+      var a = t.getAttribute('data-a'), m = t.getAttribute('data-m');
+      if (m) { mode = m; sec.querySelectorAll('[data-m]').forEach(function(b){ var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); }
+      else if (a === 'undo') { var h = hist.pop(); if (!h) return; st[h.i] = h.to ? 0 : 1; hitung(); paint(); panel(); renderLog(); if (selI >= 0) showSel(selI); }
+      else if (a === 'reset') { st = st0.slice(); hist = []; hlF = -1; selI = -1; hitung(); paint(); panel(); renderLog(); q('.scw-sel').innerHTML = ''; }
+      else if (a === 'anim') { anim = !anim; t.classList.toggle('on', anim); t.setAttribute('aria-pressed', String(anim)); paint(); }
+      else if (a === 'arr') { var on = PN[1].svg.classList.toggle('noarr'); t.classList.toggle('on', !on); t.setAttribute('aria-pressed', String(!on)); }
+      else if (a === 'lbl') { var off = PN[1].svg.classList.toggle('nolbl'); t.classList.toggle('on', !off); t.setAttribute('aria-pressed', String(!off)); }
+      else if (a === 'copy') salin(t);
+      else if (t.hasAttribute('data-leg')) toggle(+t.getAttribute('data-leg'));
+      else if (t.hasAttribute('data-zoomsw')) fokusSw(+t.getAttribute('data-zoomsw'));
+      else if (t.hasAttribute('data-go')) fokusNode(+t.getAttribute('data-go'));
+      else if (t.hasAttribute('data-f')) {
+        var i = +t.getAttribute('data-f'); hlF = hlF === i ? -1 : i; paint(); panel();
+        if (hlF >= 0) PN.forEach(function(P){ var r = null; P.E.forEach(function(ed){ if (res.lab[ed[0]] === i) r = bbox(ed[2], r); }); if (r) zoomTo(P, r, padOf(P, 30)); });
+      }
+      else if (t.hasAttribute('data-t')) { var ti = +t.getAttribute('data-t'); fokusNode(D.t[ti].n); showTr(ti); }
+    });
+    sec.addEventListener('toggle', function(e){ var d = e.target; if (d.matches && d.matches('details[data-gi]')) (sec.__giOpen || (sec.__giOpen = {}))[d.getAttribute('data-gi')] = d.open; }, true);
+    q('.scw-find').addEventListener('change', function(e){
+      if (!siap) return;
+      var v = e.target.value.trim().toLowerCase(); if (!v || v === lastFind) return; lastFind = v;
+      var i = -1; D.s.forEach(function(s, k){ if (i < 0 && label(s).toLowerCase() === v) i = k; });
+      if (i < 0) D.s.forEach(function(s, k){ if (i < 0 && label(s).toLowerCase().indexOf(v) >= 0) i = k; });
+      if (i < 0) { var tk = -1; D.t.forEach(function(t, k){ if (tk < 0 && t.nm.toLowerCase().indexOf(v) >= 0) tk = k; }); if (tk >= 0) { fokusNode(D.t[tk].n); showTr(tk); return; } }
+      if (i >= 0) { fokusSw(i); selI = i; showSel(i); }
+    });
   }
   function salin(b){
     var txt0 = 'Simulasi SINCAL ' + SISTEM.nama + '\n' + (hist.map(function(h, k){ return (k + 1) + '. ' + h.lb + ' ' + (h.to ? 'DITUTUP' : 'DIBUKA') + (h.fx.length ? '\n   ' + h.fx.join('\n   ') : ''); }).join('\n') || 'Belum ada manuver.');
@@ -381,63 +479,6 @@
     setTimeout(function(){ b.textContent = 'Salin log'; }, 1500);
   }
 
-  function ikat(){
-    svg.addEventListener('wheel', function(e){ if (!vb) return; e.preventDefault(); var u = toUser(e.clientX, e.clientY); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, u[0], u[1]); }, {passive:false});
-    var ptr = new Map(), drag = null, moved = 0, pinch = null;
-    svg.addEventListener('pointerdown', function(e){
-      if (!vb) return;
-      svg.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
-      if (ptr.size === 1) drag = {x:e.clientX, y:e.clientY, vb:Object.assign({}, vb), t:e.target};
-      if (ptr.size === 2) { var p = Array.from(ptr.values()); pinch = {d:Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), vb:Object.assign({}, vb)}; drag = null; }
-    });
-    svg.addEventListener('pointermove', function(e){
-      if (ptr.has(e.pointerId)) ptr.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pinch && ptr.size === 2) { var p = Array.from(ptr.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2; vb = Object.assign({}, pinch.vb); var u = toUser(mx, my); zoomAt(pinch.d / d, u[0], u[1]); moved = 99; return; }
-      if (drag) { var R = rect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy)); if (moved > 4) { svg.classList.add('drag'); vb.x = drag.vb.x - dx / R.width * vb.w; vb.y = drag.vb.y - dy / R.height * vb.h; setVB(); } }
-      tipMove(e, drag, moved);
-    });
-    var end = function(e){
-      ptr.delete(e.pointerId); svg.classList.remove('drag');
-      if (drag && moved <= 4 && siap) { var g = drag.t.closest && drag.t.closest('.sw'); if (g) { if (g.hasAttribute('data-t')) showTr(+g.getAttribute('data-t')); else toggle(+g.getAttribute('data-i')); } }
-      drag = null; if (ptr.size < 2) pinch = null;
-    };
-    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-    svg.addEventListener('pointerleave', function(){ tipEl.style.display = 'none'; });
-    if (window.ResizeObserver) new ResizeObserver(function(){ if (!vb) { if (siap) fit(); return; } var R = rect(); if (R.width && R.height) { vb.h = vb.w * R.height / R.width; var m = fitW(); if (vb.w > m) { vb.h *= m / vb.w; vb.w = m; } setVB(); } }).observe(svg);
-
-    sec.addEventListener('click', function(e){
-      if (!siap) return;
-      var t = e.target.closest('button,[data-f],[data-t]'); if (!t || !sec.contains(t)) return;
-      var a = t.getAttribute('data-a'), z = t.getAttribute('data-z'), m = t.getAttribute('data-m');
-      if (z === 'in') zoomAt(1 / 1.4, vb.x + vb.w / 2, vb.y + vb.h / 2);
-      else if (z === 'out') zoomAt(1.4, vb.x + vb.w / 2, vb.y + vb.h / 2);
-      else if (z === 'fit') fit();
-      else if (m) { mode = m; sec.querySelectorAll('[data-m]').forEach(function(b){ var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); }
-      else if (a === 'undo') { var h = hist.pop(); if (!h) return; st[h.i] = h.to ? 0 : 1; hitung(); paint(); panel(); renderLog(); if (selI >= 0) showSel(selI); }
-      else if (a === 'reset') { st = st0.slice(); hist = []; hlF = -1; selI = -1; hitung(); paint(); panel(); renderLog(); q('.scw-sel').innerHTML = ''; }
-      else if (a === 'anim') { anim = !anim; t.classList.toggle('on', anim); t.setAttribute('aria-pressed', String(anim)); paint(); }
-      else if (a === 'arr') { var on = svg.classList.toggle('noarr'); t.classList.toggle('on', !on); t.setAttribute('aria-pressed', String(!on)); }
-      else if (a === 'lbl') { var off = svg.classList.toggle('nolbl'); t.classList.toggle('on', !off); t.setAttribute('aria-pressed', String(!off)); }
-      else if (a === 'copy') salin(t);
-      else if (t.hasAttribute('data-leg')) toggle(+t.getAttribute('data-leg'));
-      else if (t.hasAttribute('data-zoomsw')) zoomTo(D.s[+t.getAttribute('data-zoomsw')].r, 170);
-      else if (t.hasAttribute('data-go')) { var p = D.xy[+t.getAttribute('data-go')]; if (p) zoomTo([p[0] - 10, p[1] - 10, p[0] + 10, p[1] + 10], 110); }
-      else if (t.hasAttribute('data-f')) {
-        var i = +t.getAttribute('data-f'); hlF = hlF === i ? -1 : i; paint(); panel();
-        if (hlF >= 0) { var r = [1e9, 1e9, -1e9, -1e9]; D.e.forEach(function(ed){ if (res.lab[ed[0]] === i) { var pp = ed[2]; for (var j = 0; j < pp.length; j += 2) { r[0] = Math.min(r[0], pp[j]); r[1] = Math.min(r[1], pp[j + 1]); r[2] = Math.max(r[2], pp[j]); r[3] = Math.max(r[3], pp[j + 1]); } } }); if (r[0] < 1e9) zoomTo(r, 30); }
-      }
-      else if (t.hasAttribute('data-t')) { var ti = +t.getAttribute('data-t'), tr = D.t[ti]; zoomTo(trRect(tr), 140); flash(trRect(tr)); showTr(ti); }
-    });
-    sec.addEventListener('toggle', function(e){ var d = e.target; if (d.matches && d.matches('details[data-gi]')) (sec.__giOpen || (sec.__giOpen = {}))[d.getAttribute('data-gi')] = d.open; }, true);
-    q('.scw-find').addEventListener('change', function(e){
-      if (!siap) return;
-      var v = e.target.value.trim().toLowerCase(); if (!v || v === lastFind) return; lastFind = v;
-      var i = -1; D.s.forEach(function(s, k){ if (i < 0 && label(s).toLowerCase() === v) i = k; });
-      if (i < 0) D.s.forEach(function(s, k){ if (i < 0 && label(s).toLowerCase().indexOf(v) >= 0) i = k; });
-      if (i < 0) { var tk = -1; D.t.forEach(function(t, k){ if (tk < 0 && t.nm.toLowerCase().indexOf(v) >= 0) tk = k; }); if (tk >= 0) { var tr = D.t[tk]; zoomTo(trRect(tr), 140); flash(trRect(tr)); showTr(tk); return; } }
-      if (i >= 0) { zoomTo(D.s[i].r, 170); flash(D.s[i].r); selI = i; showSel(i); }
-    });
-  }
 
   // ---------- halaman dan menu ----------
   function halNow(){ var p = (window.dash && dash.params()) || {}; return p.hal || (location.hash || '').slice(1); }
@@ -452,7 +493,7 @@
     if (on) {
       var sm = document.querySelector('.sb-toptx small'); if (sm) sm.textContent = 'Aset · Simulasi SINCAL Namlea–Mako';
       muat();
-      if (siap && !vb) requestAnimationFrame(fit);
+      if (siap) requestAnimationFrame(function(){ PN.forEach(function(P){ if (!P.vb) fit(P); }); });
     } else if (tipEl) tipEl.style.display = 'none';
   }
   function pasang(){
