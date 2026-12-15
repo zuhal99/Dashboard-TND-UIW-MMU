@@ -1,5 +1,5 @@
 /* Tab Peta Aset: tampilan "Ringkas lalu Rincian" (Konsep 4 pilihan Zuhal, 29 Nov 2026).
-   Tiga kotak (arahan Zuhal 29 Nov 2026): 1 JTM, JTR, gardu distribusi (jumlah dan kapasitas);
+   Tiga kotak (arahan Zuhal 29 Nov 2026): 1 JTM, JTR, trafo distribusi (jumlah dan kapasitas; sejak 15 Des 2026 data GIS korporat tanpa gardu distribusi);
    2 gardu hubung dan switching motorized; 3 health index. Rincian muncul di bawah peta setelah kotak diklik:
    1 = profil aset + rekap penyulang (kolom jaringan/gardu), 2 = tabel gardu hubung dan switching + peta hanya lapisan itu,
    3 = panel health index.
@@ -66,10 +66,10 @@ function swAngka(){var s=txt('[data-draw="pa-sw-sub"]');function n(re){var m=s.m
 function stat(lbl,num,unit,sub,na){na=na||num==='—';return '<div><div class="aw-lbl">'+lbl+'</div><div class="aw-num'+(na?' aw-na':'')+'">'+esc(num)+(unit&&!na?'<small>'+unit+'</small>':'')+'</div><div class="aw-sub">'+sub+'</div></div>';}
 function render(){
   if(!row)return;var h=hiData(),S=swAngka(),kv=kva();
-  cards.jar.innerHTML='<div class="aw-hd">'+IK.jar+'Jaringan dan gardu distribusi<em>Profil aset ›</em></div><div class="aw-grid">'
-    +stat('JTM',txt('[data-draw="pa-jtm"]'),'km',esc(txt('[data-draw="pa-tiang"]'))+' tiang TM')
+  cards.jar.innerHTML='<div class="aw-hd">'+IK.jar+'Jaringan dan trafo distribusi<em>Profil aset ›</em></div><div class="aw-grid">'
+    +stat('JTM',txt('[data-draw="pa-jtm"]'),'km',esc(txt('[data-draw="pa-jtm-sub"]')))
     +jtrStat()
-    +(function(){var g=txt('[data-draw="pa-gardu"]');return stat('Gardu distribusi',g,'unit',g==='—'?'Belum ada di data GIS':kv==='—'?'Kapasitas belum ada di data GIS':'Kapasitas '+esc(kv)+' kVA');})()+'</div>';
+    +(function(){var g=txt('[data-draw="pa-trafo"]');return stat('Trafo distribusi',g,'unit',g==='—'?'Belum ada di data GIS':kv==='—'?'Kapasitas belum ada di data GIS':'Kapasitas '+esc(kv)+' kVA');})()+'</div>';
   cards.sw.innerHTML='<div class="aw-hd">'+IK.sw+'Gardu hubung dan switching<em>Rekap ›</em></div><div class="aw-grid">'
     +stat('Gardu hubung',txt('[data-draw="pa-gh"]'),'unit','Titik manuver jaringan')
     +stat('Switching motorized',fmt(S.mot),'unit','LBS '+fmt(S.lbs)+' · PMCB '+fmt(S.pmcb)+' · Recloser '+fmt(S.rec))+'</div>';
@@ -125,7 +125,7 @@ function lapisSw(on){
 }
 
 /* kolom tabel yang tampil per kotak (dicocokkan dengan judul kolom) */
-var KOLOM={jar:{rekap:['Penyulang','ULP','JTM','Ruas','Gardu distribusi','Trafo','PHB','Tiang'],profil:['UP3','ULP','Penyulang','Panjang JTM','Gardu distribusi','Kapasitas trafo']}};
+var KOLOM={jar:{rekap:['Penyulang','ULP','JTM','Ruas','Trafo'],profil:['UP3','ULP','Penyulang','Panjang JTM','Trafo distribusi','Kapasitas trafo']}};
 var gaya=null;
 function kolom(id){
   if(!gaya){gaya=document.createElement('style');document.head.appendChild(gaya);}
