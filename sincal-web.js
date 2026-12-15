@@ -1,0 +1,475 @@
+/* Menu Simulasi SINCAL Sistem Namlea–Mako (permintaan Zuhal, 15 Des 2026).
+   Sumber: file PSS SINCAL 22.5 "SINCAL NAMLEA_V7" (database jaringan + hasil aliran daya 25 Nov 2026).
+   SLD skematik dibangkitkan otomatis dari topologi SINCAL (data/sld/namlea_net.json), formatnya mengikuti menu Simulasi Manuver SLD:
+   garis berwarna per penyulang, saklar bisa dibuka/ditutup, panah dan garis bergerak menunjukkan arah aliran dari pembangkit.
+   Setiap manuver menghitung ulang tegangan dan arus saluran (sincal-pf.js, metode injeksi arus) dengan beban skenario SINCAL.
+   Data dimuat hanya saat menu dibuka pertama kali. */
+(function(){
+  'use strict';
+  if (window.__sincalWeb) return; window.__sincalWeb = true;
+  var HAL = 'sincal';
+  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215a'};
+  var IK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3v6m-3 0h6M5 9v5l7 0v7m0-7h7v-4m-3 0h6M12 21h-3m3 0h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var NS = 'http://www.w3.org/2000/svg';
+  var KN = {CB:'CB / Kopel', LBS:'LBS', REC:'Recloser', PMCB:'PMCB', SW:'Saklar (tanpa nama di SINCAL)'};
+  var DEAD = '#c4c4c0', LOOP = '#e0281b', SRCC = '#1f2a37';
+  var ARR_STEP = 90, ARR_MIN = 24;
+  var VCOL = [[90, '#dc2626', '< 90% (di bawah batas)'], [95, '#f59e0b', '90–95% (mendekati batas)'], [105, '#16a34a', '95–105% (baik)'], [999, '#7c3aed', '> 105% (di atas batas)']];
+  var LCOL = [[50, '#16a34a', '< 50%'], [80, '#eab308', '50–80%'], [100, '#f97316', '80–100%'], [1e9, '#dc2626', '> 100% (lebih beban)']];
+  var sec, btn, dimuat = false, siap = false;
+  var D, st, st0, hist = [], res, pf, pf0, hlF = -1, anim = true, mode = 'f', vb, full, edgeEls = [], flowEls = [], arrEls = [], swEls = [], trEls = [], selI = -1, lastFind = '';
+  var svg, vp, tipEl;
+
+  function q(s){ return sec.querySelector(s); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function el(t, a, p){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function lum(h){ var n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; }
+  function fx(v, d){ return isNaN(v) || v == null ? '–' : v.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function pathD(p, rev){
+    var a = []; for (var i = 0; i < p.length; i += 2) a.push(p[i] + ',' + p[i + 1]);
+    if (rev) a.reverse(); return 'M' + a.join('L');
+  }
+  function arrowPos(p){
+    var Q = []; for (var i = 0; i < p.length; i += 2) Q.push([p[i], p[i + 1]]);
+    var L = [0]; for (i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+    var tot = L[L.length - 1]; if (tot < ARR_MIN) return [];
+    var n = Math.max(1, Math.floor(tot / ARR_STEP)), out = [];
+    for (var j = 0; j < n; j++) { var d = tot * (j + .5) / n, s = 1; while (s < L.length - 1 && L[s] < d) s++;
+      var A = Q[s - 1], B = Q[s], f = (d - L[s - 1]) / ((L[s] - L[s - 1]) || 1);
+      out.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI]); }
+    return out;
+  }
+  function nF(){ return D.f.length; }
+  function lname(l){ return l >= nF() ? D.src[l - nF()].nm : D.f[l].nm; }
+  function lcol(l){ return l >= nF() ? SRCC : D.f[l].c; }
+  function label(s){ return s.lb + (s.z ? ' · ' + s.z : ''); }
+  function uniq(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
+  function pemasok(s){ return uniq(s.n.map(function(n){ return res.lab[n]; }).filter(function(x){ return x >= 0; })).map(lname); }
+  function vcol(v){ for (var i = 0; i < VCOL.length; i++) if (v < VCOL[i][0]) return VCOL[i][1]; return VCOL[3][1]; }
+  function lcolr(v){ for (var i = 0; i < LCOL.length; i++) if (v < LCOL[i][0]) return LCOL[i][1]; return LCOL[3][1]; }
+
+  function kerangka(){
+    sec.innerHTML =
+      '<div class="scw-head"><div><h2>Simulasi SINCAL ' + esc(SISTEM.nama) + '</h2>' +
+      '<p>SLD skematik dibangkitkan dari file PSS SINCAL. Klik CB, LBS, PMCB, recloser atau saklar untuk membuka atau menutupnya. Setiap manuver menghitung ulang tegangan dan arus saluran. Pilih tampilan warna: penyulang pemasok, tegangan, atau pembebanan saluran.</p></div></div>' +
+      '<div class="scw-bar"><div class="scw-stats"></div><div class="scw-tools">' +
+      '<div class="scw-mode" role="group" aria-label="Warna garis"><button type="button" data-m="f" class="on" aria-pressed="true">Penyulang</button><button type="button" data-m="v" aria-pressed="false">Tegangan</button><button type="button" data-m="l" aria-pressed="false">Pembebanan</button></div>' +
+      '<button type="button" data-a="undo" title="Batalkan langkah terakhir">Undo</button>' +
+      '<button type="button" data-a="reset" title="Kembali ke kondisi normal sesuai file SINCAL">Reset normal</button>' +
+      '<button type="button" data-a="anim" class="on" aria-pressed="true">Animasi</button>' +
+      '<button type="button" data-a="arr" class="on" aria-pressed="true" title="Panah arah aliran daya">Panah arah</button>' +
+      '<button type="button" data-a="lbl" class="on" aria-pressed="true" title="Nama trafo distribusi">Nama trafo</button></div></div>' +
+      '<div class="scw-main"><div class="scw-mapw"><svg class="scw-map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram satu garis skematik ' + esc(SISTEM.nama) + '"><g></g></svg>' +
+      '<div class="scw-leg"></div>' +
+      '<div class="scw-zoom"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="fit" aria-label="Tampilkan semua" style="font-size:12px">Fit</button></div>' +
+      '<div class="scw-load">Memuat diagram…</div></div>' +
+      '<div class="scw-side">' +
+      '<div><input class="scw-find" list="scw-names" placeholder="Cari saklar atau trafo, mis. PMCB Waimiting" autocomplete="off" aria-label="Cari saklar atau trafo"><datalist id="scw-names"></datalist></div>' +
+      '<div class="scw-alerts"></div><div class="scw-sel"></div>' +
+      '<div class="scw-cmp"></div>' +
+      '<div><h3>Penyulang per sumber dan GH</h3><ul class="scw-feeders"></ul><p class="scw-note">Klik penyulang untuk menyorot daerah yang dipasoknya. Angka = jumlah trafo distribusi yang dipasok.</p></div>' +
+      '<div><h3>Pembangkit</h3><ul class="scw-gens"></ul></div>' +
+      '<div><details class="scw-trd"><summary>Trafo padam <span class="scw-trn"></span></summary><ul class="scw-trs" style="margin-top:6px"></ul></details></div>' +
+      '<div><details class="scw-tvd"><summary>Trafo bertegangan &lt; 90% <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details></div>' +
+      '<div><div class="scw-row" style="justify-content:space-between"><h3 style="margin:0">Log manuver</h3><button type="button" data-a="copy" style="min-height:30px;font-size:12.5px">Salin log</button></div><ol class="scw-log" style="margin-top:8px"></ol></div>' +
+      '<p class="scw-note scw-src"></p>' +
+      '</div></div>';
+    svg = q('.scw-map'); vp = svg.querySelector('g');
+    tipEl = document.createElement('div'); tipEl.className = 'scw-tip'; document.body.appendChild(tipEl);
+    ikat();
+  }
+
+  function muat(){
+    if (dimuat) return; dimuat = true;
+    kerangka();
+    fetch(SISTEM.net).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(init).catch(function(e){ var l = q('.scw-load'); if (l) l.textContent = 'Gagal memuat data SINCAL: ' + e.message; });
+  }
+
+  function txt(g, x, y, s, a){ var t = el('text', Object.assign({x:x, y:y}, a || {}), g); t.textContent = s; return t; }
+  function init(d){
+    D = d; full = {x:0, y:0, w:D.W, h:D.H};
+    st0 = D.s.map(function(s){ return s.st; }); st = st0.slice();
+    D.gs = new Set(D.g);
+    /* latar: kotak stasiun, judul */
+    var gb = el('g', {}, vp);
+    el('rect', {x:0, y:0, width:D.W, height:D.H, fill:'#fff'}, gb);
+    D.b.forEach(function(b){ var r = b.r;
+      el('rect', {x:r[0], y:r[1], width:r[2] - r[0], height:r[3] - r[1], rx:4, fill:'#e4e7ea', stroke:'#9aa5b1', 'stroke-width':1}, gb);
+      txt(gb, r[0], r[1] - 5, b.nm, {'font-size':11, 'font-weight':700, fill:'#c00000', 'text-decoration':'underline', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}); });
+    var tb = el('g', {}, gb);
+    el('rect', {x:20, y:12, width:540, height:40, rx:3, fill:'#216279'}, tb);
+    txt(tb, 290, 38, 'SLD SKEMATIK SISTEM NAMLEA–MAKO 20 KV', {'font-size':17, 'font-weight':700, fill:'#fff', 'text-anchor':'middle', 'letter-spacing':'.5'});
+    txt(gb, 572, 30, 'Dibangkitkan otomatis dari ' + D.meta.sumber, {'font-size':10, fill:'#5d6f84'});
+    txt(gb, 572, 44, 'Aliran daya SINCAL ' + D.meta.lf + ' · garis tebal = rel 20 kV · garis putus = saluran penghubung (tie)', {'font-size':10, fill:'#5d6f84'});
+    if (D.meta.pulau_y) txt(gb, 60, D.meta.pulau_y - 40, 'Bagian jaringan yang tidak tersambung ke sumber mana pun di file SINCAL', {'font-size':11, 'font-weight':700, fill:'#5d6f84'});
+    /* pembangkit di atas rel sumber */
+    D.src.forEach(function(s){
+      var p = D.xy[s.o[0]], ng = s.gens.length, w = 15, x0 = p[0] - 4, y0 = p[1] - 64;
+      var gg = el('g', {}, gb);
+      s.gens.forEach(function(g, k){ var cx = x0 + k * w + 6, cy = y0;
+        el('line', {x1:cx, y1:cy + 6, x2:cx, y2:y0 + 20, stroke:'#555', 'stroke-width':1}, gg);
+        el('circle', {cx:cx, cy:cy, r:6, fill:g.op ? '#fff' : '#eee', stroke:g.op ? '#1f2a37' : '#aaa', 'stroke-width':1.3}, gg);
+        txt(gg, cx, cy + 3, 'G', {'font-size':7, 'font-weight':700, 'text-anchor':'middle', fill:g.op ? '#1f2a37' : '#aaa'}); });
+      el('line', {x1:x0, y1:y0 + 20, x2:x0 + (ng - 1) * w + 12, y2:y0 + 20, stroke:'#555', 'stroke-width':1.5}, gg);
+      el('line', {x1:p[0], y1:y0 + 20, x2:p[0], y2:p[1], stroke:'#555', 'stroke-width':1.5}, gg);
+      var op = s.gens.filter(function(g){ return g.op; }).length;
+      txt(gg, x0, y0 - 11, s.nm + ' · ' + op + '/' + ng + ' unit beroperasi', {'font-size':9.5, 'font-weight':700, fill:'#1f2a37'});
+    });
+    var gl = el('g', {'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'}, vp);
+    var gh = el('g', {'stroke-linecap':'round', fill:'none'}, vp);
+    var gf = el('g', {}, vp);
+    D.e.forEach(function(e, k){
+      var p = el('path', {d:pathD(e[2]), 'stroke-width':e[4] & 1 ? 5 : 2.4}, gl);
+      if (e[4] & 2) p.setAttribute('stroke-dasharray', '6 4');
+      edgeEls.push(p);
+      el('path', {'class':'eh', d:p.getAttribute('d'), 'stroke-width':10, 'data-e':k}, gh);
+      flowEls.push(el('path', {'class':'fl', 'stroke-width':1.2}, gf));
+    });
+    var gar = el('g', {'class':'arr'}, vp);
+    D.e.forEach(function(e){
+      var pos = e[3] >= 0 ? arrowPos(e[2]) : [], g = el('g', {}, gar);
+      g.style.display = 'none';
+      pos.forEach(function(a){ el('path', {d:'M-3.6,-3.2L3.6,0L-3.6,3.2Z', transform:'translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + a[2].toFixed(1) + ')'}, g); });
+      arrEls.push({g:g, pos:pos, rev:null});
+    });
+    /* trafo distribusi */
+    var gt = el('g', {}, vp), glb = el('g', {'class':'lbt'}, vp);
+    D.t.forEach(function(t, i){
+      var p = D.xy[t.n], G = el('g', {'class':'sw tr', 'data-t':i}, gt), y = t.y;
+      var o = {stub:el('path', {d:'M' + p[0] + ',' + p[1] + 'L' + p[0] + ',' + y + 'L' + (t.x + 1) + ',' + y, fill:'none', 'stroke-width':1.2}, G)};
+      o.c1 = el('circle', {cx:t.x + 4, cy:y, r:3.2, fill:'#fff', 'stroke-width':1.3}, G);
+      o.c2 = el('circle', {cx:t.x + 8.5, cy:y, r:3.2, fill:'none', 'stroke-width':1.3}, G);
+      el('rect', {'class':'hit', x:t.x - 1, y:y - 5, width:16, height:10}, G);
+      txt(glb, t.x + 14, y + 2.4, t.nm + ' ' + t.kva + 'kVA', {'font-size':6.2});
+      trEls.push(o);
+    });
+    var gs = el('g', {}, vp), gsl = el('g', {}, vp);
+    D.s.forEach(function(s, i){ swEls.push(drawSw(s, i, gs));
+      var r = s.r; txt(gsl, r[2] + 3, (r[1] + r[3]) / 2 + 2.6, s.lb, {'font-size':7.2, 'font-weight':600, fill:'#132C42'}); });
+    D.hl = el('g', {}, vp);
+    q('#scw-names').innerHTML = D.s.map(function(s){ return '<option value="' + esc(label(s)) + '">'; }).join('') + D.t.map(function(t){ return '<option value="' + esc(t.nm) + '">'; }).join('');
+    var m = D.meta;
+    q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi, ' + m.gen + ' unit pembangkit). Hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ' dipakai sebagai pembanding. ' +
+      'Beban memakai skenario SINCAL (cos φ 1); tegangan rel PLTD dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
+      (m.gabung.length ? m.gabung.length + ' celah gambar di SINCAL (ujung saklar yang belum menempel ke rel) disambungkan otomatis. ' : '') +
+      (m.off.length ? 'Tidak beroperasi di file SINCAL: ' + esc(m.off.join(', ')) + ' (ditampilkan terbuka). ' : '') +
+      'Nama gardu hubung (GH Express, GH Kota Bawah, GH Kayeli–Savana, GH Mako) disimpulkan dari nama penyulang karena file SINCAL tidak menyimpan nama rel.';
+    siap = true;
+    var l = q('.scw-load'); if (l) l.remove();
+    run(null); pf0 = pf;
+    panel();
+    requestAnimationFrame(fit);
+  }
+
+  function drawSw(s, i, g){
+    var x0 = s.r[0], y0 = s.r[1], x1 = s.r[2], y1 = s.r[3], w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    var G = el('g', {'class':'sw', 'data-i':i}, g), o = {g:G};
+    if (s.sh === 'r') {
+      o.body = el('rect', {x:x0, y:y0, width:w, height:h, 'stroke-width':1.4}, G);
+      if (s.inc) { o.x1 = el('line', {x1:x0, y1:y0, x2:x1, y2:y1, 'stroke-width':1}, G); o.x2 = el('line', {x1:x1, y1:y0, x2:x0, y2:y1, 'stroke-width':1}, G); }
+      if (s.k === 'SW') o.txt = el('text', {x:cx, y:cy + 2.5, 'text-anchor':'middle', 'font-size':7, 'font-weight':700}, G), o.txt.textContent = 'S';
+      o.hit = el('rect', {'class':'hit', x:x0 - 4, y:y0 - 4, width:w + 8, height:h + 8}, G);
+    } else {
+      var r = w / 2 + 1.5;
+      o.body = el('circle', {cx:cx, cy:cy, r:r, 'stroke-width':2.2}, G);
+      o.txt = el('text', {x:cx, y:cy + r * .38, 'text-anchor':'middle', 'font-size':r * 1.1, 'font-weight':700}, G); o.txt.textContent = {LBS:'M', PMCB:'P', REC:'R'}[s.k] || 'S';
+      o.hit = el('circle', {'class':'hit', cx:cx, cy:cy, r:r + 4}, G);
+    }
+    return o;
+  }
+
+  /* ---------- simulasi ---------- */
+  function hitung(){
+    res = SincalPF.label(D, st);
+    var live = new Uint8Array(D.nn); for (var i = 0; i < D.nn; i++) live[i] = res.lab[i] >= 0 ? 1 : 0;
+    pf = SincalPF.hitung(D, st, live);
+    res.tr = D.t.map(function(t){ return res.lab[t.n]; });
+    res.gh = D.b.map(function(b){ var s = new Set(); b.n.forEach(function(n){ if (res.lab[n] >= 0) s.add(res.lab[n]); }); return Array.from(s); });
+    var vmin = Infinity, vat = -1, lmax = 0, lat = -1, ptr = 0, pdead = 0, ndead = 0;
+    D.t.forEach(function(t, k){ if (res.tr[k] >= 0) { ptr += t.P; var v = pf.v[t.n]; if (v < vmin) { vmin = v; vat = k; } } else { pdead += t.P; ndead++; } });
+    D.e.forEach(function(e, k){ if (e[3] < 0) return; var I = pf.I[e[3]]; if (isNaN(I)) return; var L = I / D.ln[e[3]].ith * 100; if (L > lmax) { lmax = L; lat = k; } });
+    pf.vmin = vmin; pf.vat = vat; pf.lmax = lmax; pf.lat = lat; pf.ptr = ptr; pf.pdead = pdead; pf.ndead = ndead;
+  }
+  function run(action){
+    var prev = res, prevPf = pf; hitung(); paint(); panel();
+    if (action) { action.fx = diff(prev, res, prevPf, pf); hist.push(action); renderLog(); }
+  }
+  function diff(a, b, pa, pb){
+    var out = [];
+    D.b.forEach(function(g, i){
+      var x = a.gh[i].map(lname).sort().join('+'), y = b.gh[i].map(lname).sort().join('+');
+      if (x !== y) out.push(g.nm + ': ' + (x || 'padam') + ' → ' + (y || 'padam'));
+    });
+    var mati = 0, hidup = 0, pind = 0;
+    D.t.forEach(function(t, i){ var x = a.tr[i], y = b.tr[i]; if (x >= 0 && y < 0) mati++; else if (x < 0 && y >= 0) hidup++; else if (x !== y) pind++; });
+    if (mati) out.push(mati + ' trafo distribusi padam');
+    if (hidup) out.push(hidup + ' trafo distribusi kembali bertegangan');
+    if (pind) out.push(pind + ' trafo pindah pasokan');
+    var na = new Set(a.conf.map(function(c){ return c.a + '-' + c.b; }));
+    b.conf.forEach(function(c){ if (!na.has(c.a + '-' + c.b)) out.push('⚠ paralel ' + lname(c.a) + ' ↔ ' + lname(c.b)); });
+    if (isFinite(pb.vmin) && Math.abs(pb.vmin - pa.vmin) > .05) out.push('Tegangan terendah ' + fx(pa.vmin, 1) + '% → ' + fx(pb.vmin, 1) + '%');
+    if (Math.abs(pb.lmax - pa.lmax) > .5) out.push('Pembebanan saluran tertinggi ' + fx(pa.lmax, 0) + '% → ' + fx(pb.lmax, 0) + '%');
+    return out;
+  }
+
+  /* ---------- gambar ---------- */
+  function edgeColor(e, k, fi, loop){
+    if (loop) return LOOP;
+    if (fi < 0) return D.gs.has(e[0]) || D.gs.has(e[1]) ? '#555' : DEAD;
+    if (mode === 'v') { var v = Math.min(pf.v[e[0]], pf.v[e[1]]); return isNaN(v) ? DEAD : vcol(v); }
+    if (mode === 'l') { if (e[3] < 0) return e[4] & 1 ? '#555' : '#8a96a3'; var I = pf.I[e[3]]; return isNaN(I) ? DEAD : lcolr(I / D.ln[e[3]].ith * 100); }
+    return lcol(fi);
+  }
+  function paint(){
+    var lab = res.lab, dist = res.dist;
+    D.e.forEach(function(e, k){
+      var a = e[0], b = e[1], p = edgeEls[k], f = flowEls[k];
+      var la = lab[a], lb = lab[b], fi = la >= 0 ? la : lb, loop = la >= 0 && lb >= 0 && la !== lb && !(e[3] < 0 && (D.gs.has(a) || D.gs.has(b)));
+      var c = edgeColor(e, k, fi, loop);
+      p.setAttribute('stroke', c);
+      p.setAttribute('opacity', hlF >= 0 && fi !== hlF ? .16 : 1);
+      if (fi >= 0 && !loop && (hlF < 0 || fi === hlF)) {
+        var rv = dist[a] > dist[b];
+        f.setAttribute('d', pathD(e[2], rv));
+        f.setAttribute('stroke', lum(c) > .55 ? '#111' : '#fff');
+        f.style.display = '';
+        var ar = arrEls[k];
+        if (ar.pos.length) {
+          if (ar.rev !== rv) { var ch = ar.g.childNodes; ar.pos.forEach(function(x, m){ ch[m].setAttribute('transform', 'translate(' + x[0].toFixed(1) + ',' + x[1].toFixed(1) + ') rotate(' + (x[2] + (rv ? 180 : 0)).toFixed(1) + ')'); }); ar.rev = rv; }
+          ar.g.setAttribute('fill', c); ar.g.setAttribute('stroke', lum(c) > .55 ? '#111' : '#132C42'); ar.g.style.display = '';
+        }
+      } else { f.style.display = 'none'; arrEls[k].g.style.display = 'none'; }
+    });
+    D.s.forEach(function(s, i){
+      var o = swEls[i], on = st[i], fi = -1;
+      for (var j = 0; j < s.n.length; j++) if (lab[s.n[j]] >= 0) { fi = lab[s.n[j]]; break; }
+      var sc = fi >= 0 ? (mode === 'f' ? lcol(fi) : '#132C42') : '#888', changed = on !== st0[i];
+      if (s.sh === 'r') {
+        o.body.setAttribute('fill', on ? '#111' : '#fff'); o.body.setAttribute('stroke', changed ? '#e0a800' : sc); o.body.setAttribute('stroke-width', changed ? 2.8 : 1.6);
+        if (o.x1) { var xc = on ? '#fff' : '#111'; o.x1.setAttribute('stroke', xc); o.x2.setAttribute('stroke', xc); }
+        if (o.txt) o.txt.setAttribute('fill', on ? '#fff' : '#111');
+      } else {
+        o.body.setAttribute('fill', on ? '#111' : '#fff');
+        o.body.setAttribute('stroke', changed ? '#e0a800' : sc); o.body.setAttribute('stroke-width', changed ? 3.2 : 2.2);
+        if (o.txt) o.txt.setAttribute('fill', on ? '#fff' : '#111');
+      }
+    });
+    D.t.forEach(function(t, i){
+      var fi = res.tr[i], c = fi < 0 ? DEAD : mode === 'f' ? lcol(fi) : mode === 'v' ? vcol(pf.v[t.n]) : '#8a96a3';
+      var o = trEls[i], op = hlF >= 0 && fi !== hlF ? .25 : 1;
+      o.c1.setAttribute('stroke', c); o.c2.setAttribute('stroke', c); o.stub.setAttribute('stroke', c);
+      o.c1.setAttribute('opacity', op); o.c2.setAttribute('opacity', op); o.stub.setAttribute('opacity', op);
+    });
+    while (D.hl.firstChild) D.hl.removeChild(D.hl.firstChild);
+    res.conf.forEach(function(c){ var p = D.xy[c.n]; if (p) el('circle', {'class':'ring', cx:p[0], cy:p[1], r:14}, D.hl); });
+    svg.classList.toggle('noanim', !anim);
+    legenda();
+  }
+  function legenda(){
+    var L = q('.scw-leg');
+    if (mode === 'v') L.innerHTML = '<b>Tegangan simpul 20 kV (hasil hitung)</b>' + VCOL.map(function(x){ return '<div><i style="background:' + x[1] + '"></i>' + x[2] + '</div>'; }).join('') + '<div><i style="background:' + DEAD + '"></i>padam</div>';
+    else if (mode === 'l') L.innerHTML = '<b>Arus saluran terhadap KHA</b>' + LCOL.map(function(x){ return '<div><i style="background:' + x[1] + '"></i>' + x[2] + '</div>'; }).join('') + '<div><i style="background:' + DEAD + '"></i>padam</div>';
+    else L.innerHTML = '';
+  }
+
+  /* ---------- panel samping ---------- */
+  function panel(){
+    if (!pf) return;
+    var nFi = D.f.filter(function(f){ return st[f.s]; }).length, tot = D.t.length;
+    q('.scw-stats').innerHTML =
+      '<div class="scw-st"><b>' + fx(pf.ptr, 2) + ' MW</b>Beban terlayani<small>' + fx(pf.pdead, 2) + ' MW padam</small></div>' +
+      '<div class="scw-st ' + (pf.ndead ? 'scw-warn' : '') + '"><b>' + pf.ndead + '</b>Trafo padam<small>dari ' + tot + ' trafo</small></div>' +
+      '<div class="scw-st ' + (pf.vmin < 90 ? 'scw-warn' : '') + '"><b>' + fx(pf.vmin, 1) + '%</b>Tegangan terendah<small>' + (pf.vat >= 0 ? esc(D.t[pf.vat].nm) : '–') + '</small></div>' +
+      '<div class="scw-st ' + (pf.lmax > 100 ? 'scw-warn' : '') + '"><b>' + fx(pf.lmax, 0) + '%</b>Beban saluran maks<small>terhadap KHA</small></div>' +
+      '<div class="scw-st"><b>' + fx(pf.loss * 1000, 0) + ' kW</b>Susut saluran<small>' + fx(pf.loss / (pf.ptr + pf.loss) * 100, 1) + '% dari kirim</small></div>' +
+      '<div class="scw-st ' + (res.conf.length ? 'scw-warn' : '') + '"><b>' + res.conf.length + '</b>Titik paralel</div>';
+    q('.scw-alerts').innerHTML = (res.conf.length ? res.conf.map(function(c){ return '<div class="scw-al"><b>Paralel atau loop:</b> ' + esc(lname(c.a)) + ' ↔ ' + esc(lname(c.b)) + '. Dua pasokan bertemu tanpa titik buka.<br><button type="button" data-go="' + c.n + '">Lihat lokasi</button></div>'; }).join('') : '<div class="scw-al ok">Tidak ada paralel antar penyulang (radial).</div>') +
+      (pf.ok ? '' : '<div class="scw-al">Perhitungan aliran daya tidak konvergen. Periksa konfigurasi.</div>');
+    /* pembanding SINCAL */
+    var b0 = pf0 || pf, diffV = 0, n = 0, mx = 0;
+    for (var k in D.nu) { var v = (pf0 || pf).v[+k]; if (!isNaN(v)) { var dd = Math.abs(v - D.nu[k]); diffV += dd; n++; if (dd > mx) mx = dd; } }
+    var sv = Infinity; for (var k2 in D.nu) if (D.nu[k2] > 1 && D.nu[k2] < sv) sv = D.nu[k2];
+    var ubah = st.some(function(x, i){ return x !== st0[i]; });
+    q('.scw-cmp').innerHTML = '<b>Hasil hitung vs SINCAL (kondisi normal)</b><table>' +
+      '<tr><td>Tegangan terendah</td><td>' + fx(b0.vmin, 2) + '% · SINCAL ' + fx(sv, 2) + '%</td></tr>' +
+      '<tr><td>Selisih tegangan rata-rata</td><td>' + fx(diffV / (n || 1), 2) + ' poin %</td></tr>' +
+      '<tr><td>Selisih tegangan terbesar</td><td>' + fx(mx, 2) + ' poin %</td></tr>' +
+      '<tr><td>Pembangkitan SINCAL</td><td>' + fx(D.meta.sincal.pgen, 2) + ' MW</td></tr></table>' +
+      (ubah ? '<div style="margin-top:6px;color:var(--mut)">Kartu di atas peta menunjukkan hasil setelah manuver.</div>' : '');
+    var cnt = D.f.map(function(){ return 0; }).concat(D.src.map(function(){ return 0; }));
+    res.tr.forEach(function(l){ if (l >= 0) cnt[l]++; });
+    var ORD = ['GI Namlea', 'GH Express', 'GH Kota Bawah', 'GH Kayeli–Savana', 'GH Mako']; var gis = []; D.f.forEach(function(f){ if (gis.indexOf(f.gi) < 0) gis.push(f.gi); }); gis.sort(function(a, b){ return (ORD.indexOf(a) + 99) % 99 - (ORD.indexOf(b) + 99) % 99; });
+    var openGI = sec.__giOpen || (sec.__giOpen = {});
+    q('.scw-feeders').innerHTML = gis.map(function(g){ var idx = []; D.f.forEach(function(f, i){ if (f.gi === g) idx.push(i); }); var nIn = idx.filter(function(i){ return st[D.f[i].s]; }).length;
+      return '<li class="scw-gi"><details data-gi="' + esc(g) + '"' + (openGI[g] === false ? '' : ' open') + '><summary>' + esc(g) + ' <span>' + nIn + '/' + idx.length + ' masuk</span></summary><ul>' + idx.map(function(i){ var f = D.f[i]; return '<li class="scw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="scw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>' + esc(f.sw) + ' ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' trafo</span></li>'; }).join('') + '</ul></details></li>'; }).join('');
+    q('.scw-gens').innerHTML = D.src.map(function(s, i){ var op = s.gens.filter(function(g){ return g.op; }), cap = op.reduce(function(a, g){ return a + g.sn; }, 0), p = s.gens.reduce(function(a, g){ return a + g.P; }, 0);
+      var on = res.lab[s.o[0]] >= 0;
+      return '<li class="scw-gh"><span>' + esc(s.nm) + '<small style="display:block;color:var(--mut);font-size:11.5px">' + op.length + '/' + s.gens.length + ' unit · ' + fx(cap, 1) + ' MVA · SINCAL ' + fx(p, 2) + ' MW</small></span><span class="c">' + cnt[nF() + i] + ' trafo langsung</span></li>'; }).join('');
+    var mati = []; D.t.forEach(function(t, i){ if (res.tr[i] < 0) mati.push(i); });
+    q('.scw-trn').textContent = '(' + mati.length + ')';
+    q('.scw-trs').innerHTML = mati.length ? mati.map(function(i){ var t = D.t[i]; return '<li class="scw-tr" data-t="' + i + '"><span>' + esc(t.nm) + ' · ' + t.kva + ' kVA</span><span class="scw-dead">' + esc(t.z) + '</span></li>'; }).join('') : '<li class="scw-note">Tidak ada.</li>';
+    var low = []; D.t.forEach(function(t, i){ var v = pf.v[t.n]; if (res.tr[i] >= 0 && v < 90) low.push([i, v]); }); low.sort(function(a, b){ return a[1] - b[1]; });
+    q('.scw-tvn').textContent = '(' + low.length + ')';
+    q('.scw-tvs').innerHTML = low.length ? low.map(function(x){ var t = D.t[x[0]]; return '<li class="scw-tr" data-t="' + x[0] + '"><span>' + esc(t.nm) + ' · ' + esc(t.z) + '</span><span class="scw-dead">' + fx(x[1], 1) + '%</span></li>'; }).join('') : '<li class="scw-note">Tidak ada.</li>';
+  }
+  function renderLog(){
+    q('.scw-log').innerHTML = hist.map(function(h){ return '<li><b>' + esc(h.lb) + '</b> ' + (h.to ? 'DITUTUP' : 'DIBUKA') + (h.fx.length ? h.fx.map(function(t){ return '<span class="fx">' + esc(t) + '</span>'; }).join('') : '<span class="fx">Tidak ada perubahan pasokan.</span>') + '</li>'; }).join('');
+  }
+  function showSel(i){
+    var s = D.s[i], sides = pemasok(s);
+    var fh = s.f >= 0 ? ' · kepala penyulang ' + esc(D.f[s.f].nm) + ' (' + esc(D.f[s.f].gi) + ')' : '';
+    var v = Math.max(pf.v[s.n[0]] || 0, pf.v[s.n[1]] || 0);
+    q('.scw-sel').innerHTML = '<div class="t">' + esc(s.lb) + '</div><div class="m">' + esc(KN[s.k] || s.k) + (s.inc ? ' incoming' : '') + (s.z ? ' · zona ' + esc(s.z) : '') + fh + '</div>' +
+      '<div style="margin-top:6px">Status: <b>' + (st[i] ? 'Tertutup' : 'Terbuka') + '</b>' + (st[i] !== st0[i] ? ' · <span class="scw-dead" style="color:#b58a00">berbeda dari normal</span>' : '') + '<br>Dipasok: ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + (v ? '<br>Tegangan: ' + fx(v, 2) + '%' : '') + '</div>' +
+      '<div class="scw-row"><button type="button" data-leg="' + i + '">' + (st[i] ? 'Buka' : 'Tutup') + '</button><button type="button" data-zoomsw="' + i + '">Perbesar</button></div>';
+  }
+  function showTr(i){
+    var t = D.t[i], f = res.tr[i], v = pf.v[t.n], v0 = D.nu[t.n];
+    q('.scw-sel').innerHTML = '<div class="t">Trafo ' + esc(t.nm) + '</div><div class="m">' + t.kva + ' kVA · zona ' + esc(t.z) + ' · beban skenario ' + fx(t.P * 1000, 1) + ' kW</div>' +
+      '<div style="margin-top:6px">Dipasok: <b>' + (f >= 0 ? esc(lname(f)) : 'padam') + '</b><br>Tegangan sisi 20 kV: ' + (f >= 0 ? fx(v, 2) + '%' : '–') + (v0 != null ? ' · SINCAL normal ' + fx(v0, 2) + '%' : '') + (t.lfL != null ? '<br>Pembebanan trafo (SINCAL): ' + fx(t.lfL, 1) + '%' : '') + '</div>';
+  }
+  function toggle(i){
+    st[i] = st[i] ? 0 : 1; selI = i;
+    run({i:i, to:st[i], lb:label(D.s[i])}); showSel(i);
+  }
+
+  /* ---------- tampilan ---------- */
+  function fitW(){ var R = rect(); if (!R.width || !R.height) return full.w; var ar = R.width / R.height; return full.w / full.h > ar ? full.w : full.h * ar; }
+  function clampVB(){
+    if (vb.w >= full.w) vb.x = (full.w - vb.w) / 2; else vb.x = Math.min(Math.max(vb.x, 0), full.w - vb.w);
+    if (vb.h >= full.h) vb.y = (full.h - vb.h) / 2; else vb.y = Math.min(Math.max(vb.y, 0), full.h - vb.h);
+  }
+  function setVB(){ clampVB(); svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); }
+  function rect(){ return svg.getBoundingClientRect(); }
+  function fit(){ var R = rect(); if (!R.width || !R.height) return; var ar = R.width / R.height, w = full.w, h = full.h; if (w / h > ar) h = w / ar; else w = h * ar; vb = {x:(full.w - w) / 2, y:(full.h - h) / 2, w:w, h:h}; setVB(); }
+  function zoomAt(f, cx, cy){ var nw = Math.min(Math.max(vb.w * f, 160), fitW()), k = nw / vb.w; vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.h *= k; vb.w = nw; setVB(); }
+  function toUser(ex, ey){ var R = rect(); return [vb.x + (ex - R.left) / R.width * vb.w, vb.y + (ey - R.top) / R.height * vb.h]; }
+  function zoomTo(r, pad){ var R = rect(), ar = R.width / R.height, w = r[2] - r[0] + pad * 2, h = r[3] - r[1] + pad * 2; if (w / h > ar) h = w / ar; else w = h * ar; vb = {x:(r[0] + r[2]) / 2 - w / 2, y:(r[1] + r[3]) / 2 - h / 2, w:w, h:h}; setVB(); }
+  function flash(r){ var f = el('rect', {'class':'flash', x:r[0] - 5, y:r[1] - 5, width:r[2] - r[0] + 10, height:r[3] - r[1] + 10}, D.hl); setTimeout(function(){ f.remove(); }, 1800); }
+  function trRect(t){ return [t.x - 2, t.y - 5, t.x + 60, t.y + 5]; }
+  function showTip(e, h){ tipEl.innerHTML = h; tipEl.style.display = 'block'; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px'; }
+  function tipMove(e, drag, moved){
+    if (!siap || (drag && moved > 4)) { tipEl.style.display = 'none'; return; }
+    var g = e.target.closest && e.target.closest('.sw');
+    if (!g && e.target.hasAttribute && e.target.hasAttribute('data-e')) return showTip(e, tipKonduktor(+e.target.getAttribute('data-e')));
+    if (!g) { tipEl.style.display = 'none'; return; }
+    if (g.hasAttribute('data-t')) { var ti = +g.getAttribute('data-t'), tt = D.t[ti], tf = res.tr[ti];
+      return showTip(e, '<b>' + esc(tt.nm) + '</b> · ' + tt.kva + ' kVA<br>' + (tf >= 0 ? esc(lname(tf)) + ' · ' + fx(pf.v[tt.n], 1) + '%' : 'Padam') + '<br>Beban ' + fx(tt.P * 1000, 1) + ' kW'); }
+    var i = +g.getAttribute('data-i'), s = D.s[i], sides = pemasok(s);
+    showTip(e, '<b>' + esc(s.lb) + '</b><br>' + esc(KN[s.k] || s.k) + (s.z ? ' · ' + esc(s.z) : '') + '<br>' + (st[i] ? 'Close' : 'Open') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'open' : 'close') + '</span>');
+  }
+  function tipKonduktor(k){
+    var e = D.e[k], la = res.lab[e[0]], lb = res.lab[e[1]];
+    if (la >= 0 && lb >= 0 && la !== lb && !(e[3] < 0 && (D.gs.has(e[0]) || D.gs.has(e[1])))) return '<b style="color:#ff8a80">Paralel</b><br>' + esc(lname(la)) + ' ↔ ' + esc(lname(lb));
+    var fi = la >= 0 ? la : lb, h;
+    if (fi < 0) h = '<b>Padam</b>';
+    else h = '<b>' + (fi >= nF() ? esc(lname(fi)) : 'Penyulang ' + esc(lname(fi))) + '</b>' + (fi < nF() ? '<br>' + esc(D.f[fi].gi) : '');
+    if (e[3] >= 0) { var L = D.ln[e[3]], I = pf.I[e[3]];
+      h += '<br>' + esc(L.typ) + ' · ' + fx(L.km, 2) + ' km' + (L.n > 1 ? ' (' + L.n + ' segmen)' : '') + ' · KHA ' + L.ith + ' A';
+      if (fi >= 0 && !isNaN(I)) h += '<br>Arus ' + fx(I, 1) + ' A (' + fx(I / L.ith * 100, 0) + '%)' + (L.lfI != null ? ' · SINCAL ' + fx(L.lfI, 1) + ' A' : '');
+      var v = Math.min(pf.v[e[0]], pf.v[e[1]]); if (fi >= 0 && !isNaN(v)) h += '<br>Tegangan ' + fx(v, 2) + '%'; }
+    return h;
+  }
+  function salin(b){
+    var txt0 = 'Simulasi SINCAL ' + SISTEM.nama + '\n' + (hist.map(function(h, k){ return (k + 1) + '. ' + h.lb + ' ' + (h.to ? 'DITUTUP' : 'DIBUKA') + (h.fx.length ? '\n   ' + h.fx.join('\n   ') : ''); }).join('\n') || 'Belum ada manuver.');
+    var ok = function(){ b.textContent = 'Tersalin'; }, gagal = function(){ b.textContent = 'Gagal menyalin'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt0).then(ok, gagal); else gagal();
+    setTimeout(function(){ b.textContent = 'Salin log'; }, 1500);
+  }
+
+  function ikat(){
+    svg.addEventListener('wheel', function(e){ if (!vb) return; e.preventDefault(); var u = toUser(e.clientX, e.clientY); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, u[0], u[1]); }, {passive:false});
+    var ptr = new Map(), drag = null, moved = 0, pinch = null;
+    svg.addEventListener('pointerdown', function(e){
+      if (!vb) return;
+      svg.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
+      if (ptr.size === 1) drag = {x:e.clientX, y:e.clientY, vb:Object.assign({}, vb), t:e.target};
+      if (ptr.size === 2) { var p = Array.from(ptr.values()); pinch = {d:Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), vb:Object.assign({}, vb)}; drag = null; }
+    });
+    svg.addEventListener('pointermove', function(e){
+      if (ptr.has(e.pointerId)) ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && ptr.size === 2) { var p = Array.from(ptr.values()), d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2; vb = Object.assign({}, pinch.vb); var u = toUser(mx, my); zoomAt(pinch.d / d, u[0], u[1]); moved = 99; return; }
+      if (drag) { var R = rect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.hypot(dx, dy)); if (moved > 4) { svg.classList.add('drag'); vb.x = drag.vb.x - dx / R.width * vb.w; vb.y = drag.vb.y - dy / R.height * vb.h; setVB(); } }
+      tipMove(e, drag, moved);
+    });
+    var end = function(e){
+      ptr.delete(e.pointerId); svg.classList.remove('drag');
+      if (drag && moved <= 4 && siap) { var g = drag.t.closest && drag.t.closest('.sw'); if (g) { if (g.hasAttribute('data-t')) showTr(+g.getAttribute('data-t')); else toggle(+g.getAttribute('data-i')); } }
+      drag = null; if (ptr.size < 2) pinch = null;
+    };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('pointerleave', function(){ tipEl.style.display = 'none'; });
+    if (window.ResizeObserver) new ResizeObserver(function(){ if (!vb) { if (siap) fit(); return; } var R = rect(); if (R.width && R.height) { vb.h = vb.w * R.height / R.width; var m = fitW(); if (vb.w > m) { vb.h *= m / vb.w; vb.w = m; } setVB(); } }).observe(svg);
+
+    sec.addEventListener('click', function(e){
+      if (!siap) return;
+      var t = e.target.closest('button,[data-f],[data-t]'); if (!t || !sec.contains(t)) return;
+      var a = t.getAttribute('data-a'), z = t.getAttribute('data-z'), m = t.getAttribute('data-m');
+      if (z === 'in') zoomAt(1 / 1.4, vb.x + vb.w / 2, vb.y + vb.h / 2);
+      else if (z === 'out') zoomAt(1.4, vb.x + vb.w / 2, vb.y + vb.h / 2);
+      else if (z === 'fit') fit();
+      else if (m) { mode = m; sec.querySelectorAll('[data-m]').forEach(function(b){ var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); }
+      else if (a === 'undo') { var h = hist.pop(); if (!h) return; st[h.i] = h.to ? 0 : 1; hitung(); paint(); panel(); renderLog(); if (selI >= 0) showSel(selI); }
+      else if (a === 'reset') { st = st0.slice(); hist = []; hlF = -1; selI = -1; hitung(); paint(); panel(); renderLog(); q('.scw-sel').innerHTML = ''; }
+      else if (a === 'anim') { anim = !anim; t.classList.toggle('on', anim); t.setAttribute('aria-pressed', String(anim)); paint(); }
+      else if (a === 'arr') { var on = svg.classList.toggle('noarr'); t.classList.toggle('on', !on); t.setAttribute('aria-pressed', String(!on)); }
+      else if (a === 'lbl') { var off = svg.classList.toggle('nolbl'); t.classList.toggle('on', !off); t.setAttribute('aria-pressed', String(!off)); }
+      else if (a === 'copy') salin(t);
+      else if (t.hasAttribute('data-leg')) toggle(+t.getAttribute('data-leg'));
+      else if (t.hasAttribute('data-zoomsw')) zoomTo(D.s[+t.getAttribute('data-zoomsw')].r, 170);
+      else if (t.hasAttribute('data-go')) { var p = D.xy[+t.getAttribute('data-go')]; if (p) zoomTo([p[0] - 10, p[1] - 10, p[0] + 10, p[1] + 10], 110); }
+      else if (t.hasAttribute('data-f')) {
+        var i = +t.getAttribute('data-f'); hlF = hlF === i ? -1 : i; paint(); panel();
+        if (hlF >= 0) { var r = [1e9, 1e9, -1e9, -1e9]; D.e.forEach(function(ed){ if (res.lab[ed[0]] === i) { var pp = ed[2]; for (var j = 0; j < pp.length; j += 2) { r[0] = Math.min(r[0], pp[j]); r[1] = Math.min(r[1], pp[j + 1]); r[2] = Math.max(r[2], pp[j]); r[3] = Math.max(r[3], pp[j + 1]); } } }); if (r[0] < 1e9) zoomTo(r, 30); }
+      }
+      else if (t.hasAttribute('data-t')) { var ti = +t.getAttribute('data-t'), tr = D.t[ti]; zoomTo(trRect(tr), 140); flash(trRect(tr)); showTr(ti); }
+    });
+    sec.addEventListener('toggle', function(e){ var d = e.target; if (d.matches && d.matches('details[data-gi]')) (sec.__giOpen || (sec.__giOpen = {}))[d.getAttribute('data-gi')] = d.open; }, true);
+    q('.scw-find').addEventListener('change', function(e){
+      if (!siap) return;
+      var v = e.target.value.trim().toLowerCase(); if (!v || v === lastFind) return; lastFind = v;
+      var i = -1; D.s.forEach(function(s, k){ if (i < 0 && label(s).toLowerCase() === v) i = k; });
+      if (i < 0) D.s.forEach(function(s, k){ if (i < 0 && label(s).toLowerCase().indexOf(v) >= 0) i = k; });
+      if (i < 0) { var tk = -1; D.t.forEach(function(t, k){ if (tk < 0 && t.nm.toLowerCase().indexOf(v) >= 0) tk = k; }); if (tk >= 0) { var tr = D.t[tk]; zoomTo(trRect(tr), 140); flash(trRect(tr)); showTr(tk); return; } }
+      if (i >= 0) { zoomTo(D.s[i].r, 170); flash(D.s[i].r); selI = i; showSel(i); }
+    });
+  }
+
+  // ---------- halaman dan menu ----------
+  function halNow(){ var p = (window.dash && dash.params()) || {}; return p.hal || (location.hash || '').slice(1); }
+  function segarkan(){
+    var on = halNow() === HAL;
+    document.body.classList.toggle('scw-aktif', on);
+    if (sec) sec.hidden = !on;
+    if (btn) {
+      if (on) { document.querySelectorAll('#sb-side .sb-i[aria-current]').forEach(function(e){ if (e !== btn) e.removeAttribute('aria-current'); }); btn.setAttribute('aria-current', 'page'); }
+      else btn.removeAttribute('aria-current');
+    }
+    if (on) {
+      var sm = document.querySelector('.sb-toptx small'); if (sm) sm.textContent = 'Aset · Simulasi SINCAL Namlea–Mako';
+      muat();
+      if (siap && !vb) requestAnimationFrame(fit);
+    } else if (tipEl) tipEl.style.display = 'none';
+  }
+  function pasang(){
+    var td = document.querySelector('#dash-root .td'), nav = document.querySelector('#sb-side .sb-nav');
+    if (!td || !nav || !window.dash || !window.SincalPF) { if ((pasang.n = (pasang.n || 0) + 1) < 60) setTimeout(pasang, 150); return; }
+    sec = document.createElement('section'); sec.id = 'sincal-web'; sec.hidden = true; td.appendChild(sec);
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sb-i'; btn.setAttribute('data-hal', HAL);
+    btn.innerHTML = IK + '<span class="sb-t">Simulasi SINCAL Namlea–Mako</span>';
+    btn.addEventListener('click', function(){
+      dash.setParams({hal:HAL}); dash.setLink(HAL);
+      if (window.matchMedia('(max-width: 900px)').matches) { document.body.classList.remove('sb-laci'); var m = document.querySelector('.sb-menu'); if (m) m.setAttribute('aria-expanded', 'false'); }
+      window.scrollTo({top:0, behavior:'smooth'}); segarkan();
+    });
+    var after = nav.querySelector('.sb-i[data-hal="sld"]') || nav.querySelector('.sb-i[data-hal="aset"]');
+    if (after && after.nextSibling) nav.insertBefore(btn, after.nextSibling); else if (after) nav.appendChild(btn);
+    else { var g = document.createElement('div'); g.className = 'sb-g'; g.textContent = 'Aset'; nav.appendChild(g); nav.appendChild(btn); }
+    dash.onData(segarkan);
+    window.addEventListener('hashchange', segarkan);
+    if ((location.hash || '').slice(1) === HAL && dash.params().hal !== HAL) dash.setParams({hal:HAL});
+    segarkan();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(pasang, 50); }); else setTimeout(pasang, 50);
+})();

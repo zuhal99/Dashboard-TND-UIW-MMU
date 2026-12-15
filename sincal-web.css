@@ -1,0 +1,93 @@
+/* Menu Simulasi SINCAL Namlea–Mako (sincal-web.js) */
+body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !important}
+#sincal-web{--ink:#132C42;--mut:#5d6f84;--line:#d6e2ee;--panel:#F0F8FA;--acc:#FFC000;--bad:#D62E24;--b:#3076B4;min-width:0;max-width:100%;font-size:14px;color:var(--ink);display:flex;flex-direction:column;gap:12px;margin-top:6px}
+#sincal-web[hidden]{display:none}
+#sincal-web *{box-sizing:border-box}
+#sincal-web button{font:inherit;color:inherit;min-height:36px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer}
+#sincal-web button:hover{border-color:var(--b);color:var(--b)}
+#sincal-web button.on{background:var(--b);border-color:var(--b);color:#fff}
+#sincal-web button:focus-visible,#sincal-web input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.scw-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between}
+.scw-head h2{font-size:24px;margin:0 0 4px;font-weight:600}
+.scw-head p{margin:0;color:var(--mut);max-width:72ch;line-height:1.5}
+.scw-pilih{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.scw-pilih select{font:inherit;font-size:14px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.scw-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.scw-stats{display:flex;gap:10px;flex-wrap:wrap}
+.scw-st{background:#fff;border:1px solid var(--line);border-top:3px solid var(--b);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--mut);min-width:110px}
+.scw-st b{display:block;font-size:20px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.scw-st.scw-warn{border-top-color:var(--bad)}.scw-st.scw-warn b{color:var(--bad)}
+.scw-tools{display:flex;gap:6px;flex-wrap:wrap}
+.scw-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;height:clamp(520px,80vh,900px)}
+.scw-mapw{position:relative;overflow:hidden;background:#fff;touch-action:none;border:1px solid var(--line);border-radius:10px}
+.scw-map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+.scw-map.drag{cursor:grabbing}
+.scw-map .sw{cursor:pointer}.scw-map .sw:hover .hit{fill:rgba(255,192,0,.55)}
+.scw-map .hit{fill:transparent}
+.scw-map .fl{fill:none;stroke-dasharray:2.2 5.8;stroke-linecap:round;animation:scw-mv .9s linear infinite;pointer-events:none}
+@keyframes scw-mv{to{stroke-dashoffset:-8}}
+.scw-map.noanim .fl{display:none}
+.scw-map .ring{fill:none;stroke:var(--bad);stroke-width:3;animation:scw-pl 1.2s ease-in-out infinite}
+@keyframes scw-pl{50%{stroke-width:7;opacity:.5}}
+.scw-map .flash{fill:none;stroke:#FFC000;stroke-width:5}
+@media (prefers-reduced-motion:reduce){.scw-map .fl,.scw-map .ring{animation:none}}
+.scw-zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#sincal-web .scw-zoom button{width:40px;height:40px;padding:0;border-radius:8px;font-size:18px}
+.scw-tip{position:fixed;pointer-events:none;background:#132C42;color:#fff;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:300px;border-radius:6px;display:none;z-index:60}
+.scw-tip b{color:var(--acc)}
+.scw-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);background:#fff}
+.scw-side{overflow:auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.scw-side h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.scw-find{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px}
+.scw-alerts:empty,.scw-sel:empty{display:none}
+.scw-al{border-left:5px solid var(--bad);background:#FDF1F0;padding:9px 11px;margin-bottom:6px;font-size:13.5px;border-radius:0 6px 6px 0}
+.scw-al.ok{border-color:#2E9E5B;background:#EEF8F1}
+#sincal-web .scw-al button{min-height:30px;margin-top:6px;font-size:12.5px}
+.scw-sel{background:var(--panel);padding:11px 12px;border-top:3px solid var(--acc);border-radius:0 0 8px 8px}
+.scw-sel .t{font-weight:600;font-size:15px}.scw-sel .m{font-size:12.5px;color:var(--mut)}
+#sincal-web .scw-sel button{margin-top:8px;min-height:32px}
+#sincal-web ul,#sincal-web ol{margin:0}
+.scw-side ul{list-style:none;padding:0}
+.scw-fd{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.scw-fd:hover,.scw-fd.hl{background:var(--panel)}
+.scw-sq{width:14px;height:14px;border:1px solid rgba(0,0,0,.3);border-radius:3px}
+.scw-fd small{color:var(--mut);font-size:11.5px;display:block}
+.scw-fd .n{font-size:12.5px;color:var(--mut);text-align:right}
+.scw-fd.off{opacity:.55}
+.scw-gh{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.scw-gh:hover{background:var(--panel)}.scw-gh .c{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.scw-chip{font-size:11.5px;padding:1px 6px;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.scw-dead{color:var(--bad);font-weight:600;font-size:12.5px}
+.scw-log{padding-left:18px}
+.scw-log li{font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.scw-log .fx{color:var(--mut);display:block}
+.scw-log:empty::after{content:"Belum ada manuver.";color:var(--mut)}
+.scw-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scw-note{font-size:12px;color:var(--mut);line-height:1.5;margin:0}
+@media (max-width:1100px){.scw-main{grid-template-columns:minmax(0,1fr);height:auto}.scw-mapw{height:68vh}.scw-side{max-height:none}}
+.scw-map .arr{pointer-events:none;stroke-width:.7;stroke-linejoin:round}
+.scw-map.noarr .arr{display:none}
+.scw-map .eh{stroke:transparent;pointer-events:stroke}
+.scw-map .eh:hover{stroke:rgba(255,192,0,.45)}
+.scw-gi{margin-bottom:6px}
+.scw-gi summary{cursor:pointer;font-weight:600;font-size:13px;color:#08508A;background:#E8F1F9;padding:7px 10px;border-radius:6px;list-style-position:inside}
+.scw-gi summary span{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}
+.scw-gi ul{list-style:none;padding:2px 0 0 6px}
+/* tambahan khusus SINCAL */
+.scw-mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+#sincal-web .scw-mode button{border:0;border-radius:0;min-height:34px;padding:0 12px}
+#sincal-web .scw-mode button+button{border-left:1px solid var(--line)}
+.scw-leg{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;max-width:260px;pointer-events:none}
+.scw-leg b{display:block;font-size:12px;margin-bottom:2px}
+.scw-leg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.scw-leg:empty{display:none}
+.scw-cmp{background:#fff;border:1px solid var(--line);border-left:4px solid var(--b);border-radius:0 8px 8px 0;padding:9px 11px;font-size:12.5px;line-height:1.5}
+.scw-cmp table{width:100%;border-collapse:collapse;margin-top:4px;font-variant-numeric:tabular-nums}
+.scw-cmp td{padding:2px 0;border-bottom:1px solid var(--line)}.scw-cmp td+td{text-align:right}
+.scw-map text{pointer-events:none;font-family:Arial,Helvetica,sans-serif}
+.scw-map .lbt{fill:#45566a}
+.scw-map.nolbl .lbt{display:none}
+.scw-st small{display:block;font-size:11px;color:var(--mut)}
+.scw-tr{display:flex;justify-content:space-between;gap:8px;padding:4px 4px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.scw-tr:hover{background:var(--panel)}
+.scw-side details>summary{cursor:pointer;font-weight:600;font-size:14px}
