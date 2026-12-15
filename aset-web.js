@@ -167,16 +167,36 @@ function pasangKartu(){
 }
 
 /* legenda ringkas satu baris */
-function isiLegenda(){if(!lgbar)return;
-  var hi=A.querySelector('.pa-warna[data-warna="hi"][aria-pressed="true"]'),pyl=A.querySelector('.pa-warna[data-warna="penyulang"][aria-pressed="true"]');
-  var buka=lg.classList.contains('aw-lgbuka');
-  lgbar.innerHTML=(hi?ST.map(function(s){return '<span><i style="background:'+s.c+'"></i>'+s.k+'</span>';}).join(''):'<span>Warna jaringan per '+(pyl?'penyulang':'ULP')+'</span>')
-    +'<button type="button" aria-expanded="'+buka+'">'+(buka?'Tutup legenda ▴':'Legenda lengkap ▾')+'</button>';
-  lgbar.querySelector('button').onclick=function(){lg.classList.toggle('aw-lgbuka');isiLegenda();};}
+/* legenda: kartu kecil di kiri bawah peta (pilihan Zuhal 15 Des 2026, opsi 1 versi kecil).
+   Isi: garis JTM sesuai warna aktif + simbol aset yang tampil beserta jumlahnya; dua kolom; bisa dikecilkan.
+   Dibaca dari legenda asli (.pa-legend-in, disembunyikan) agar selalu sama dengan peta. Di HP mulai dalam keadaan kecil. */
+var LG_NAMA={gardu:'Gardu distribusi',trafo:'Trafo distribusi',phb:'PHB TR',fco:'FCO',lbs:'LBS',pmcb:'PMCB',rec:'Recloser',gh:'Gardu hubung',kittr:'Gardu KIT TR',kit20:'KIT 20 kV',tiang:'Tiang TM'};
+var lgKecil=window.matchMedia&&matchMedia('(max-width:900px)').matches;
+function lgJumlah(){var sw=txt('[data-draw="pa-sw-sub"]');function m(re){var x=sw.match(re);return x?x[1]:'';}
+  function t(sel){var v=txt(sel);return v==='—'?'':v;}
+  return {lbs:m(/LBS ([\d.]+)/),pmcb:m(/PMCB ([\d.]+)/),rec:m(/Recloser ([\d.]+)/),gh:t('[data-draw="pa-gh"]'),kit20:t('[data-draw="pa-kit20"]'),trafo:t('[data-draw="pa-trafo"]'),gardu:t('[data-draw="pa-gardu"]')};}
+function isiLegenda(){if(!lgbar||!lg)return;
+  var u=lg.querySelector('.pa-lgu'),hi=A.querySelector('.pa-warna[data-warna="hi"][aria-pressed="true"]'),pyl=A.querySelector('.pa-warna[data-warna="penyulang"][aria-pressed="true"]');
+  var judul=hi?'JTM per status':pyl?'JTM per penyulang':'JTM per ULP',key=[],cat='';
+  if(hi)key=ST.map(function(s){return {t:s.k,c:s.c};});
+  else if(u){key=[].map.call(u.querySelectorAll('.pa-lgrow>span'),function(s){var i=s.querySelector('i');return {t:s.textContent.trim(),c:i?i.style.background:'#999'};});
+    if(!key.length){var r=u.querySelector('.pa-lgrow');cat=r?r.textContent.trim():'';}
+    else if(key.length>10){cat=key.length+' ULP. Pilih UP3 untuk melihat daftar warnanya.';key=[];}}
+  var J=lgJumlah(),aset=[];
+  lg.querySelectorAll('.pw-lgsym .pa-sw').forEach(function(i){var k=[].filter.call(i.classList,function(c){return c!=='pa-sw';})[0];if(k&&LG_NAMA[k])aset.push({k:k,t:LG_NAMA[k],n:J[k]||''});});
+  var sk=lg.querySelector('[data-skel-mark]');
+  lgbar.classList.toggle('aw-lgk-kecil',lgKecil);
+  lgbar.innerHTML='<div class="aw-lgk-hd"><span>Legenda</span><button type="button" aria-expanded="'+!lgKecil+'" aria-label="'+(lgKecil?'Buka':'Kecilkan')+' legenda">'+(lgKecil?'+':'–')+'</button></div>'
+    +(lgKecil?'':'<div class="aw-lgk-sec"><div class="aw-lgk-h">'+judul+'</div>'+(key.length?key.map(function(x){return '<div class="aw-lgk-r"><i class="aw-lgk-ln" style="background:'+x.c+'"></i><span>'+esc(x.t)+'</span></div>';}).join(''):'<div class="aw-lgk-cat">'+esc(cat)+'</div>')+'</div>'
+      +(aset.length||(sk&&!sk.hidden)?'<div class="aw-lgk-sec"><div class="aw-lgk-h">Aset</div>'+aset.map(function(x){return '<div class="aw-lgk-r"><i class="pa-sw '+x.k+'"></i><span>'+x.t+'</span>'+(x.n?'<b>'+esc(x.n)+'</b>':'')+'</div>';}).join('')
+        +(sk&&!sk.hidden?'<div class="aw-lgk-cat"><i class="pa-sw skel"></i> '+esc(sk.textContent.trim())+'</div>':'')+'</div>':''));
+  lgbar.querySelector('button').onclick=function(){lgKecil=!lgKecil;isiLegenda();};}
 function pasangLegenda(){
   lg=A.querySelector('.pa-legend-in');if(!lg)return;lg.classList.add('aw-lg');
-  lgbar=el('div','aw-lgbar');lg.insertBefore(lgbar,lg.firstChild);isiLegenda();
-  new MutationObserver(function(){if(lg.firstChild!==lgbar)lg.insertBefore(lgbar,lg.firstChild);}).observe(lg,{childList:true});
+  lgbar=el('div','aw-lgk');lgbar.setAttribute('aria-label','Legenda peta');lg.parentNode.insertBefore(lgbar,lg.nextSibling);isiLegenda();
+  var t;function nanti2(){clearTimeout(t);t=setTimeout(isiLegenda,80);}
+  new MutationObserver(nanti2).observe(lg,{subtree:true,childList:true,attributes:true,characterData:true});
+  ['kartu-aset-2'].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(nanti2).observe(e,{subtree:true,childList:true,characterData:true});});
 }
 
 /* dropdown Warna dan Latar menggantikan tombol segmen (tombol asli tetap ada, disembunyikan) */
