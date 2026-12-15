@@ -14,7 +14,8 @@
   var NS = 'http://www.w3.org/2000/svg';
   var KN = {LBS3:'LBS 3-way (2 input, 1 output)', LEG:'Kaki LBS 3-way', CB:'CB', CPL:'Kopel', LBS:'LBS Motorized', LBSMAN:'LBS Manual', PMCB:'PMCB', REC:'Recloser', CO:'Fuse Cut Out'};
   var DEAD = '#c4c4c0', LOOP = '#e0281b', GI = '#222';
-  var trEls = [];
+  var trEls = [], arrEls = [];
+  var ARR_STEP = 70, ARR_MIN = 18; /* satu panah tiap ±70 satuan gambar; ruas lebih pendek dari 18 tanpa panah */
   var sec, btn, dimuat = false, siap = false;
   var D, adj, st, st0, hist = [], res, hlF = -1, anim = true, orig = false, vb, full, edgeEls = [], flowEls = [], swEls = [], selI = -1, lastFind = '';
   var svg, vp, tipEl;
@@ -29,6 +30,24 @@
     if (t === 0) return 'M' + a[0] + 'L' + a[1];
     var d = 'M' + a[0]; for (i = 1; i + 2 < a.length; i += 3) d += 'C' + a[i] + ' ' + a[i + 1] + ' ' + a[i + 2]; return d;
   }
+  function polyOf(p, t){ /* titik-titik ruas dari awal ke akhir (kurva disampel) */
+    var a = []; for (var i = 0; i < p.length; i += 2) a.push([p[i], p[i + 1]]);
+    if (t === 0) return [a[0], a[1]];
+    var out = [a[0]];
+    for (i = 1; i + 2 < a.length; i += 3) { var P0 = out[out.length - 1], P1 = a[i], P2 = a[i + 1], P3 = a[i + 2];
+      for (var k = 1; k <= 8; k++) { var u = k / 8, v = 1 - u; out.push([v*v*v*P0[0] + 3*v*v*u*P1[0] + 3*v*u*u*P2[0] + u*u*u*P3[0], v*v*v*P0[1] + 3*v*v*u*P1[1] + 3*v*u*u*P2[1] + u*u*u*P3[1]]); } }
+    return out;
+  }
+  function arrowPos(p, t){ /* posisi dan sudut panah searah awal→akhir ruas */
+    var q = polyOf(p, t), L = [0];
+    for (var i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+    var tot = L[L.length - 1]; if (tot < ARR_MIN) return [];
+    var n = Math.max(1, Math.floor(tot / ARR_STEP)), res = [];
+    for (var j = 0; j < n; j++) { var d = tot * (j + .5) / n, s = 1; while (s < L.length - 1 && L[s] < d) s++;
+      var A = q[s - 1], B = q[s], f = (d - L[s - 1]) / ((L[s] - L[s - 1]) || 1);
+      res.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI]); }
+    return res;
+  }
   function label(s){ return (s.lb || KN[s.k] || s.k) + (s.bx ? ' · ' + s.bx : ''); }
   function fname(i){ return D.f[i].nm; }
   function uniq(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
@@ -37,11 +56,12 @@
   function kerangka(){
     sec.innerHTML =
       '<div class="sldw-head"><div><h2>Simulasi manuver SLD ' + esc(SISTEM.nama) + '</h2>' +
-      '<p>Klik CB, LBS, PMCB, recloser atau FCO untuk membuka atau menutupnya. Garis berwarna menunjukkan penyulang GI yang memasok, abu-abu berarti padam, dan garis putus yang bergerak menunjukkan arah aliran daya.</p></div></div>' +
+      '<p>Klik CB, LBS, PMCB, recloser atau FCO untuk membuka atau menutupnya. Garis berwarna menunjukkan penyulang GI yang memasok, abu-abu berarti padam, dan garis putus yang bergerak serta panah pada garis menunjukkan arah aliran daya dari GI.</p></div></div>' +
       '<div class="sldw-bar"><div class="sldw-stats"></div><div class="sldw-tools">' +
       '<button type="button" data-a="undo" title="Batalkan langkah terakhir">Undo</button>' +
       '<button type="button" data-a="reset" title="Kembali ke kondisi normal sesuai SLD">Reset normal</button>' +
       '<button type="button" data-a="anim" class="on" aria-pressed="true">Animasi</button>' +
+      '<button type="button" data-a="arr" class="on" aria-pressed="true" title="Panah arah aliran daya">Panah arah</button>' +
       '<button type="button" data-a="orig" aria-pressed="false" title="Tampilkan warna asli gambar">Warna asli</button></div></div>' +
       '<div class="sldw-main"><div class="sldw-mapw"><svg class="sldw-map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram satu garis ' + esc(SISTEM.nama) + '"><g></g></svg>' +
       '<div class="sldw-zoom"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="fit" aria-label="Tampilkan semua" style="font-size:12px">Fit</button></div>' +
@@ -81,6 +101,13 @@
       if (e[5] & 2) p.setAttribute('stroke-dasharray', '4 3');
       edgeEls.push(p);
       flowEls.push(el('path', {'class':'fl', 'stroke-width':1.3}, gf));
+    });
+    var gar = el('g', {'class':'arr'}, vp);
+    D.e.forEach(function(e){
+      var pos = arrowPos(e[3], e[2]), g = el('g', {}, gar);
+      g.style.display = 'none';
+      pos.forEach(function(a){ el('path', {d:'M-3.4,-3L3.4,0L-3.4,3Z', transform:'translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + a[2].toFixed(1) + ')'}, g); });
+      arrEls.push({g:g, pos:pos, rev:null});
     });
     var gs = el('g', {}, vp);
     D.s.forEach(function(s, i){ swEls.push(drawSw(s, i, gs)); });
@@ -172,7 +199,12 @@
         f.setAttribute('d', pathD(e[3], e[2], dist[a] > dist[b]));
         f.setAttribute('stroke', lum(D.f[fi].c) > .55 ? '#111' : '#fff');
         f.style.display = '';
-      } else f.style.display = 'none';
+        var ar = arrEls[k], rv = dist[a] > dist[b];
+        if (ar.pos.length) {
+          if (ar.rev !== rv) { var ch = ar.g.childNodes; ar.pos.forEach(function(x, m){ ch[m].setAttribute('transform', 'translate(' + x[0].toFixed(1) + ',' + x[1].toFixed(1) + ') rotate(' + (x[2] + (rv ? 180 : 0)).toFixed(1) + ')'); }); ar.rev = rv; }
+          ar.g.setAttribute('fill', D.f[fi].c); ar.g.setAttribute('stroke', lum(D.f[fi].c) > .55 ? '#111' : '#132C42'); ar.g.style.display = '';
+        }
+      } else { f.style.display = 'none'; arrEls[k].g.style.display = 'none'; }
     });
     D.s.forEach(function(s, i){
       var o = swEls[i], on = st[i], fi = -1;
@@ -312,6 +344,7 @@
       else if (a === 'undo') { var h = hist.pop(); if (!h) return; st[h.i] = h.to ? 0 : 1; hitung(); paint(); panel(); renderLog(); if (selI >= 0) showSel(selI); }
       else if (a === 'reset') { st = st0.slice(); hist = []; hlF = -1; selI = -1; hitung(); paint(); panel(); renderLog(); q('.sldw-sel').innerHTML = ''; }
       else if (a === 'anim') { anim = !anim; t.classList.toggle('on', anim); t.setAttribute('aria-pressed', String(anim)); paint(); }
+      else if (a === 'arr') { var on = svg.classList.toggle('noarr'); t.classList.toggle('on', !on); t.setAttribute('aria-pressed', String(!on)); }
       else if (a === 'orig') { orig = !orig; t.classList.toggle('on', orig); t.setAttribute('aria-pressed', String(orig)); paint(); }
       else if (a === 'copy') salin(t);
       else if (t.hasAttribute('data-leg')) toggle(+t.getAttribute('data-leg'));

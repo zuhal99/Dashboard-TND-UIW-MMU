@@ -65,3 +65,5 @@ body.sldw-aktif #dash-root .td > *:not(header):not(#sld-web){display:none !impor
 .sldw-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sldw-note{font-size:12px;color:var(--mut);line-height:1.5;margin:0}
 @media (max-width:1100px){.sldw-main{grid-template-columns:minmax(0,1fr);height:auto}.sldw-mapw{height:68vh}.sldw-side{max-height:none}}
+.sldw-map .arr{pointer-events:none;stroke-width:.7;stroke-linejoin:round}
+.sldw-map.noarr .arr{display:none}
