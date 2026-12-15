@@ -65,3 +65,52 @@ table.slo-t{width:100%;border-collapse:collapse;font-size:12.5px}
 .slo-ddm label:hover{background:#EAF2FA}
 .slo-ddm input{width:16px;height:16px;accent-color:var(--pln-blue,#2E75B6);margin:0}
 .slo-ddm .slo-all{border-bottom:1px solid var(--color-border-line);border-radius:6px 6px 0 0;margin-bottom:4px;font-weight:600}
+
+/* Tabel berkelompok SLO (Konsep 1, 15 Des 2026) */
+.st-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.st-hd h3{margin:0!important}
+.st-pill{font-size:12px;font-weight:600;color:var(--pln-blue-dark,#20507A);background:#EAF2FA;border-radius:999px;padding:3px 10px}
+.st-wrap{border:1px solid #D5E2EE;border-radius:10px;overflow:auto;margin-top:10px}
+.st-mt{margin-top:14px}
+table.st{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:8px 10px;border-bottom:1px solid #E6EDF4;white-space:nowrap}
+.st th{background:#F3F7FB;color:#33516C;font-weight:600;font-size:12px;text-align:left;vertical-align:bottom}
+.st .num{text-align:right}
+.st .c{text-align:center}
+.st tbody tr:nth-child(even) td{background:#FAFCFE}
+.st tbody tr:hover td{background:#EEF5FC}
+.st .st-0{color:#B5C2CE}
+.st .st-t{background:#F5F9FD;border-left:1px solid #D5E2EE}
+.st tbody tr:nth-child(even) td.st-t{background:#F0F5FA}
+.st tfoot td,.st tr.st-tot td{background:#20507A!important;color:#fff;font-weight:700;border-bottom:0}
+.st tfoot .st-0{color:#9FB8CF}
+.st .st-stk{position:sticky;left:0;z-index:1;background:inherit;font-weight:600;color:var(--color-fg)}
+.st td.st-stk{background:#fff}
+.st tbody tr:nth-child(even) td.st-stk{background:#FAFCFE}
+.st th.st-stk{background:#F3F7FB;z-index:2}
+.st tfoot td.st-stk,.st tr.st-tot td.st-stk{color:#fff}
+/* K1 judul berkelompok */
+.st1 .st-gh{text-align:center;border-bottom:3px solid var(--c);border-left:1px solid #D5E2EE;color:var(--color-fg);font-size:12.5px;background:#F3F7FB}
+.st1 .st-gh1{text-align:right}.st1 .st-gh small{display:block;font-weight:400;color:var(--color-fg-muted);font-size:11px}
+.st1 .st-ght{text-align:center;border-bottom:3px solid #20507A;border-left:1px solid #D5E2EE;background:#E6EFF8}
+.st1 .st-sub{font-weight:500;font-size:11.5px;color:#5B7389}
+.st1 .st-sub:nth-child(odd){border-left:1px solid #D5E2EE}
+.st1 tr:first-child .st-sub:first-child{border-left:1px solid #D5E2EE}
+.st1 td.st-v{color:#4E6478}
+.st1 tbody td:nth-child(2),.st1 tbody td:nth-child(4),.st1 tbody td:nth-child(6),.st1 tbody td:nth-child(8),.st1 tfoot td:nth-child(2),.st1 tfoot td:nth-child(4),.st1 tfoot td:nth-child(6),.st1 tfoot td:nth-child(8){border-left:1px solid #E1E9F1}
+.st1 tfoot td.st-v{color:#D6E4F1}
+.st-p{min-width:96px}
+.st-bar{display:inline-block;width:44px;height:6px;border-radius:3px;background:#DCE7F2;margin-right:8px;vertical-align:middle;overflow:hidden}
+.st-bar i{display:block;height:100%;background:#2E75B6}
+.st tfoot .st-bar{background:#4A77A0}.st tfoot .st-bar i{background:#FFC000}
+.st-heat td.c{padding:3px;border-left:1px solid #EEF3F8}
+.st-heat td.c button,.st td.st-t button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:3px 6px;border-radius:5px;text-decoration:underline dotted;text-underline-offset:3px}
+.st-heat td.c button:hover,.st td button:hover{outline:2px solid #2E75B6}
+.st-heat tbody tr:nth-child(even) td.c{background-color:transparent}
+.st-kat{margin-top:14px}.st-kat-l{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.st-kat .slo-leg{margin-top:8px}
+@media (max-width:600px){
+  .st th,.st td{padding:7px 8px;font-size:12px}
+  .st .st-stk{box-shadow:2px 0 0 #E1E9F1}
+  .st-p{min-width:0}.st-bar{display:none}
+}
