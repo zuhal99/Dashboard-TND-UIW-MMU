@@ -298,11 +298,11 @@
     if (siap && !g && e.target.hasAttribute && e.target.hasAttribute('data-e') && !(drag && moved > 4)) { tipEl.innerHTML = tipKonduktor(+e.target.getAttribute('data-e')); tipEl.style.display = 'block'; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px'; return; }
     if (!siap || !g || (drag && moved > 4)) { tipEl.style.display = 'none'; return; }
     if (g.hasAttribute('data-t')) { var tt = D.t[+g.getAttribute('data-t')], tf = res.tr[+g.getAttribute('data-t')];
-      tipEl.innerHTML = '<b>' + esc(tt.nm) + '</b>' + (tt.og ? ' · ' + esc(tt.og) : '') + '<br>Dipasok CB OG ' + (st[tt.sw] ? 'tertutup' : 'terbuka') + ' · ' + (tf >= 0 ? esc(fname(tf)) : 'padam') + '<br><span style="opacity:.75">klik untuk memilih CB OG-nya</span>';
+      tipEl.innerHTML = '<b>' + esc(tt.nm) + '</b>' + (tt.og ? ' · ' + esc(tt.og) : '') + '<br>Dipasok CB OG ' + (st[tt.sw] ? 'close' : 'open') + ' · ' + (tf >= 0 ? esc(fname(tf)) : 'padam') + '<br><span style="opacity:.75">klik untuk memilih CB OG-nya</span>';
       tipEl.style.display = 'block'; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px'; return; }
     var i = +g.getAttribute('data-i'), s = D.s[i], h;
-    if (s.grp) h = '<b>' + esc(s.lb) + '</b><br>LBS 3-way · 2 input, 1 output<br>' + s.grp.map(function(j){ return (D.s[j].role === 'in' ? 'Input' : 'Output') + ': ' + (st[j] ? 'tutup' : 'buka'); }).join(' · ') + '<br><span style="opacity:.75">klik untuk mengatur tiap kaki</span>';
-    else { var sides = pemasok(s); h = '<b>' + esc(s.lb || KN[s.k]) + '</b><br>' + esc(KN[s.k] || s.k) + (s.bx ? ' · ' + esc(s.bx) : '') + '<br>' + (st[i] ? 'Tertutup' : 'Terbuka') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'membuka' : 'menutup') + '</span>'; }
+    if (s.grp) h = '<b>' + esc(s.lb) + '</b><br>LBS 3-way · 2 input, 1 output<br>' + s.grp.map(function(j){ return (D.s[j].role === 'in' ? 'Input' : 'Output') + ': ' + (st[j] ? 'close' : 'open'); }).join(' · ') + '<br><span style="opacity:.75">klik untuk mengatur tiap kaki</span>';
+    else { var sides = pemasok(s); h = '<b>' + esc(s.lb || KN[s.k]) + '</b><br>' + esc(KN[s.k] || s.k) + (s.bx ? ' · ' + esc(s.bx) : '') + '<br>' + (st[i] ? 'Close' : 'Open') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'open' : 'close') + '</span>'; }
     tipEl.innerHTML = h; tipEl.style.display = 'block';
     tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
   }
@@ -310,7 +310,7 @@
     var e = D.e[k], la = res.lab[e[0]], lb = res.lab[e[1]], ga = D.gs.has(e[0]) || D.gs.has(e[1]);
     if (la >= 0 && lb >= 0 && la !== lb) return '<b style="color:#ff8a80">Paralel</b><br>' + esc(fname(la)) + ' ↔ ' + esc(fname(lb)) + '<br><span style="opacity:.75">dua penyulang bertemu tanpa titik buka</span>';
     var fi = la >= 0 ? la : lb;
-    if (fi >= 0) { var f = D.f[fi]; return '<b>Penyulang ' + esc(f.nm) + '</b><br>' + esc(f.gi) + ' · CB ' + (st[f.s] ? 'masuk' : 'lepas') + (orig ? '<br><span style="opacity:.75">warna yang tampil: warna asli gambar</span>' : '') + (e[5] & 2 ? '<br>Garis putus-putus (dianggap tersambung)' : ''); }
+    if (fi >= 0) { var f = D.f[fi]; return '<b>Penyulang ' + esc(f.nm) + '</b><br>' + esc(f.gi); }
     if (ga) return '<b>Rel atau sisi GI</b>';
     return '<b>Padam</b><br><span style="opacity:.75">tidak tersambung ke penyulang GI mana pun</span>';
   }
