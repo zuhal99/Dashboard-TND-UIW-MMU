@@ -9,7 +9,7 @@
   'use strict';
   if (window.__sincalWeb) return; window.__sincalWeb = true;
   var HAL = 'sincal';
-  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215d'};
+  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215e'};
   var IK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3v6m-3 0h6M5 9v5l7 0v7m0-7h7v-4m-3 0h6M12 21h-3m3 0h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var NS = 'http://www.w3.org/2000/svg';
   var KN = {CB:'CB / Kopel', LBS:'LBS', REC:'Recloser', PMCB:'PMCB', SW:'Saklar (tanpa nama di SINCAL)'};
@@ -101,11 +101,12 @@
       var h = el('path', {'class':'eh', d:a.d, 'stroke-width':nonScale ? 12 : 10, 'data-e':k}, gh); if (nonScale) h.setAttribute('vector-effect', 'non-scaling-stroke');
       var f = el('path', {'class':'fl', 'stroke-width':1.2}, gf); if (nonScale) f.setAttribute('vector-effect', 'non-scaling-stroke');
       P.flowEls.push(f);
+      if (e[4] & 4) { p.style.display = h.style.display = f.style.display = 'none'; }
       if (e[3] >= 0) (P.byK[e[3]] = P.byK[e[3]] || []).push(k);
     });
     var gar = el('g', {'class':'arr'}, P.vp);
     P.E.forEach(function(e){
-      var pos = !nonScale && e[3] >= 0 ? arrowPos(e[2]) : [], g = el('g', {}, gar);
+      var pos = !nonScale && e[3] >= 0 && !(e[4] & 4) ? arrowPos(e[2]) : [], g = el('g', {}, gar);
       g.style.display = 'none';
       pos.forEach(function(a){ el('path', {d:'M-3.6,-3.2L3.6,0L-3.6,3.2Z', transform:'translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + a[2].toFixed(1) + ')'}, g); });
       P.arrEls.push({g:g, pos:pos, rev:null});
@@ -138,7 +139,7 @@
     el('rect', {x:20, y:12, width:540, height:40, rx:3, fill:'#216279'}, gb);
     txt(gb, 290, 38, 'SLD SKEMATIK SISTEM NAMLEA–MAKO 20 KV', {'font-size':17, 'font-weight':700, fill:'#fff', 'text-anchor':'middle', 'letter-spacing':'.5'});
     txt(gb, 572, 30, 'Dibangkitkan otomatis dari ' + D.meta.sumber, {'font-size':10, fill:'#5d6f84'});
-    txt(gb, 572, 44, 'Garis tebal = rel 20 kV · garis putus = saluran penghubung (tie) · trafo distribusi tidak digambar', {'font-size':10, fill:'#5d6f84'});
+    txt(gb, 572, 44, 'Garis tebal = rel 20 kV · garis putus = saluran penghubung (tie) · trafo dan percabangan tanpa saklar tidak digambar', {'font-size':10, fill:'#5d6f84'});
     if (D.meta.pulau_y) txt(gb, 60, D.meta.pulau_y - 40, 'Bagian jaringan yang tidak tersambung ke sumber mana pun di file SINCAL', {'font-size':11, 'font-weight':700, fill:'#5d6f84'});
     D.src.forEach(function(s){
       var p = D.xy[s.o[0]], ng = s.gens.length, w = 15, x0 = p[0] - 4, y0 = p[1] - 64, gg = el('g', {}, gb);
@@ -239,7 +240,7 @@
   function edgeLab(e){ var la = res.lab[e[0]], lb = res.lab[e[1]]; return {fi:la >= 0 ? la : lb, loop:la >= 0 && lb >= 0 && la !== lb && !(e[3] < 0 && (D.gs.has(e[0]) || D.gs.has(e[1])))}; }
   function paintPane(P){
     var dist = res.dist;
-    P.E.forEach(function(e, k){
+    P.E.forEach(function(e, k){ if (e[4] & 4) return;
       var a = e[0], b = e[1], p = P.edgeEls[k], f = P.flowEls[k], L = edgeLab(e), fi = L.fi;
       var c = edgeColor(e, fi, L.loop);
       p.setAttribute('stroke', c);
