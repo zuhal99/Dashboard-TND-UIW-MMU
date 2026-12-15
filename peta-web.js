@@ -282,16 +282,16 @@ dash.draw('pa-profil-ulp',function(host){
   var kunci=function(d){return perUp3?d.up3:d.ulp;};
   var by={};
   g.data.forEach(function(d){if(d.ulp==='Semua'||d.penyulang==='Semua')return;if(!perUp3&&d.up3!==s.up3)return;
-    var k=kunci(d);var o=by[k]||(by[k]={nama:k,up3:d.up3,ulp:perUp3?null:d.ulp,jtm:null,gd:null,kva:null,sw:null,mw:null,pyl:0,ulps:{}});o.pyl++;o.ulps[d.ulp]=1;
+    var k=kunci(d);var o=by[k]||(by[k]={nama:k,up3:d.up3,ulp:perUp3?null:d.ulp,jtm:null,gd:null,tr:null,kva:null,sw:null,mw:null,pyl:0,ulps:{}});o.pyl++;o.ulps[d.ulp]=1;
     var j=num(d.jtm_km);if(j!=null)o.jtm=(o.jtm||0)+j;
-    var gd=num(d.gardu_distribusi);if(gd!=null)o.gd=(o.gd||0)+gd;
-    if(!o.kvaDone)o.kvaDone={};var KU=((window.__KAPASITAS||{}).ulp||{})[d.ulp];if(KU&&KU.up3===d.up3&&!o.kvaDone[d.ulp]){o.kvaDone[d.ulp]=1;o.kva=(o.kva||0)+KU.kva;}
+    var gd=num(d.gardu_distribusi);if(gd!=null)o.gd=(o.gd||0)+gd;var tf=num(d.trafo_distribusi);if(tf!=null)o.tr=(o.tr||0)+tf;
+    if(!o.kvaDone)o.kvaDone={};var KU=((window.__KAPASITAS||{}).ulp||{})[d.ulp];if(KU&&KU.up3===d.up3&&!o.kvaDone[d.ulp]){o.kvaDone[d.ulp]=1;if(KU.kva!=null)o.kva=(o.kva||0)+KU.kva;}
     ['lbs','pmcb','recloser','fco','switching_lain'].forEach(function(k){var v=num(d[k]);if(v!=null)o.sw=(o.sw||0)+v;});});
   var bper=bb.status==='ok'&&bb.data?d3.max(bb.data,function(d){return d.periode;}):null;
   if(bper)bb.data.forEach(function(d){if(d.periode!==bper)return;if(!perUp3&&d.up3!==s.up3)return;var o=by[kunci(d)];if(!o)return;var i=+d.arus_a;if(!isFinite(i))return;
     o.mw=(o.mw||0)+Math.sqrt(3)*(+d.tegangan_kv||20)*i*(+d.faktor_daya||0.95)/1000;});
   var rows=Object.keys(by).map(function(u){return by[u];}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id');});
-  var M=[['jtm','Panjang JTM','km',TD.loc.format(',.1f')],['gd','Gardu distribusi','unit',TD.loc.format(',.0f')],['kva','Kapasitas trafo','kVA',TD.loc.format(',.0f')],['mw','Beban puncak','MW',TD.loc.format(',.2f')],['sw','Switching','unit',TD.loc.format(',.0f')]];
+  var M=[['jtm','Panjang JTM','km',TD.loc.format(',.1f')],['tr','Trafo distribusi','unit',TD.loc.format(',.0f')],['kva','Kapasitas trafo','kVA',TD.loc.format(',.0f')],['mw','Beban puncak','MW',TD.loc.format(',.2f')],['sw','Switching','unit',TD.loc.format(',.0f')]];
   var mx={};M.forEach(function(m){mx[m[0]]=d3.max(rows,function(r){return r[m[0]];})||1;});
   var tb=el('table','pw-prof');var th=el('tr');th.append(el('th',null,perUp3?'UP3':'ULP'));M.forEach(function(m){var h=el('th');h.append(document.createTextNode(m[1]),el('small',null,m[2]));th.append(h);});
   var thead=el('thead');thead.append(th);tb.append(thead);var tbody=el('tbody');
@@ -311,9 +311,9 @@ dash.draw('pa-profil-ulp',function(host){
   var catat=el('ol','td-note pw-profcat');
   var li=function(t){catat.append(el('li',null,t));};
   li(perUp3?'Pilih UP3 di filter atau klik barisnya untuk melihat profil per ULP.':'Klik baris ULP untuk memilihnya di peta; klik lagi untuk melepas.');
-  li('Kapasitas trafo adalah jumlah kapasitas trafo distribusi dari kolom KAPASITAS (Sofifi: kode menurut tabel dari UP3; Tual: kVA).');
+  li('Kapasitas trafo adalah jumlah kapasitas trafo distribusi dari geodatabase GIS korporat (kVA; Tobelo dan sebagian Tual berupa kode menurut tabel kode kapasitas). Tanda — berarti kapasitas belum diisi di geodatabase.');
   li('Beban puncak adalah jumlah beban puncak penyulang pada '+(bper?TD.periodeLabel(bper):'bulan terakhir')+' dari spreadsheet beban dan tegangan per penyulang (20 kV, faktor daya 0,95), termasuk penyulang yang belum ada di GIS.');
-  li('Switching mencakup LBS, PMCB, recloser dan FCO. Tanda — berarti data lapisan itu belum diterima (UP3 Masohi belum memuat gardu dan trafo, serta JTM ULP Piru dan Kairatu).');
+  li('Switching mencakup switching motorized (LBS, PMCB, recloser). Gardu distribusi, PHB TR, FCO dan tiang TM tidak ada di geodatabase GIS korporat.');
   host.replaceChildren(tb,catat);
 });
 dash.draw('peta-aset',{
@@ -381,7 +381,7 @@ update:function(host,st){
     Object.keys(sg2).forEach(function(k){var v=sg2[k];if(v[0].d.penyulang==='(tanpa kode)'||v[0].d.penyulang==='(tanpa penyulang)')return;an[k]={d:v[0].d,x:d3.median(v,function(q){return q.x;}),y:d3.median(v,function(q){return q.y;}),n:0};});
     st.anchors=Object.keys(an).map(function(k){return an[k];});}
   if(st.lblKey!==lk){st.lblKey=lk;
-    var grp={};st.pts.forEach(function(q){if(q.st.k!=='gardu')return;(grp[q.d.ulp]=grp[q.d.ulp]||[]).push(q);});
+    var grp={};st.pts.forEach(function(q){if(q.st.k!=='gardu'&&q.st.k!=='trafo')return;(grp[q.d.ulp]=grp[q.d.ulp]||[]).push(q);});
     var sg={};tiangRows(st,true).forEach(function(q){(sg[q.d.ulp]=sg[q.d.ulp]||[]).push(q);});
     var med=function(v){return [d3.median(v,function(q){return q.x;}),d3.median(v,function(q){return q.y;})];};
     st.lbl=Object.keys(Object.assign({},grp,sg)).map(function(u){var v=grp[u]&&grp[u].length?grp[u]:sg[u];var m=med(v);return {ulp:u,x:m[0],y:m[1]};});

@@ -1,308 +1,426 @@
 up3,ulp,penyulang,jtm_km,jtm_ruas,gardu_distribusi,trafo_distribusi,phb_tr,lbs,pmcb,recloser,fco,switching_lain,gardu_hubung,gardu_kit_tr,kit_20kv,kit_20kv_kva,tiang_tm
-Sofifi,Jailolo,Ibu Kota,8.809,3,10,10,10,0,0,0,3,0,0,0,,,163
-Sofifi,Jailolo,Ibu Selatan,23.607,6,22,22,22,2,0,0,3,0,0,0,,,453
-Sofifi,Jailolo,Ibu Utara,46.712,6,15,15,15,1,1,0,4,0,0,0,,,797
-Sofifi,Jailolo,Jailolo Evakuasi Daya,4.869,1,0,0,0,0,0,0,0,0,0,0,,,110
-Sofifi,Jailolo,Jailolo Kota,6.923,3,14,14,14,1,1,0,0,0,0,0,,,165
-Sofifi,Jailolo,Jailolo Polres,21.922,6,30,30,29,3,0,0,3,0,0,0,,,378
-Sofifi,Jailolo,Jailolo Selatan,9.010,3,15,15,15,2,0,0,0,0,0,0,,,178
-Sofifi,Jailolo,Jailolo Timur,65.375,18,38,38,38,1,1,0,9,0,1,0,,,1078
-Sofifi,Jailolo,Jailolo Utara,88.548,23,42,42,41,5,5,0,7,0,1,0,,,1586
-Sofifi,Jailolo,Kedi Kota,1.393,1,4,4,4,0,0,0,0,0,0,0,,,32
-Sofifi,Jailolo,Kedi Selatan,22.667,6,7,7,7,0,0,0,5,0,0,0,,,363
-Sofifi,Jailolo,Kedi Utara,18.722,6,9,9,9,0,0,0,4,0,0,0,,,333
-Sofifi,Maba,Bicoli Gotowasi,7.855,2,6,5,5,0,0,0,2,0,0,0,,,141
-Sofifi,Maba,Bicoli Sowoli,28.129,3,8,9,9,0,0,0,3,0,0,0,,,479
-Sofifi,Maba,Buli Express,6.733,5,19,19,19,2,0,0,1,0,0,0,,,121
-Sofifi,Maba,Buli Kota,10.406,7,16,16,16,1,0,0,3,0,1,0,,,204
-Sofifi,Maba,Buli Mabapura,9.467,1,7,7,7,1,0,0,0,0,0,0,,,158
-Sofifi,Maba,Buli Sosolat,87.057,10,24,24,24,1,1,0,5,0,1,0,,,1589
-Sofifi,Maba,Lolobata Foli,5.735,2,2,2,2,0,0,0,1,0,0,0,,,110
-Sofifi,Maba,Lolobata Mabo,77.431,7,14,14,14,1,0,0,5,0,0,0,,,1470
-Sofifi,Maba,Lolobata Nyaolako,6.209,2,3,3,3,0,0,0,2,0,0,0,,,104
-Sofifi,Maba,Maba Kota,36.353,8,16,16,15,1,1,0,4,0,0,0,,,747
-Sofifi,Maba,Maba Sangaji,29.610,5,8,8,8,1,0,0,2,0,0,0,,,542
-Sofifi,Maba,Maba Soagimalaha,8.902,3,11,11,11,0,0,0,2,0,0,0,,,189
-Sofifi,Maba,Subaim Barat,36.719,5,10,10,10,2,0,0,1,0,0,0,,,674
-Sofifi,Maba,Subaim Pelabuhan,4.707,1,5,5,5,0,0,0,0,0,0,0,,,40
-Sofifi,Maba,Subaim Timur,55.332,11,43,43,43,3,0,0,8,0,0,0,,,1108
-Sofifi,Maba,Wasileo Dorosagu,23.780,3,8,8,8,0,0,0,2,0,0,0,,,452
-Sofifi,Maba,Wasileo Patlean,47.577,5,11,11,11,0,0,0,4,0,0,0,,,934
-Sofifi,Sofifi,Sofifi Dodinga,10.424,1,0,0,0,0,0,0,0,0,0,0,,,83
-Sofifi,Sofifi,Sofifi Evakuasi Daya,8.808,8,0,0,0,0,0,0,0,0,0,0,,,86
-Sofifi,Sofifi,Sofifi Express,23.653,20,37,37,32,5,0,0,1,0,2,0,,,249
-Sofifi,Sofifi,Sofifi Kota,12.341,7,24,24,23,1,0,0,1,0,0,0,,,265
-Sofifi,Sofifi,Sofifi Kusu,10.529,4,20,20,20,2,0,0,2,0,0,0,,,235
-Sofifi,Sofifi,Sofifi Selatan,153.406,30,73,73,72,3,4,0,12,0,3,0,,,2728
-Sofifi,Sofifi,Sofifi Utara,160.015,28,69,68,68,4,3,0,8,0,4,0,,,2846
-Sofifi,Weda,Gebe Galangan,0.713,2,1,1,1,0,0,0,0,0,0,0,,,8
-Sofifi,Weda,Gebe Kapaleo,30.488,11,11,11,11,4,0,0,3,0,0,0,,,633
-Sofifi,Weda,Gebe Pantura,2.002,2,2,2,2,1,0,0,0,0,0,0,,,34
-Sofifi,Weda,Maffa Fida,50.448,7,15,16,15,2,0,0,3,0,0,0,,,823
-Sofifi,Weda,Maffa Loleo,45.034,7,29,28,29,1,0,0,6,0,0,0,,,875
-Sofifi,Weda,Patani Banemo,60.141,5,9,9,9,1,1,0,2,0,0,0,,,1060
-Sofifi,Weda,Patani Kota,2.402,1,5,5,5,0,0,0,0,0,0,0,,,57
-Sofifi,Weda,Patani Tepeleo,47.148,7,18,18,18,1,0,0,5,0,0,0,,,861
-Sofifi,Weda,Trafo Kit Tr,0.000,0,0,0,1,0,0,0,0,0,0,1,,,0
-Sofifi,Weda,Weda Kota,8.488,4,22,22,22,0,1,0,3,0,0,0,,,193
-Sofifi,Weda,Weda Nusliko,5.810,2,5,5,5,0,1,0,1,0,0,0,,,117
-Sofifi,Weda,Weda Polres,9.187,5,20,20,20,0,0,0,4,0,0,0,,,201
-Sofifi,Weda,Weda Utara,130.553,25,99,99,99,4,4,0,12,0,1,0,,,2451
-Masohi,Bula,Argam,7.4,1,,,,0,0,0,0,0,0,0,1,200,136
-Masohi,Bula,Atiahu,0.0,0,,,,0,0,0,0,0,0,0,0,0,248
-Masohi,Bula,Atuba,0.0,0,,,,0,0,1,0,0,0,0,0,0,0
-Masohi,Bula,Ekspres,3.503,1,,,,0,0,0,0,0,0,0,0,0,70
-Masohi,Bula,Geser,2.5,1,,,,0,0,0,0,0,0,0,1,580,30
-Masohi,Bula,Hote,113.359,19,,,,5,0,1,9,0,0,0,0,0,1882
-Masohi,Bula,Ilili,6.35,1,,,,0,0,0,0,0,0,0,1,170,127
-Masohi,Bula,Kilkoda,41.9,2,,,,0,0,0,0,0,0,0,1,690,494
-Masohi,Bula,Kilmury,53.1,3,,,,0,0,0,0,0,0,0,1,400,1007
-Masohi,Bula,Kota Bula,1.166,1,,,,2,0,0,0,0,0,0,0,0,26
-Masohi,Bula,Kwaos,52.97,5,,,,0,0,0,0,0,0,0,0,0,1048
-Masohi,Bula,Lahema,1.5,1,,,,0,0,0,0,0,0,0,0,0,24
-Masohi,Bula,Lalasa,7.4,1,,,,0,0,0,0,0,0,0,0,0,139
-Masohi,Bula,Mar,14.0,2,,,,0,0,0,0,0,0,0,1,300,282
-Masohi,Bula,Pandopo,3.96,1,,,,0,0,0,0,0,0,0,1,3000,76
-Masohi,Bula,Rumalusi,6.7,1,,,,0,0,0,0,0,0,0,1,215,135
-Masohi,Bula,Rumoi,9.3,1,,,,0,0,0,0,0,0,0,0,0,186
-Masohi,Bula,Sera,11.0,1,,,,0,0,0,0,0,0,0,1,470,220
-Masohi,Bula,Sumelang,13.2,1,,,,0,0,0,0,0,0,0,1,535,264
-Masohi,Bula,Uta,12.8,1,,,,0,0,0,0,0,0,0,0,0,256
-Masohi,Bula,Wailola,8.132,1,,,,0,0,0,0,0,0,0,0,0,160
-Masohi,Bula,Waras-Waras,43.581,7,,,,0,0,0,2,0,0,0,1,1640,880
-Masohi,Bula,Waru,64.569,10,,,,2,0,0,2,0,0,0,0,0,1209
-Masohi,Bula,Wawasa,8.74,1,,,,0,0,0,0,0,0,0,0,0,175
-Masohi,Kairatu,Kairatu,,,,,,0,0,0,0,0,1,0,1,3521,316
-Masohi,Kairatu,Makariki,,,,,,0,0,0,0,0,1,0,0,0,0
-Masohi,Kairatu,Rumahkay,,,,,,0,0,1,0,0,1,0,0,0,928
-Masohi,Kairatu,Waisarisa,,,,,,0,0,0,0,0,0,0,0,0,789
-Masohi,Kairatu,Waiselang,,,,,,0,0,0,0,0,0,0,0,0,2
-Masohi,Kobisonta,Air Besar,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Kobisonta,Bumum,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Kobisonta,Kode 61261027,42.8,9,,,,0,0,0,0,0,0,0,0,0,0
-Masohi,Kobisonta,Kode 61261028,19.1,7,,,,0,0,0,0,0,0,0,0,0,0
-Masohi,Kobisonta,Kode 61261029,81.471,23,,,,0,0,0,0,0,0,0,0,0,0
-Masohi,Kobisonta,Kode 61261030,21.7,7,,,,0,0,0,0,0,0,0,0,0,0
-Masohi,Kobisonta,Loping Mulyo,0.0,0,,,,0,0,0,0,0,0,0,1,3600,1
-Masohi,Kobisonta,Malaku,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Kobisonta,Pasahari,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Kobisonta,Samal,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Kobisonta,Tanah Merah,0.0,0,,,,0,0,1,4,0,0,0,0,0,1
-Masohi,Kobisonta,Umum,0.0,0,,,,0,0,1,0,0,0,0,1,10120,2
-Masohi,Kobisonta,Wli Oping,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Kobisonta,(tanpa penyulang),0.0,0,,,,0,0,0,0,0,0,0,1,1070,0
-Masohi,Masohi,Amahai,7.741,9,,,,0,0,0,0,0,0,0,0,0,206
-Masohi,Masohi,Atiahu,0.0,0,,,,0,0,0,1,0,0,0,0,0,1
-Masohi,Masohi,Batuasa,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Masohi,Bemo,0.0,0,,,,0,0,0,0,0,0,0,1,770,90
-Masohi,Masohi,Bju,0.0,0,,,,0,0,0,0,0,2,0,1,3000,1
-Masohi,Masohi,Bsj 1,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Masohi,Bsj 2,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Masohi,Ekspres Bju,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Masohi,Gale Gale,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Masohi,Lesane,6.886,6,,,,0,0,1,0,0,0,0,1,20000,156
-Masohi,Masohi,Letwaru,4.46,2,,,,0,0,1,0,0,0,0,0,0,129
-Masohi,Masohi,Makariki,106.241,36,,,,1,0,0,0,0,2,0,0,0,1822
-Masohi,Masohi,Pasahari,0.0,0,,,,0,0,0,0,0,1,0,0,0,0
-Masohi,Masohi,Saleman,0.0,0,,,,0,0,0,0,0,0,0,1,1170,1
-Masohi,Masohi,Saunulu,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Masohi,Tamilow,0.0,0,,,,1,0,0,0,0,1,0,0,0,132
-Masohi,Masohi,Tehua,0.0,0,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Buano,,,,,,0,0,0,0,0,0,0,1,630,1
-Masohi,Piru,Gunung / Riring,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Kambelu,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Kawa,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Maroekau,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Mornateng,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Nagalema,,,,,,0,0,0,0,0,0,0,0,0,69
-Masohi,Piru,Sakari,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Tanopol,,,,,,0,0,0,0,0,0,0,1,6150,1
-Masohi,Piru,Uhe,,,,,,0,0,0,0,0,0,0,0,0,1
-Masohi,Piru,Valentine,,,,,,0,0,0,1,0,0,0,0,0,128
-Masohi,Piru,Walakone,,,,,,0,0,0,0,0,0,0,1,1730,1
-Masohi,Piru,Warau,,,,,,0,0,0,0,0,0,0,1,2300,1
-Tual,Dobo,Benjina,11.52,2,7,7,7,0,0,0,0,0,0,0,1,540,240
-Tual,Dobo,Benjuring,0.0,0,1,1,1,0,0,0,0,0,0,0,0,0,0
-Tual,Dobo,Doka Barat,2.943,1,2,2,2,0,0,0,0,0,0,0,1,100,58
-Tual,Dobo,Express Dobo,22.257,12,41,39,38,0,0,0,13,0,0,0,0,0,174
-Tual,Dobo,Express Elat,0.0,0,1,1,1,0,0,0,0,0,0,0,0,0,0
-Tual,Dobo,Kaiwabar,0.0,0,3,2,3,0,0,0,0,0,0,0,0,0,0
-Tual,Dobo,Karey,15.238,5,2,2,1,0,0,0,0,0,0,0,0,0,73
-Tual,Dobo,Lamerang,8.933,1,3,3,2,0,0,0,0,0,0,0,1,340,135
-Tual,Dobo,Longgar,1.075,2,3,3,3,0,0,0,0,0,0,0,0,0,32
-Tual,Dobo,Luar Kota Jerol,21.079,2,13,13,12,0,0,0,1,0,0,0,1,360,155
-Tual,Dobo,Marlasi,2.39,2,5,4,5,0,0,0,0,0,0,0,2,400,46
-Tual,Dobo,Pertamina Dobo,20.058,15,50,51,48,4,0,0,53,0,1,0,2,6150,397
-Tual,Dobo,Sabir Sijo,9.23,1,0,0,0,0,0,0,0,0,0,0,1,80,185
-Tual,Dobo,Tabarfane,88.88,5,7,7,6,0,0,0,0,0,0,0,1,200,470
-Tual,Dobo,Wokam,26.622,2,3,3,3,0,0,0,2,0,0,0,0,0,486
-Tual,Dobo,(tanpa penyulang),88.695,50,7,8,14,1,1,0,40,0,0,0,3,390,1748
-Tual,Elat,Express Elat,196.536,53,112,112,107,9,3,0,91,0,0,0,1,1200,3042
-Tual,Elat,(tanpa penyulang),27.237,11,2,2,7,0,0,0,20,0,0,0,1,6000,490
-Tual,Tual,Dalam Kota Kur,2.839,1,2,2,2,0,0,0,2,0,0,0,0,0,54
-Tual,Tual,Dullah Laut,1.435,5,3,3,3,0,0,0,4,0,0,0,1,180,34
-Tual,Tual,Express A3CS,119.188,113,112,113,107,11,1,0,111,0,2,0,2,30600,1729
-Tual,Tual,Express Elat,4.603,2,0,0,1,1,0,0,2,0,0,0,0,0,74
-Tual,Tual,Express Mvtic,312.961,159,157,159,157,14,3,0,186,0,0,0,1,4200,3587
-Tual,Tual,Langgiar,9.38,3,5,5,3,0,0,0,0,0,0,0,1,430,181
-Tual,Tual,Luar Kota Kur,9.227,3,5,5,5,0,0,0,6,0,0,0,2,1280,154
-Tual,Tual,Taam,0.0,0,4,4,4,0,0,0,0,0,0,0,0,0,0
-Tual,Tual,Yamtel,1.383,3,3,3,3,0,0,0,4,0,0,0,0,0,28
-Tual,Tual,(tanpa penyulang),0.773,11,3,3,15,0,0,0,2,0,0,0,2,140,16
-Ambon,Ambon Kota,Ahuru,,,42,,,,,,,,1,0,0,0,0
-Ambon,Ambon Kota,Karpan 1,,,35,,,,,,,,5,0,0,0,0
-Ambon,Ambon Kota,Karpan 2,,,47,,,,,,,,7,0,0,0,0
-Ambon,Ambon Kota,Kayeli,,,0,,,,,,,,0,0,0,0,2177
-Ambon,Ambon Kota,Lateri 2,,,44,,,,,,,,4,0,0,0,0
-Ambon,Ambon Kota,Lateri 3,,,5,,,,,,,,0,0,0,0,0
-Ambon,Ambon Kota,Manusela,,,70,,,,,,,,16,0,0,0,0
-Ambon,Ambon Kota,Pattimura,,,1,,,,,,,,9,0,0,0,0
-Ambon,Ambon Kota,Stain 01,,,40,,,,,,,,3,0,0,0,0
-Ambon,Ambon Kota,Tantui Atas,,,21,,,,,,,,0,0,0,0,0
-Ambon,Ambon Kota,Trikora,,,35,,,,,,,,1,0,0,0,0
-Ambon,Baguala,Bandara 1,0.0,0,41,,,,,,,,1,0,0,0,0
-Ambon,Baguala,Bandara 2,0.0,0,21,,,,,,,,0,0,0,0,0
-Ambon,Baguala,Express 1 Passo,17.557,4,0,,,,,,,,0,0,0,0,0
-Ambon,Baguala,Express 2 Passo,17.557,4,0,,,,,,,,0,0,0,0,0
-Ambon,Baguala,Karpan 2,0.0,0,0,,,,,,,,3,0,0,0,0
-Ambon,Baguala,Kayeli,0.0,0,0,,,,,,,,0,0,2,7300,2923
-Ambon,Baguala,Lateri 2,0.0,0,18,,,,,,,,11,0,0,0,0
-Ambon,Baguala,Lateri 3,0.0,0,0,,,,,,,,1,0,0,0,0
-Ambon,Baguala,Manusela,0.0,0,0,,,,,,,,1,0,0,0,0
-Ambon,Baguala,Mvtic 1,0.0,0,0,,,,,,,,1,0,0,0,83
-Ambon,Baguala,Mvtic 2,0.0,0,20,,,,,,,,0,0,0,0,0
-Ambon,Baguala,Passo,0.015,1,52,,,,,,,,1,0,0,0,0
-Ambon,Baguala,Stain 01,0.0,0,0,,,,,,,,9,0,0,0,0
-Ambon,Baguala,Tulehu,52.062,40,97,,,,,,,,2,0,0,0,854
-Ambon,Baguala,Waiheru 2,0.0,0,7,,,,,,,,0,0,0,0,0
-Ambon,Baguala,Waiheru 3,13.502,4,92,,,,,,,,0,0,0,0,189
-Ambon,Baguala,Wayame 2,0.0,0,24,,,,,,,,1,0,0,0,0
-Ambon,Baguala,Wayame 3,0.0,0,57,,,,,,,,0,0,0,0,0
-Ambon,Baguala,Wwi 1,0.0,0,2,,,,,,,,0,0,0,0,0
-Ambon,Banda,Lonthoir,2.163,2,4,,,,,,,,0,0,1,705,45
-Ambon,Banda,Nusantara,6.867,9,21,,,,,,,,0,0,1,2370,135
-Ambon,Banda,Rajawali,2.848,9,13,,,,,,,,0,0,0,0,79
-Ambon,Banda,Selamon,17.757,7,14,,,,,,,,0,0,0,0,342
-Ambon,Banda,(tanpa penyulang),0.0,0,0,,,,,,,,0,4,0,0,0
-Ambon,Haruku,Hulaliu,27.987,10,18,,,,,,,,0,0,0,0,436
-Ambon,Haruku,Pelauw,27.399,17,32,,,,,,,,0,0,1,1600,508
-Ambon,Hitu,Manipa Barat,9.161,3,7,,,,,,,,0,0,0,0,0
-Ambon,Hitu,Manipa Timur,32.696,7,11,,,,,,,,0,0,1,470,583
-Ambon,Hitu,Mewa,0.0,0,2,,,,,,,,0,0,0,0,0
-Ambon,Hitu,Mvtic 1,66.431,29,78,,,,,,,,1,0,1,380,1476
-Ambon,Hitu,Tahalupu,6.88,2,7,,,,,,,,0,0,1,220,128
-Ambon,Hitu,Tonu Jaya,2.079,3,11,,,,,,,,0,0,0,0,79
-Ambon,Hitu,(tanpa penyulang),0.0,0,0,,,,,,,,0,1,0,0,0
-Ambon,Mako,Batujungku,33.668,9,10,,,,,,,,0,0,1,3000,524
-Ambon,Mako,Bpdm,0.0,0,1,,,,,,,,0,0,0,0,23
-Ambon,Mako,Kayeli,60.381,21,36,,,,,,,,0,0,1,910,1116
-Ambon,Mako,Leksula,0.0,0,1,,,,,,,,0,0,0,0,2
-Ambon,Mako,Namrole,0.0,0,0,,,,,,,,0,0,0,0,28
-Ambon,Mako,Pattimura,0.0,0,0,,,,,,,,1,0,0,0,0
-Ambon,Mako,Savana,32.057,14,31,,,,,,,,0,0,0,0,502
-Ambon,Mako,Waegeren,100.367,36,69,,,,,,,,0,0,0,0,1661
-Ambon,Namlea,Bpdm,0.0,0,15,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Jalan Baru,0.0,0,12,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Kayeli,0.0,0,0,,,,,,,,0,0,1,10350,724
-Ambon,Namlea,Kota Atas,9.321,12,18,,,,,,,,0,0,0,0,96
-Ambon,Namlea,Kota Bawah,5.714,19,16,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Lala,15.635,18,0,,,,,,,,1,0,0,0,4
-Ambon,Namlea,Mvtic 1,0.0,0,0,,,,,,,,0,0,0,0,9
-Ambon,Namlea,Nalahia,0.0,0,16,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Pattimura,0.0,0,0,,,,,,,,2,0,0,0,0
-Ambon,Namlea,Pohar,0.0,0,5,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Saparua,0.0,0,21,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Siahoni,25.083,14,7,,,,,,,,0,0,0,0,321
-Ambon,Namlea,Silalei,0.0,0,18,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Tanjung Karang,65.187,12,22,,,,,,,,0,0,0,0,1073
-Ambon,Namlea,Tenggara,0.0,0,6,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Waipandan,57.64,14,5,,,,,,,,0,0,1,570,860
-Ambon,Namlea,Waipoti,45.253,21,34,,,,,,,,0,0,2,1860,771
-Ambon,Namlea,Waitawa,0.0,0,3,,,,,,,,0,0,0,0,0
-Ambon,Namlea,Waprea,64.214,24,31,,,,,,,,0,0,0,0,1008
-Ambon,Namrole,Ambalau,0.0,0,6,,,,,,,,0,0,0,0,0
-Ambon,Namrole,Bpdm,0.0,0,19,,,,,,,,0,0,2,1200,216
-Ambon,Namrole,Jalan Baru,0.0,0,40,,,,,,,,0,0,0,0,156
-Ambon,Namrole,Kayeli,0.0,0,0,,,,,,,,0,0,2,1760,969
-Ambon,Namrole,Kota Atas,0.0,0,8,,,,,,,,0,0,0,0,0
-Ambon,Namrole,Kota Bawah,0.0,0,11,,,,,,,,0,0,0,0,0
-Ambon,Namrole,Kota Namrole,0.0,0,5,,,,,,,,0,0,0,0,0
-Ambon,Namrole,Leksula,0.0,0,3,,,,,,,,0,0,0,0,149
-Ambon,Namrole,Mewa,0.0,0,16,,,,,,,,0,0,0,0,0
-Ambon,Namrole,Namrole,8.892,4,4,,,,,,,,0,0,0,0,413
-Ambon,Namrole,Waitawa,29.058,10,2,,,,,,,,0,0,0,0,0
-Ambon,Nusaniwe,Ahuru,36.674,35,75,,,,,,,,3,0,0,0,520
-Ambon,Nusaniwe,Karpan 1,6.694,25,42,,,,,,,,0,0,0,0,0
-Ambon,Nusaniwe,Karpan 2,0.0,0,0,,,,,,,,2,0,0,0,0
-Ambon,Nusaniwe,Kayeli,0.0,0,0,,,,,,,,0,0,0,0,474
-Ambon,Nusaniwe,Pattimura,0.0,0,0,,,,,,,,1,0,0,0,0
-Ambon,Nusaniwe,Trikora,0.0,0,13,,,,,,,,0,0,0,0,0
-Ambon,Saparua,Hatawano,33.909,11,22,,,,,,,,0,0,0,0,528
-Ambon,Saparua,Nalahia,10.266,4,7,,,,,,,,0,0,0,0,182
-Ambon,Saparua,Pohar,12.711,12,11,,,,,,,,0,0,1,2500,238
-Ambon,Saparua,Saparua,2.56,1,0,,,,,,,,0,0,0,0,58
-Ambon,Saparua,Siahoni,0.0,0,12,,,,,,,,0,0,0,0,0
-Ambon,Saparua,Silalei,8.964,4,5,,,,,,,,0,0,0,0,166
-Ambon,Saparua,Tenggara,20.596,8,24,,,,,,,,0,0,0,0,416
-Ambon,Saparua,(tanpa penyulang),0.0,0,0,,,,,,,,0,0,1,650,0
-Ternate,Bacan,Bajo,21.52,7,,,,0,0,0,6,0,0,0,1,500,343
-Ternate,Bacan,Busua,21.981,15,,,,0,0,0,6,0,0,0,1,500,381
-Ternate,Bacan,Gandasuli,31.072,38,,,,1,0,0,0,0,0,0,0,0,368
-Ternate,Bacan,Jiko,57.988,18,,,,0,0,0,9,0,0,0,1,1050,993
-Ternate,Bacan,Loleojaya,2.252,4,,,,0,0,0,3,0,0,0,1,200,49
-Ternate,Bacan,Omamoi,9.72,5,,,,0,1,0,1,0,0,0,0,0,176
-Ternate,Bacan,Palamea,10.168,10,,,,0,0,0,3,0,0,0,1,200,167
-Ternate,Bacan,Sibela,283.137,113,,,,6,7,0,32,0,5,0,2,11750,5366
-Ternate,Bacan,Tomori,19.935,15,,,,1,3,0,7,0,0,0,0,0,91
-Ternate,Bobong,Kota Bobong,15.489,17,,,,0,0,0,3,0,0,0,0,0,205
-Ternate,Bobong,Selatan Bobong,58.516,10,,,,0,2,0,3,0,0,0,1,4450,1271
-Ternate,Bobong,Utara Bobong,130.573,65,,,,5,5,0,8,0,0,0,0,0,2449
-Ternate,Dofa,Buya,84.522,15,,,,0,1,0,5,0,0,0,0,0,1537
-Ternate,Dofa,Dofa,45.734,11,,,,0,2,0,4,0,1,0,0,0,845
-Ternate,Dofa,Falabisahaya,3.19,8,,,,0,0,0,0,0,0,0,1,8700,65
-Ternate,Dofa,KM7,43.726,17,,,,0,1,0,5,0,0,0,0,0,649
-Ternate,Dofa,Kota Mangoli,7.751,10,,,,0,0,0,0,0,0,0,1,990,136
-Ternate,Dofa,Parigi,35.837,3,,,,0,0,0,2,0,0,0,1,450,671
-Ternate,Dofa,Pastabulu,0.929,3,,,,0,0,0,0,0,0,0,2,410,19
-Ternate,Dofa,Samuya,2.363,5,,,,0,0,0,0,0,0,0,1,160,47
-Ternate,Dofa,Waisakai,40.5,5,,,,0,1,0,3,0,0,0,0,0,714
-Ternate,Laiwui,Air Mangga,23.68,7,,,,0,0,0,3,0,0,0,0,0,326
-Ternate,Laiwui,Jikohay,9.571,3,,,,0,0,0,2,0,0,0,1,500,192
-Ternate,Laiwui,Jikotamo,7.071,10,,,,1,0,0,0,0,0,0,1,2400,142
-Ternate,Laiwui,Madopolo,16.28,22,,,,1,0,0,1,0,0,0,1,730,386
-Ternate,Laiwui,Mano,7.583,2,,,,0,0,0,1,0,0,0,1,240,160
-Ternate,Laiwui,Pasir Putih,6.798,2,,,,0,0,0,1,0,0,0,1,144,128
-Ternate,Laiwui,Sum,3.63,3,,,,0,0,0,0,0,0,0,1,160,76
-Ternate,Laiwui,Tabuji,10.572,4,,,,1,0,0,0,0,0,0,0,0,211
-Ternate,Laiwui,Wayaloar,79.177,13,,,,0,0,0,4,0,0,0,1,750,1542
-Ternate,Saketa,Kota Saketa,0.001,1,,,,0,0,0,0,0,0,0,0,0,0
-Ternate,Saketa,Selatan Saketa,177.406,38,,,,2,1,0,21,0,1,0,0,0,3005
-Ternate,Saketa,Utara Saketa,40.213,10,,,,1,0,1,3,0,0,0,1,1830,662
-Ternate,Sanana,Fukweu,38.221,17,,,,2,1,0,1,0,0,0,0,0,724
-Ternate,Sanana,Kota Sanana,18.525,29,,,,1,0,0,2,0,1,0,0,0,366
-Ternate,Sanana,Waikalopa,115.363,72,,,,5,2,1,9,0,1,0,1,6000,1859
-Ternate,Soa Siu,Batubara,114.037,118,,,,24,3,5,18,0,2,0,1,14000,1783
-Ternate,Soa Siu,Buli Tameti,12.381,3,,,,0,0,0,1,0,0,0,1,500,221
-Ternate,Soa Siu,Goto Gis Kayu Merah,0.0,0,,,,0,0,0,0,0,3,0,0,0,20
-Ternate,Soa Siu,Kota Kayoa,1.432,5,,,,0,0,0,0,0,0,0,1,1832,31
-Ternate,Soa Siu,Malapat,15.296,14,,,,0,0,0,2,0,0,0,0,0,263
-Ternate,Soa Siu,Mare,5.181,2,,,,0,0,0,2,0,0,0,1,324,105
-Ternate,Soa Siu,Moti,14.288,5,,,,0,0,0,1,0,0,0,1,801,281
-Ternate,Soa Siu,Selatan Kayoa,20.611,14,,,,0,0,0,4,0,0,0,0,0,311
-Ternate,Soa Siu,Talimau,4.336,2,,,,0,0,0,1,0,0,0,1,180,87
-Ternate,Soa Siu,Utara Kayoa,39.995,17,,,,0,0,0,5,0,0,0,0,0,526
-Ternate,Soa Siu,Wailoa,16.889,14,,,,0,0,0,2,0,0,0,1,2300,333
-Ternate,Ternate,Batang Dua,9.117,8,,,,1,0,0,0,0,0,0,1,420,184
-Ternate,Ternate,Express Ternate,15.133,77,,,,6,0,0,9,0,2,0,0,0,244
-Ternate,Ternate,Fitu,8.492,1,,,,0,0,0,0,0,0,0,0,0,0
-Ternate,Ternate,Goto Gis Kayu Merah,0.0,0,,,,0,0,0,0,0,1,0,0,0,0
-Ternate,Ternate,Hiri,7.746,1,,,,0,0,0,0,0,0,0,1,400,160
-Ternate,Ternate,Jambula,25.821,22,,,,3,2,1,2,0,1,0,1,2500,517
-Ternate,Ternate,Kalumata,19.907,29,,,,5,1,0,5,0,0,0,0,0,546
-Ternate,Ternate,Kota Ternate,6.735,34,,,,3,0,0,5,0,0,0,0,0,157
-Ternate,Ternate,Maliaro,13.474,30,,,,4,4,1,2,0,0,0,0,0,289
-Ternate,Ternate,Mangga Dua,8.578,38,,,,3,0,0,1,0,1,0,0,0,207
-Ternate,Ternate,Sasa,8.492,1,,,,0,0,0,0,0,0,0,0,0,0
-Ternate,Ternate,Siko,34.201,68,,,,10,3,0,13,0,3,0,0,0,496
-Ternate,Ternate,Stadion,9.345,44,,,,3,0,0,6,0,1,0,0,0,209
-Ternate,Ternate,Sulamadaha,16.549,63,,,,8,0,0,14,0,0,0,0,0,275
+Ambon,Ambon Kota,(tanpa penyulang),1.054,11,,8,,1,0,0,,0,0,,0,0,
+Ambon,Ambon Kota,Ahuru,0.68,68,,19,,0,0,0,,0,1,,0,0,
+Ambon,Ambon Kota,Bandara 1,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Bandara 2,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Jalan Baru,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Karpan 1,0.06,6,,3,,0,0,0,,0,5,,0,0,
+Ambon,Ambon Kota,Karpan 2,0.07,7,,5,,0,0,0,,0,7,,0,0,
+Ambon,Ambon Kota,Kayeli,86.637,156,,284,,20,4,2,,0,0,,0,0,
+Ambon,Ambon Kota,Kota Bawah,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Lateri 2,0,0,,1,,0,0,0,,0,4,,0,0,
+Ambon,Ambon Kota,Lateri 4,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Manusela,0.33,33,,18,,0,0,0,,0,16,,0,0,
+Ambon,Ambon Kota,Mvtic 1,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Mvtic 2,0,0,,0,,1,0,0,,0,0,,0,0,
+Ambon,Ambon Kota,Pattimura,0,0,,0,,0,0,0,,0,9,,0,0,
+Ambon,Ambon Kota,Savana,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Stain 01,0.01,1,,2,,0,0,0,,0,3,,0,0,
+Ambon,Ambon Kota,Trikora,0,0,,0,,0,0,0,,0,1,,0,0,
+Ambon,Ambon Kota,Waegeren,0,0,,0,,0,1,0,,0,0,,0,0,
+Ambon,Ambon Kota,Waprea,0,0,,0,,0,2,0,,0,0,,0,0,
+Ambon,Baguala,(tanpa penyulang),0,0,,1,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Ahuru,0.21,21,,0,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Bandara 1,32.49,21,,48,,3,0,0,,0,1,,0,0,
+Ambon,Baguala,Bandara 2,18.443,18,,28,,2,0,0,,0,3,,0,0,
+Ambon,Baguala,Express 1 Passo,17.472,4,,4,,0,0,1,,0,1,,0,0,
+Ambon,Baguala,Express 2 Passo,17.472,4,,0,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Kayeli,0,0,,10,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Lateri 2,12.84,14,,17,,0,0,0,,0,2,,0,0,
+Ambon,Baguala,Lateri 3,9.497,14,,23,,3,0,1,,0,1,,1,2500,
+Ambon,Baguala,Lateri 4,10.147,3,,14,,1,0,0,,0,0,,0,0,
+Ambon,Baguala,Manusela,0.01,1,,0,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Mvtic 1,0.06,6,,0,,0,0,0,,0,4,,0,0,
+Ambon,Baguala,Mvtic 2,33.048,59,,90,,2,0,0,,0,4,,1,4800,
+Ambon,Baguala,Passo,0,0,,0,,0,0,0,,0,1,,0,0,
+Ambon,Baguala,Stain 01,0.04,4,,0,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Tulehu,52.425,42,,93,,2,0,0,,0,3,,0,0,
+Ambon,Baguala,Waiheru 2,0,0,,0,,0,0,0,,0,3,,0,0,
+Ambon,Baguala,Waiheru 3,39.315,72,,66,,1,0,0,,0,4,,0,0,
+Ambon,Baguala,Wayame 2,0.01,1,,0,,0,0,0,,0,0,,0,0,
+Ambon,Baguala,Wayame 3,11.188,15,,37,,1,0,0,,0,4,,0,0,
+Ambon,Banda,Lonthoir,2.153,2,,3,,0,0,0,,0,0,,1,705,
+Ambon,Banda,Nusantara,6.815,9,,20,,0,0,0,,0,0,,1,2370,
+Ambon,Banda,Rajawali,2.83,9,,14,,0,0,0,,0,0,,0,0,
+Ambon,Banda,Selamon,17.65,7,,15,,0,0,0,,0,0,,0,0,
+Ambon,Haruku,Hulaliu,27.842,10,,18,,0,0,0,,0,0,,1,1600,
+Ambon,Haruku,Pelauw,27.246,17,,32,,0,0,0,,0,0,,0,0,
+Ambon,Hitu,(tanpa penyulang),0,0,,17,,0,0,0,,0,0,,0,0,
+Ambon,Hitu,Manipa Barat,9.139,3,,7,,0,0,0,,0,0,,1,470,
+Ambon,Hitu,Manipa Timur,32.553,7,,11,,0,0,0,,0,0,,0,0,
+Ambon,Hitu,Mvtic 1,66.137,32,,74,,1,0,1,,0,1,,0,0,
+Ambon,Hitu,Tahalupu,6.854,2,,4,,0,0,0,,0,0,,1,220,
+Ambon,Hitu,Tonu Jaya,2.065,3,,3,,0,0,0,,0,0,,1,380,
+Ambon,Mako,(tanpa penyulang),0,0,,19,,0,0,0,,0,0,,0,0,
+Ambon,Mako,Batujungku,33.956,11,,14,,0,0,0,,0,0,,1,3000,
+Ambon,Mako,Bpdm,0,0,,1,,0,0,0,,0,0,,0,0,
+Ambon,Mako,Kayeli,61.993,22,,25,,0,0,0,,0,0,,0,0,
+Ambon,Mako,Mewa,0,0,,1,,0,0,0,,0,0,,0,0,
+Ambon,Mako,Savana,32.274,15,,27,,0,0,0,,0,0,,1,910,
+Ambon,Mako,Siahoni,0,0,,1,,0,0,0,,0,0,,0,0,
+Ambon,Mako,Waegeren,99.852,34,,59,,0,0,0,,0,1,,0,0,
+Ambon,Mako,Waipoti,0,0,,1,,0,0,0,,0,0,,0,0,
+Ambon,Namlea,(tanpa penyulang),0,0,,19,,0,0,0,,0,0,,0,0,
+Ambon,Namlea,Kota Atas,9.453,14,,13,,0,0,0,,0,0,,0,0,
+Ambon,Namlea,Kota Bawah,5.676,22,,11,,0,0,0,,0,0,,0,0,
+Ambon,Namlea,Lala,13.77,19,,12,,0,0,0,,0,0,,0,0,
+Ambon,Namlea,Lala Pltd,0,0,,0,,0,0,0,,0,1,,0,0,
+Ambon,Namlea,Siahoni,24.485,17,,11,,1,0,0,,0,0,,1,10350,
+Ambon,Namlea,Tanjung Karang,65.619,16,,68,,0,0,0,,0,0,,0,0,
+Ambon,Namlea,Waipandan,57.425,18,,14,,0,0,0,,0,0,,1,570,
+Ambon,Namlea,Waipoti,45.134,18,,37,,0,0,0,,0,1,,2,1860,
+Ambon,Namlea,Waprea,114.206,36,,44,,1,0,0,,0,1,,0,0,
+Ambon,Namrole,(tanpa penyulang),0,0,,20,,0,0,0,,0,0,,0,0,
+Ambon,Namrole,Ambalau,23.524,4,,5,,0,0,0,,0,0,,1,800,
+Ambon,Namrole,Bpdm,12.691,7,,18,,0,0,0,,0,0,,1,400,
+Ambon,Namrole,Jalan Baru,38.7,17,,23,,0,0,0,,0,0,,0,0,
+Ambon,Namrole,Leksula,10.944,3,,7,,0,0,0,,0,0,,1,1060,
+Ambon,Namrole,Mewa,135.187,20,,19,,0,0,0,,0,0,,0,0,
+Ambon,Namrole,Namrole,18.971,7,,10,,0,0,0,,0,0,,1,700,
+Ambon,Namrole,Waitawa,28.932,10,,12,,0,0,0,,0,0,,0,0,
+Ambon,Nusaniwe,Ahuru,38.174,56,,84,,3,0,1,,0,4,,0,0,
+Ambon,Nusaniwe,Karpan 1,6.752,28,,36,,4,0,0,,0,2,,0,0,
+Ambon,Nusaniwe,Kayeli,3.459,2,,11,,0,0,0,,0,0,,0,0,
+Ambon,Saparua,Hatawano,31.742,9,,22,,0,0,0,,0,0,,0,0,
+Ambon,Saparua,Nalahia,10.205,4,,7,,0,0,0,,0,0,,0,0,
+Ambon,Saparua,Pohar,12.637,12,,17,,0,0,0,,0,0,,1,2500,
+Ambon,Saparua,Saparua,2.55,1,,4,,0,0,0,,0,0,,0,0,
+Ambon,Saparua,Silalei,8.909,4,,5,,0,0,0,,0,0,,1,650,
+Ambon,Saparua,Tenggara,20.48,8,,26,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Argam,5.366,1,,4,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Atuba,0,0,,14,,0,0,1,,0,0,,0,0,
+Masohi,Bula,Ekspres,3.889,1,,0,,0,0,0,,0,0,,1,3000,
+Masohi,Bula,Geser,2.448,1,,4,,0,0,0,,0,0,,1,580,
+Masohi,Bula,Hote,93.794,22,,46,,5,0,1,,0,0,,0,0,
+Masohi,Bula,Ilili,3.78,1,,0,,0,0,0,,0,0,,1,170,
+Masohi,Bula,Kilkoda,37.944,2,,12,,0,0,0,,0,0,,1,690,
+Masohi,Bula,Kilmury,33.643,7,,0,,0,0,0,,0,0,,1,400,
+Masohi,Bula,Kiltay,0,0,,5,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Kota Bula,1.261,1,,7,,2,0,0,,0,0,,0,0,
+Masohi,Bula,Kwaos,56.334,5,,25,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Lahema,1.108,1,,0,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Lalasa,6.867,1,,2,,0,0,0,,0,0,,1,200,
+Masohi,Bula,Mar,19.647,2,,7,,0,0,0,,0,0,,1,300,
+Masohi,Bula,Pandopo,4.134,1,,9,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Rumalusi,7.287,1,,5,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Rumoi,8.439,1,,6,,0,0,0,,0,0,,1,215,
+Masohi,Bula,Sera,11.263,1,,6,,0,0,0,,0,0,,1,470,
+Masohi,Bula,Sumelang,11.3,1,,6,,0,0,0,,0,0,,1,535,
+Masohi,Bula,Uta,14.699,1,,6,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Wailola,12.418,1,,10,,0,0,0,,0,0,,0,0,
+Masohi,Bula,Waras-Waras,49.006,7,,3,,0,0,0,,0,0,,1,1640,
+Masohi,Bula,Waru,72.796,10,,30,,2,0,0,,0,0,,0,0,
+Masohi,Bula,Wawasa,10.079,1,,19,,0,0,0,,0,0,,0,0,
+Masohi,Kairatu,Kairatu,17.099,7,,39,,0,0,0,,0,1,,0,0,
+Masohi,Kairatu,Kode 61261038,0.027,1,,0,,0,0,0,,0,0,,0,0,
+Masohi,Kairatu,Makariki,0,0,,23,,0,0,0,,0,1,,0,0,
+Masohi,Kairatu,Rumahkay,56.248,15,,36,,0,0,1,,0,1,,0,0,
+Masohi,Kairatu,Waisarisa,62.479,28,,30,,0,0,0,,0,0,,1,3521,
+Masohi,Kairatu,Waiselang,0,0,,1,,0,0,0,,0,0,,0,0,
+Masohi,Kobisonta,Air Besar,15.134,5,,5,,0,0,0,,0,0,,0,0,
+Masohi,Kobisonta,Loping Mulyo,0,0,,2,,0,0,0,,0,0,,0,0,
+Masohi,Kobisonta,Malaku,32.023,6,,21,,0,0,0,,0,0,,1,1070,
+Masohi,Kobisonta,Pasahari,0,0,,1,,0,0,0,,0,1,,0,0,
+Masohi,Kobisonta,Samal,121.066,30,,47,,0,0,0,,0,0,,0,0,
+Masohi,Kobisonta,Tanah Merah,93.773,23,,31,,0,0,1,,0,0,,1,3600,
+Masohi,Kobisonta,Umum,59.929,13,,16,,0,0,1,,0,0,,1,10120,
+Masohi,Masohi,(tanpa penyulang),0,0,,1,,0,0,0,,0,0,,0,0,
+Masohi,Masohi,Amahai,9.758,10,,18,,0,0,0,,0,0,,0,0,
+Masohi,Masohi,Atiahu,0,0,,20,,0,0,0,,0,0,,0,0,
+Masohi,Masohi,Batuasa,0,0,,10,,0,0,0,,0,0,,1,770,
+Masohi,Masohi,Bju,0,0,,0,,0,0,0,,0,2,,0,0,
+Masohi,Masohi,Cold Storage,0,0,,2,,0,0,0,,0,0,,0,0,
+Masohi,Masohi,Gale Gale,36.921,6,,11,,0,0,0,,0,0,,1,1170,
+Masohi,Masohi,Lesane,8.428,11,,27,,0,0,1,,0,0,,1,20000,
+Masohi,Masohi,Letwaru,7.677,2,,27,,0,0,1,,0,0,,0,0,
+Masohi,Masohi,Makariki,106.996,54,,66,,0,0,0,,0,2,,0,0,
+Masohi,Masohi,Saleman,42.428,12,,15,,0,0,0,,0,0,,0,0,
+Masohi,Masohi,Saunulu,0,0,,27,,0,0,0,,0,0,,1,3000,
+Masohi,Masohi,Suplesi,0,0,,10,,0,0,0,,0,0,,0,0,
+Masohi,Masohi,Tamilow,0,0,,55,,0,0,0,,0,1,,0,0,
+Masohi,Piru,(tanpa penyulang),0,0,,0,,0,0,0,,0,0,,1,6150,
+Masohi,Piru,Atiahu,24.684,9,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Batuasa,25.313,1,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Bemo,6.992,4,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Buano,0,0,,8,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Gunung / Riring,36.556,7,,6,,0,0,0,,0,0,,1,1730,
+Masohi,Piru,Kairatu,38.684,12,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Kambelu,52.978,10,,24,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Kawa,0,0,,17,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Kode 61261004,65.018,13,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Kode 61261006,0.556,1,,0,,0,0,0,,0,0,,1,630,
+Masohi,Piru,Kode 61261039,0.951,1,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Kode 61261040,0.201,1,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Kode 61261041,5.473,1,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Makariki,45.419,12,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Maroekau,0,0,,20,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Mornateng,0,0,,13,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Nagalema,0,0,,30,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Sakari,0,0,,11,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Saunulu,46.018,23,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Tamilow,104.76,26,,0,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Tanopol,0,0,,10,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Uhe,25.918,9,,26,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Valentine,41.226,7,,3,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Walakone,0,0,,18,,0,0,0,,0,0,,0,0,
+Masohi,Piru,Warau,25.575,10,,19,,0,0,0,,0,0,,1,2300,
+Saumlaki,Moa,Arwala Barat,16.492,3,,1,,0,0,0,,0,0,,1,140,
+Saumlaki,Moa,Arwala Timur,1.771,1,,2,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Eray,8.588,1,,2,,0,0,0,,0,0,,1,140,
+Saumlaki,Moa,Eray Nabar,6.538,1,,1,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Ilwaki Dalam Kota,3.183,4,,4,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Ilwaki Luar Kota,77.678,21,,7,,0,0,0,,0,0,,1,1150,
+Saumlaki,Moa,Latalola Besar Barat,8.882,3,,2,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Latalola Besar Timur,21.346,19,,9,,0,0,0,,0,0,,1,1000,
+Saumlaki,Moa,Letmasa Dalam Kota,7.89,1,,3,,0,0,0,,0,0,,1,140,
+Saumlaki,Moa,Letwurung Dalam Kota,18.895,6,,4,,0,0,0,,0,0,,1,1700,
+Saumlaki,Moa,Letwurung Luar Kota,24.408,3,,7,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Liran Dalam Kota,10.13,3,,5,,0,0,0,,0,0,,1,400,
+Saumlaki,Moa,Luang Timur,2.289,3,,3,,0,0,0,,0,0,,1,100,
+Saumlaki,Moa,Mahaleta Batugajah,20.184,7,,1,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Mahaleta Elo,23.141,5,,7,,0,0,0,,0,0,,1,500,
+Saumlaki,Moa,Moa Dalam Kota,18.356,31,,45,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Moa Luar Kota,83.465,22,,23,,0,0,0,,0,0,,1,6300,
+Saumlaki,Moa,Rumahlewang Nyabota,11.398,3,,6,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Rumahlewang Wasarili,11.733,3,,7,,0,0,0,,0,0,,1,200,
+Saumlaki,Moa,Rumkuda,29.434,23,,8,,0,0,0,,0,0,,1,290,
+Saumlaki,Moa,Rumkuda Jerusu,8.311,1,,4,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Serwaru Barat,10.273,4,,5,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Serwaru Timur,19.562,9,,9,,0,0,0,,0,0,,1,1600,
+Saumlaki,Moa,Tepa Dalam Kota,23.757,8,,8,,0,0,0,,0,0,,1,1200,
+Saumlaki,Moa,Tepa Luar Kota,26.606,10,,7,,0,2,0,,0,0,,0,0,
+Saumlaki,Moa,Watuwei Dalam Kota,5.99,3,,2,,0,0,0,,0,0,,1,80,
+Saumlaki,Moa,Werwawan Barat,28.899,11,,8,,0,0,0,,0,0,,1,140,
+Saumlaki,Moa,Werwawan Timur,3.741,1,,0,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Wonreli Dalam Kota,25.751,14,,29,,0,0,0,,0,0,,1,2600,
+Saumlaki,Moa,Wonreli Luar Kota (Kiouw),4.214,3,,6,,0,0,0,,0,0,,0,0,
+Saumlaki,Moa,Wulur,5.672,5,,5,,0,0,0,,0,0,,1,500,
+Saumlaki,Moa,Wulur Barat,21.205,5,,1,,0,0,0,,0,0,,0,0,
+Saumlaki,Saumlaki,Adaut Dalam Kota,1.958,5,,5,,0,0,0,,0,0,,0,0,
+Saumlaki,Saumlaki,Adaut Luar Kota,70.162,10,,10,,0,0,0,,0,0,,1,1700,
+Saumlaki,Saumlaki,Adodomolo Dalam Kota,14.3,5,,2,,0,0,0,,0,0,,1,200,
+Saumlaki,Saumlaki,Bomaki,33.989,8,,8,,0,0,0,,0,0,,0,0,
+Saumlaki,Saumlaki,Express,2.977,1,,0,,0,0,0,,0,0,,0,0,
+Saumlaki,Saumlaki,Ilngey,199.432,56,,77,,3,1,2,,0,1,,1,1200,
+Saumlaki,Saumlaki,Larat Dalam Kota,3.177,4,,10,,0,0,0,,0,0,,1,2950,
+Saumlaki,Saumlaki,Larat Luar Kota,48.734,6,,8,,0,0,1,,0,0,,0,0,
+Saumlaki,Saumlaki,Romean Dalam Kota,13.789,5,,6,,0,0,0,,0,0,,1,500,
+Saumlaki,Saumlaki,Seira Dalam Kota,4.09,12,,5,,0,0,0,,0,0,,1,1050,
+Saumlaki,Saumlaki,Sifnana,41.336,58,,83,,2,1,1,,0,2,,1,12600,
+Saumlaki,Saumlaki,Wunlah,12.665,5,,6,,0,0,0,,0,0,,1,300,
+Sofifi,Jailolo,Ibu Kota,8.808,9,,10,,0,0,0,,0,0,,1,3250,
+Sofifi,Jailolo,Ibu Selatan,23.601,8,,22,,2,0,0,,0,0,,0,0,
+Sofifi,Jailolo,Ibu Utara,46.702,8,,15,,1,1,0,,0,0,,0,0,
+Sofifi,Jailolo,Jailolo Evakuasi Daya,4.869,1,,0,,0,0,0,,0,0,,0,0,
+Sofifi,Jailolo,Jailolo Kota,7.181,19,,15,,1,1,0,,0,0,,0,0,
+Sofifi,Jailolo,Jailolo Polres,21.924,22,,30,,2,0,0,,0,0,,0,0,
+Sofifi,Jailolo,Jailolo Selatan,9.01,5,,15,,1,0,0,,0,0,,1,4400,
+Sofifi,Jailolo,Jailolo Timur,65.637,31,,39,,1,1,0,,0,1,,0,0,
+Sofifi,Jailolo,Jailolo Utara,88.517,42,,44,,3,5,0,,0,1,,0,0,
+Sofifi,Jailolo,Kedi Kota,1.393,3,,4,,0,0,0,,0,0,,0,0,
+Sofifi,Jailolo,Kedi Selatan,22.664,10,,7,,0,0,0,,0,0,,1,1114,
+Sofifi,Jailolo,Kedi Utara,18.718,10,,9,,0,0,0,,0,0,,0,0,
+Sofifi,Maba,Bicoli Gotowasi,7.852,4,,5,,0,0,0,,0,0,,0,0,
+Sofifi,Maba,Bicoli Sowoli,28.527,9,,10,,0,0,0,,0,0,,1,1080,
+Sofifi,Maba,Buli Express,6.808,16,,18,,2,0,0,,0,0,,1,1000,
+Sofifi,Maba,Buli Kota,10.401,17,,20,,1,0,0,,0,1,,0,0,
+Sofifi,Maba,Buli Mabapura,9.464,9,,7,,1,0,0,,0,0,,0,0,
+Sofifi,Maba,Buli Sosolat,87.023,24,,24,,1,1,0,,0,1,,0,0,
+Sofifi,Maba,Lolobata Foli,5.736,4,,2,,0,0,0,,0,0,,1,1290,
+Sofifi,Maba,Lolobata Mabo,77.407,9,,14,,1,0,0,,0,0,,0,0,
+Sofifi,Maba,Lolobata Nyaolako,6.208,2,,3,,0,0,0,,0,0,,0,0,
+Sofifi,Maba,Maba Kota,36.34,24,,16,,1,1,0,,0,0,,1,2400,
+Sofifi,Maba,Maba Sangaji,29.601,7,,8,,1,0,0,,0,0,,0,0,
+Sofifi,Maba,Maba Soagimalaha,8.898,7,,11,,0,0,0,,0,0,,0,0,
+Sofifi,Maba,Subaim Barat,36.71,9,,10,,2,0,0,,0,0,,0,0,
+Sofifi,Maba,Subaim Pelabuhan,4.709,3,,5,,0,0,0,,0,0,,0,0,
+Sofifi,Maba,Subaim Timur,55.321,19,,43,,3,0,0,,0,0,,1,2750,
+Sofifi,Maba,Wasileo Dorosagu,23.772,3,,8,,0,0,0,,0,0,,1,1200,
+Sofifi,Maba,Wasileo Patlean,47.551,11,,11,,0,0,0,,0,0,,0,0,
+Sofifi,Sofifi,Sofifi Evakuasi Daya,8.81,15,,0,,0,0,0,,0,0,,1,6000,
+Sofifi,Sofifi,Sofifi Express,23.856,52,,37,,4,0,0,,0,2,,0,0,
+Sofifi,Sofifi,Sofifi Kota,12.296,28,,24,,1,0,0,,0,0,,0,0,
+Sofifi,Sofifi,Sofifi Kusu,10.548,21,,20,,1,0,0,,0,0,,1,1600,
+Sofifi,Sofifi,Sofifi Selatan,153.376,51,,73,,2,4,0,,0,3,,0,0,
+Sofifi,Sofifi,Sofifi Utara,160.933,61,,68,,4,3,0,,0,4,,0,0,
+Sofifi,Weda,Gebe Galangan,0.713,4,,1,,0,0,0,,0,0,,0,0,
+Sofifi,Weda,Gebe Kapaleo,30.493,19,,11,,4,0,0,,0,0,,1,2050,
+Sofifi,Weda,Gebe Pantura,2.001,4,,2,,1,0,0,,0,0,,0,0,
+Sofifi,Weda,Maffa Fida,50.438,15,,16,,2,0,0,,0,0,,1,476,
+Sofifi,Weda,Maffa Loleo,45.021,22,,28,,1,0,0,,0,0,,0,0,
+Sofifi,Weda,Patani Banemo,60.121,7,,9,,1,1,0,,0,0,,0,0,
+Sofifi,Weda,Patani Kota,2.401,3,,5,,0,0,0,,0,0,,1,2100,
+Sofifi,Weda,Patani Tepeleo,47.129,15,,18,,1,0,0,,0,0,,0,0,
+Sofifi,Weda,Weda Kota,8.488,21,,22,,0,1,0,,0,0,,1,2500,
+Sofifi,Weda,Weda Nusliko,5.81,4,,5,,0,1,0,,0,0,,0,0,
+Sofifi,Weda,Weda Polres,9.182,21,,20,,0,0,0,,0,0,,0,0,
+Sofifi,Weda,Weda Utara,130.713,71,,99,,4,4,0,,0,1,,0,0,
+Ternate,Bacan,Bajo,20.891,7,,8,,0,0,0,,0,0,,1,500,
+Ternate,Bacan,Busua,21.342,15,,11,,0,0,0,,0,0,,1,500,
+Ternate,Bacan,Gandasuli,30.175,40,,29,,1,0,0,,0,0,,0,0,
+Ternate,Bacan,Jiko,56.304,18,,16,,0,0,0,,0,0,,1,1050,
+Ternate,Bacan,Loleojaya,2.187,4,,3,,0,0,0,,0,0,,1,200,
+Ternate,Bacan,Mvcable Tomori,0.693,1,,0,,0,0,0,,0,0,,0,0,
+Ternate,Bacan,Omamoi,9.436,5,,6,,0,1,0,,0,0,,0,0,
+Ternate,Bacan,Palamea,9.938,10,,3,,0,0,0,,0,0,,1,200,
+Ternate,Bacan,Sibela,275.151,126,,113,,6,7,0,,0,5,,2,11750,
+Ternate,Bacan,Tomori,19.385,17,,43,,1,3,0,,0,0,,0,0,
+Ternate,Bobong,Kota Bobong,15.448,16,,15,,0,0,0,,0,0,,0,0,
+Ternate,Bobong,Selatan Bobong,67.815,10,,16,,0,2,0,,0,0,,1,4450,
+Ternate,Bobong,Utara Bobong,128.101,65,,54,,5,5,0,,0,0,,0,0,
+Ternate,Dofa,Buya,82.159,15,,14,,0,1,0,,0,0,,0,0,
+Ternate,Dofa,Dofa,44.563,13,,28,,0,2,0,,0,1,,1,250,
+Ternate,Dofa,Falabisahaya,3.102,8,,9,,0,0,0,,0,0,,0,0,
+Ternate,Dofa,KM7,43.009,17,,9,,0,1,0,,0,0,,0,0,
+Ternate,Dofa,Kota Mangoli,7.532,10,,8,,0,0,0,,0,0,,1,990,
+Ternate,Dofa,Mtp,0.076,1,,0,,0,0,0,,0,0,,1,8700,
+Ternate,Dofa,Parigi,34.858,3,,3,,0,0,0,,0,0,,1,450,
+Ternate,Dofa,Pastabulu,0.904,3,,1,,0,0,0,,0,0,,1,160,
+Ternate,Dofa,Samuya,2.299,5,,2,,0,0,0,,0,0,,1,160,
+Ternate,Dofa,Waisakai,39.357,5,,12,,0,1,0,,0,0,,0,0,
+Ternate,Laiwui,Air Mangga,22.428,7,,24,,0,0,0,,0,0,,1,2400,
+Ternate,Laiwui,Jikohay,9.295,3,,7,,0,0,0,,0,0,,1,500,
+Ternate,Laiwui,Jikotamo,6.864,10,,17,,1,0,0,,0,0,,0,0,
+Ternate,Laiwui,Madopolo,29.548,22,,14,,1,0,0,,0,0,,1,730,
+Ternate,Laiwui,Mano,7.585,2,,2,,0,0,0,,0,0,,1,240,
+Ternate,Laiwui,Pasir Putih,6.599,2,,2,,0,0,0,,0,0,,1,144,
+Ternate,Laiwui,Sum,3.532,3,,4,,0,0,0,,0,0,,1,160,
+Ternate,Laiwui,Tabuji,10.308,4,,6,,1,0,0,,0,0,,0,0,
+Ternate,Laiwui,Wayaloar,76.768,13,,12,,0,0,0,,0,0,,1,750,
+Ternate,Saketa,Kota Saketa,0.53,1,,2,,0,0,0,,0,0,,1,1830,
+Ternate,Saketa,Selatan Saketa,155.537,35,,34,,2,1,0,,0,1,,0,0,
+Ternate,Saketa,Utara Saketa,39.033,10,,16,,1,0,0,,0,0,,0,0,
+Ternate,Sanana,Fukweu,37.281,17,,18,,2,1,0,,0,0,,0,0,
+Ternate,Sanana,Kota Sanana,17.912,30,,25,,1,0,0,,0,1,,0,0,
+Ternate,Sanana,Waikalopa,110.756,76,,82,,5,2,1,,0,1,,1,6000,
+Ternate,Soa Siu,Batubara,110.992,134,,156,,23,3,5,,0,2,,1,14000,
+Ternate,Soa Siu,Buli Tameti,12.421,3,,3,,0,0,0,,0,0,,1,500,
+Ternate,Soa Siu,Goto Gis Kayu Merah,5.117,10,,6,,0,0,0,,0,3,,0,0,
+Ternate,Soa Siu,Kota Kayoa,1.415,5,,7,,0,0,0,,0,0,,0,0,
+Ternate,Soa Siu,Malapat,15.888,14,,8,,0,0,0,,0,0,,0,0,
+Ternate,Soa Siu,Mare,5.095,2,,2,,0,0,0,,0,0,,1,324,
+Ternate,Soa Siu,Moti,14.299,5,,6,,0,0,0,,0,0,,1,801,
+Ternate,Soa Siu,PLTU#1,4.054,7,,0,,0,0,0,,0,0,,0,0,
+Ternate,Soa Siu,PLTU#2,4.058,7,,0,,0,0,0,,0,0,,0,0,
+Ternate,Soa Siu,Selatan Kayoa,20.506,14,,10,,0,0,0,,0,0,,1,1832,
+Ternate,Soa Siu,Talimau,4.222,2,,2,,0,0,0,,0,0,,1,180,
+Ternate,Soa Siu,Utara Kayoa,31.985,14,,16,,0,0,0,,0,0,,0,0,
+Ternate,Soa Siu,Wailoa,17.254,14,,13,,0,0,0,,0,0,,1,2300,
+Ternate,Ternate,Batang Dua,9.394,8,,5,,1,0,0,,0,0,,1,420,
+Ternate,Ternate,Express Ternate,12.363,84,,42,,6,0,0,,0,2,,0,0,
+Ternate,Ternate,Fitu,8.26,1,,0,,0,0,0,,0,0,,0,0,
+Ternate,Ternate,Goto Gis Kayu Merah,0,0,,0,,0,0,0,,0,1,,0,0,
+Ternate,Ternate,Hiri,7.462,1,,5,,0,0,0,,0,0,,1,400,
+Ternate,Ternate,Jambula,26.105,24,,91,,3,2,1,,0,1,,0,0,
+Ternate,Ternate,Kalumata,20.222,32,,2,,5,1,0,,0,0,,0,0,
+Ternate,Ternate,Kota Ternate,6.225,35,,35,,3,0,0,,0,0,,0,0,
+Ternate,Ternate,Maliaro,13.715,31,,32,,4,4,0,,0,0,,0,0,
+Ternate,Ternate,Mangga Dua,7.816,42,,51,,2,0,0,,0,1,,0,0,
+Ternate,Ternate,PLTU#2,0,0,,0,,0,0,0,,0,0,,1,2500,
+Ternate,Ternate,Sasa,8.26,1,,0,,0,0,0,,0,0,,0,0,
+Ternate,Ternate,Siko,32.048,75,,98,,8,3,0,,0,3,,0,0,
+Ternate,Ternate,Stadion,9.022,47,,50,,3,0,0,,0,1,,0,0,
+Ternate,Ternate,Sulamadaha,16.638,66,,64,,5,0,0,,0,0,,0,0,
+Tobelo,Daruba,Aru Burung,0,0,,6,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Bido,0,0,,7,,1,1,0,,0,0,,1,350,
+Tobelo,Daruba,Daruba Buho Buho,0.257,8,,37,,3,1,0,,0,2,,0,0,
+Tobelo,Daruba,Daruba Bupati,0,0,,12,,1,1,0,,0,0,,0,0,
+Tobelo,Daruba,Daruba Kota,3.512,4,,22,,2,1,0,,0,0,,0,0,
+Tobelo,Daruba,Daruba Wayabula,0.064,2,,47,,0,3,1,,0,1,,1,4900,
+Tobelo,Daruba,Hapo,0,0,,4,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Lusuo,0,0,,10,,0,1,0,,0,0,,0,0,
+Tobelo,Daruba,Malifut Utara,31.717,8,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Ngele Ngele,0,0,,2,,0,0,0,,0,0,,1,268,
+Tobelo,Daruba,Posi-Posi,0,0,,3,,0,0,0,,0,0,,1,280,
+Tobelo,Daruba,Sopi,0,0,,14,,1,1,0,,0,0,,1,600,
+Tobelo,Daruba,Tobelo Express 1,22.44,3,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Tobelo Kota,2.454,6,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Tobelo Mede,5.647,7,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Tobelo Nico,10.156,1,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Tobelo Selatan,6.828,13,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Tobelo Togoli,65.909,15,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,Tobelo Utara,123.188,23,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Daruba,ULP.41620,0,0,,2,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Aru Burung,23.004,1,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Barataku,0.086,1,,0,,0,0,0,,0,0,,1,180,
+Tobelo,Tobelo,Bido,27.576,2,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Dagasuli,5.449,3,,4,,0,0,0,,0,0,,1,300,
+Tobelo,Tobelo,Dama,12.421,9,,6,,0,0,0,,0,0,,1,340,
+Tobelo,Tobelo,Daruba Buho Buho,59.818,18,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Daruba Bupati,21.634,10,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Daruba Kota,6.677,8,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Daruba Wayabula,98.317,36,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Hapo,21.841,6,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Lusuo,29.821,11,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Malifut Kota,3.332,6,,7,,1,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Malifut Selatan,52.491,11,,22,,2,0,0,,0,0,,1,2280,
+Tobelo,Tobelo,Malifut Utara,84.281,40,,81,,0,0,0,,0,1,,0,0,
+Tobelo,Tobelo,Ngele Ngele,0.249,1,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Posi-Posi,3.089,3,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Sopi,26.449,5,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Tobelo Bupati,4.243,9,,8,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Tobelo Kota,12.096,41,,41,,5,0,0,,0,1,,0,0,
+Tobelo,Tobelo,Tobelo Mede,4.669,14,,24,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Tobelo Nico,3.716,3,,9,,0,0,0,,0,0,,1,18600,
+Tobelo,Tobelo,Tobelo Polres,6.44,19,,18,,1,0,0,,0,0,,0,0,
+Tobelo,Tobelo,Tobelo Selatan,1.884,1,,20,,1,1,0,,0,0,,0,0,
+Tobelo,Tobelo,Tobelo Togoli,69.403,29,,87,,0,0,0,,0,2,,0,0,
+Tobelo,Tobelo,Tobelo Utara,45.475,25,,98,,3,0,0,,0,4,,1,38000,
+Tobelo,Tobelo,Tolonuo,1.978,3,,2,,0,0,0,,0,0,,1,100,
+Tobelo,Tobelo,Tosomolo,0.073,1,,0,,0,0,0,,0,0,,0,0,
+Tobelo,Tobelo,ULP.41610,0,0,,5,,0,0,0,,0,0,,0,0,
+Tual,Dobo,#N/A,0,0,,5,,0,0,0,,0,0,,0,0,
+Tual,Dobo,(tanpa penyulang),0,0,,0,,0,0,0,,0,0,,3,390,
+Tual,Dobo,Benjina,11.89,2,,0,,0,0,0,,0,0,,1,540,
+Tual,Dobo,Doka Barat,2.913,1,,1,,0,0,0,,0,0,,1,100,
+Tual,Dobo,Express A3CS,0,0,,56,,0,1,0,,0,0,,0,0,
+Tual,Dobo,Express Dobo,10.506,3,,2,,3,0,1,,0,0,,0,0,
+Tual,Dobo,Express Elat,0,0,,25,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Express Mvtic,0,0,,28,,2,0,0,,0,0,,0,0,
+Tual,Dobo,Kaiwabar,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Karey,3.882,3,,0,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Lamerang,8.597,1,,1,,0,0,0,,0,0,,1,340,
+Tual,Dobo,Longgar,0.459,1,,1,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Luar Kota Jerol,20.283,2,,3,,0,0,0,,0,0,,1,360,
+Tual,Dobo,Luar Kota Kur,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Marlasi,2.254,2,,4,,0,0,0,,0,0,,2,400,
+Tual,Dobo,Pertamina Dobo,11.793,5,,7,,1,0,2,,0,1,,2,6150,
+Tual,Dobo,Sabir Sijo,9.83,1,,0,,0,0,0,,0,0,,1,80,
+Tual,Dobo,Taam,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Tabarfane,22.735,3,,1,,0,0,0,,0,0,,1,200,
+Tual,Dobo,Wokam,25.764,2,,2,,0,0,0,,0,0,,0,0,
+Tual,Dobo,Yamtel,0,0,,3,,0,0,0,,0,0,,0,0,
+Tual,Elat,#N/A,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Elat,Dullah Laut,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Elat,Express A3CS,0,0,,4,,0,0,0,,0,0,,0,0,
+Tual,Elat,Express Dobo,0,0,,8,,0,0,0,,0,0,,0,0,
+Tual,Elat,Express Elat,151.114,39,,19,,9,3,0,,0,1,,2,7200,
+Tual,Elat,Express Mvtic,0,0,,57,,0,0,0,,0,0,,0,0,
+Tual,Elat,Lamerang,0,0,,3,,0,0,0,,0,0,,0,0,
+Tual,Elat,Langgiar,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Elat,Luar Kota Jerol,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Elat,Pertamina Dobo,0,0,,14,,0,1,0,,0,0,,0,0,
+Tual,Elat,Wokam,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Tual,#N/A,0,0,,11,,0,0,0,,0,0,,0,0,
+Tual,Tual,(tanpa penyulang),0,0,,0,,0,0,0,,0,0,,2,140,
+Tual,Tual,Benjina,0,0,,7,,0,0,0,,0,0,,0,0,
+Tual,Tual,Benjuring,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Tual,Dalam Kota Kur,2.76,1,,2,,0,0,0,,0,0,,1,930,
+Tual,Tual,Doka Barat,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Tual,Dullah Laut,0.814,2,,2,,0,0,0,,0,0,,1,180,
+Tual,Tual,Express A3CS,92.6,105,,41,,5,0,0,,0,3,,2,30600,
+Tual,Tual,Express Dobo,0,0,,29,,0,0,0,,0,0,,0,0,
+Tual,Tual,Express Elat,4.391,2,,67,,0,0,0,,0,0,,0,0,
+Tual,Tual,Express Mvtic,199.14,155,,70,,21,4,5,,0,2,,1,4200,
+Tual,Tual,Kaiwabar,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Tual,Karey,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Tual,Koijabi,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Tual,Langgiar,9.362,3,,2,,0,0,0,,0,0,,1,430,
+Tual,Tual,Longgar,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Tual,Luar Kota Jerol,0,0,,8,,0,0,0,,0,0,,0,0,
+Tual,Tual,Luar Kota Kur,8.962,3,,3,,0,0,0,,0,0,,1,350,
+Tual,Tual,Marlasi,0,0,,1,,0,0,0,,0,0,,0,0,
+Tual,Tual,Pertamina Dobo,0,0,,30,,0,0,0,,0,0,,0,0,
+Tual,Tual,Taam,0,0,,2,,0,0,0,,0,0,,0,0,
+Tual,Tual,Tabarfane,0,0,,5,,0,0,0,,0,0,,0,0,
+Tual,Tual,Yamtel,1.344,3,,0,,0,0,0,,0,0,,0,0,
