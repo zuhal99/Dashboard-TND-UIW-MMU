@@ -69,3 +69,7 @@ body.sldw-aktif #dash-root .td > *:not(header):not(#sld-web){display:none !impor
 .sldw-map.noarr .arr{display:none}
 .sldw-map .eh{stroke:transparent;pointer-events:stroke}
 .sldw-map .eh:hover{stroke:rgba(255,192,0,.45)}
+.sldw-gi{margin-bottom:6px}
+.sldw-gi summary{cursor:pointer;font-weight:600;font-size:13px;color:#08508A;background:#E8F1F9;padding:7px 10px;border-radius:6px;list-style-position:inside}
+.sldw-gi summary span{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}
+.sldw-gi ul{list-style:none;padding:2px 0 0 6px}

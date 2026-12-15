@@ -69,7 +69,7 @@
       '<div class="sldw-side">' +
       '<div><input class="sldw-find" list="sldw-names" placeholder="Cari saklar, mis. LBS Hati Kudus" autocomplete="off" aria-label="Cari saklar"><datalist id="sldw-names"></datalist></div>' +
       '<div class="sldw-alerts"></div><div class="sldw-sel"></div>' +
-      '<div><h3>Penyulang GI</h3><ul class="sldw-feeders"></ul><p class="sldw-note">Klik penyulang untuk menyorot daerah yang dipasoknya. Angka = jumlah GH yang dipasok.</p></div>' +
+      '<div><h3>Penyulang per GI</h3><ul class="sldw-feeders"></ul><p class="sldw-note">Klik penyulang untuk menyorot daerah yang dipasoknya. Angka = jumlah GH yang dipasok.</p></div>' +
       '<div><h3>Gardu hubung</h3><ul class="sldw-ghs"></ul></div>' +
       '<div><h3>Trafo di gardu hubung</h3><ul class="sldw-trs"></ul><p class="sldw-note">Trafo yang dipasok langsung dari CB outgoing (OG) di dalam GH. Trafo padam bila CB OG-nya dibuka atau GH-nya tidak bertegangan.</p></div>' +
       '<div><div class="sldw-row" style="justify-content:space-between"><h3 style="margin:0">Log manuver</h3><button type="button" data-a="copy" style="min-height:30px;font-size:12.5px">Salin log</button></div><ol class="sldw-log" style="margin-top:8px"></ol></div>' +
@@ -250,7 +250,10 @@
     q('.sldw-stats').innerHTML = '<div class="sldw-st"><b>' + nF + '/' + D.f.length + '</b>CB penyulang masuk</div><div class="sldw-st ' + (dead ? 'sldw-warn' : '') + '"><b>' + dead + '</b>GH padam</div>' + '<div class="sldw-st ' + (res.conf.length ? 'sldw-warn' : '') + '"><b>' + res.conf.length + '</b>titik paralel</div>';
     q('.sldw-alerts').innerHTML = res.conf.length ? res.conf.map(function(c){ return '<div class="sldw-al"><b>Paralel antar penyulang:</b> ' + esc(fname(c.a)) + ' ↔ ' + esc(fname(c.b)) + '. Dua sumber bertemu tanpa titik buka.<br><button type="button" data-go="' + c.n + '">Lihat lokasi</button></div>'; }).join('') : '<div class="sldw-al ok">Tidak ada paralel antar penyulang (radial).</div>';
     var cnt = D.f.map(function(){ return 0; }); res.gh.forEach(function(s){ s.forEach(function(f){ cnt[f]++; }); });
-    q('.sldw-feeders').innerHTML = D.f.map(function(f, i){ return '<li class="sldw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="sldw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>' + esc(f.gi) + ' · CB ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' GH</span></li>'; }).join('');
+    var gis = []; D.f.forEach(function(f){ if (gis.indexOf(f.gi) < 0) gis.push(f.gi); }); gis.sort();
+    var openGI = sec.__giOpen || (sec.__giOpen = {});
+    q('.sldw-feeders').innerHTML = gis.map(function(g){ var idx = []; D.f.forEach(function(f, i){ if (f.gi === g) idx.push(i); }); idx.sort(function(a, b){ return D.f[a].nm.localeCompare(D.f[b].nm, "id", {numeric:true}); }); var nIn = idx.filter(function(i){ return st[D.f[i].s]; }).length;
+      return '<li class="sldw-gi"><details data-gi="' + esc(g) + '"' + (openGI[g] === false ? '' : ' open') + '><summary>' + esc(g) + ' <span>' + nIn + '/' + idx.length + ' CB masuk</span></summary><ul>' + idx.map(function(i){ var f = D.f[i]; return '<li class="sldw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="sldw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>CB ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' GH</span></li>'; }).join('') + '</ul></details></li>'; }).join('');
     var trl = q('.sldw-trs'); if (trl) trl.innerHTML = D.t.map(function(t, i){ var f = res.tr[i]; return '<li class="sldw-gh" data-t="' + i + '"><span>' + esc(t.nm) + (t.og ? ' <small style="color:var(--mut)">(' + esc(t.og) + ')</small>' : '') + '</span><span class="c">' + (f >= 0 ? '<span class="sldw-chip" style="background:' + D.f[f].c + ';color:' + (lum(D.f[f].c) > .55 ? '#111' : '#fff') + '">' + esc(fname(f)) + '</span>' : '<span class="sldw-dead">Padam</span>') + '</span></li>'; }).join('');
     q('.sldw-ghs').innerHTML = D.b.map(function(b, i){ var s = res.gh[i]; return '<li class="sldw-gh" data-b="' + i + '"><span>' + esc(b.nm) + '</span><span class="c">' + (s.length ? s.map(function(f){ return '<span class="sldw-chip" style="background:' + D.f[f].c + ';color:' + (lum(D.f[f].c) > .55 ? '#111' : '#fff') + '">' + esc(fname(f)) + '</span>'; }).join('') : '<span class="sldw-dead">Padam</span>') + '</span></li>'; }).join('');
   }
@@ -368,6 +371,7 @@
       else if (t.hasAttribute('data-t')) { var tr = D.t[+t.getAttribute('data-t')]; zoomTo(tr.r, 70); flash(tr.r); selI = tr.sw; showSel(tr.sw); }
       else if (t.hasAttribute('data-b')) { var b = D.b[+t.getAttribute('data-b')]; zoomTo(b.r, 60); flash(b.r); }
     });
+    sec.addEventListener('toggle', function(e){ var d = e.target; if (d.matches && d.matches('details[data-gi]')) (sec.__giOpen || (sec.__giOpen = {}))[d.getAttribute('data-gi')] = d.open; }, true);
     q('.sldw-find').addEventListener('change', function(e){
       if (!siap) return;
       var v = e.target.value.trim().toLowerCase(); if (!v || v === lastFind) return; lastFind = v;
