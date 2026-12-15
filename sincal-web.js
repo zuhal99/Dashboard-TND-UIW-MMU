@@ -8,7 +8,7 @@
   'use strict';
   if (window.__sincalWeb) return; window.__sincalWeb = true;
   var HAL = 'sincal';
-  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215a'};
+  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261215b'};
   var IK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3v6m-3 0h6M5 9v5l7 0v7m0-7h7v-4m-3 0h6M12 21h-3m3 0h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var NS = 'http://www.w3.org/2000/svg';
   var KN = {CB:'CB / Kopel', LBS:'LBS', REC:'Recloser', PMCB:'PMCB', SW:'Saklar (tanpa nama di SINCAL)'};
@@ -116,6 +116,9 @@
       var op = s.gens.filter(function(g){ return g.op; }).length;
       txt(gg, x0, y0 - 11, s.nm + ' · ' + op + '/' + ng + ' unit beroperasi', {'font-size':9.5, 'font-weight':700, fill:'#1f2a37'});
     });
+    (D.ann || []).forEach(function(a){ var p = D.xy[a[0]]; if (!p) return;
+      el('rect', {x:p[0] - 7, y:p[1] - 7, width:14, height:14, rx:2, fill:'#fff6d6', stroke:'#c08a00', 'stroke-width':1.2}, gb);
+      txt(gb, p[0] - 9, p[1] - 4, a[1] + ' (data aset)', {'font-size':6.5, 'font-weight':700, fill:'#8a5a00', 'text-anchor':'end', stroke:'#fff', 'stroke-width':2.5, 'paint-order':'stroke'}); });
     var gl = el('g', {'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'}, vp);
     var gh = el('g', {'stroke-linecap':'round', fill:'none'}, vp);
     var gf = el('g', {}, vp);
@@ -154,7 +157,7 @@
       'Beban memakai skenario SINCAL (cos φ 1); tegangan rel PLTD dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
       (m.gabung.length ? m.gabung.length + ' celah gambar di SINCAL (ujung saklar yang belum menempel ke rel) disambungkan otomatis. ' : '') +
       (m.off.length ? 'Tidak beroperasi di file SINCAL: ' + esc(m.off.join(', ')) + ' (ditampilkan terbuka). ' : '') +
-      'Nama gardu hubung (GH Express, GH Kota Bawah, GH Kayeli–Savana, GH Mako) disimpulkan dari nama penyulang karena file SINCAL tidak menyimpan nama rel.';
+      'Nama rel dicocokkan dengan lokasi di data aset GIS korporat: rel di lokasi PLTD Namlea dan PLTD Batu Jungku memakai nama itu (sumber yang di SINCAL bernama PLTD Mako berada di lokasi PLTD Batu Jungku). Rel pembangkit dan GI Namlea mengikuti nama di SINCAL karena data aset tidak memuat pembangkit di lokasi itu. GH Express tidak ada di data aset sehingga namanya disimpulkan dari penyulang Express 1 dan 2. GH dari data aset yang berada di jalur penyulang ditandai pada diagram.';
     siap = true;
     var l = q('.scw-load'); if (l) l.remove();
     run(null); pf0 = pf;
@@ -299,7 +302,7 @@
       (ubah ? '<div style="margin-top:6px;color:var(--mut)">Kartu di atas peta menunjukkan hasil setelah manuver.</div>' : '');
     var cnt = D.f.map(function(){ return 0; }).concat(D.src.map(function(){ return 0; }));
     res.tr.forEach(function(l){ if (l >= 0) cnt[l]++; });
-    var ORD = ['GI Namlea', 'GH Express', 'GH Kota Bawah', 'GH Kayeli–Savana', 'GH Mako']; var gis = []; D.f.forEach(function(f){ if (gis.indexOf(f.gi) < 0) gis.push(f.gi); }); gis.sort(function(a, b){ return (ORD.indexOf(a) + 99) % 99 - (ORD.indexOf(b) + 99) % 99; });
+    var ORD = ['GI Namlea', 'GH Express', 'PLTD Namlea', 'PLTD Batu Jungku – rel B', 'PLTD Batu Jungku – rel A']; var gis = []; D.f.forEach(function(f){ if (gis.indexOf(f.gi) < 0) gis.push(f.gi); }); gis.sort(function(a, b){ return (ORD.indexOf(a) + 99) % 99 - (ORD.indexOf(b) + 99) % 99; });
     var openGI = sec.__giOpen || (sec.__giOpen = {});
     q('.scw-feeders').innerHTML = gis.map(function(g){ var idx = []; D.f.forEach(function(f, i){ if (f.gi === g) idx.push(i); }); var nIn = idx.filter(function(i){ return st[D.f[i].s]; }).length;
       return '<li class="scw-gi"><details data-gi="' + esc(g) + '"' + (openGI[g] === false ? '' : ' open') + '><summary>' + esc(g) + ' <span>' + nIn + '/' + idx.length + ' masuk</span></summary><ul>' + idx.map(function(i){ var f = D.f[i]; return '<li class="scw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="scw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>' + esc(f.sw) + ' ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' trafo</span></li>'; }).join('') + '</ul></details></li>'; }).join('');
