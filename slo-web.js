@@ -1,4 +1,5 @@
-/* Sub-tab SLO di tab Rensisdist (versi web), permintaan Zuhal 9 Des 2026, Konsep 1 (rekap tahunan); filter dropdown ceklis (bisa pilih lebih dari satu) sejak 9 Des 2026.
+/* Sub-tab SLO di tab Rensisdist (versi web), permintaan Zuhal 9 Des 2026, Konsep 1 (rekap tahunan); filter dropdown ceklis (bisa pilih lebih dari satu) sejak 9 Des 2026;
+   tabel berkelompok (judul dua tingkat SLO | volume per jenis, baris total biru) sejak 15 Des 2026.
    Data: window.__SLO dari slo-data.js (dibuat rensisdist/slo/skrip/slo_extract.py dari file SLO Terbit 2024-2025 dan 2026).
    Sub-tab dipilih lewat RS_SUB di mdu-web.js; section #slo tampil bila html punya kelas rs-v-slo (lihat slo-web.css). */
 (function () {
@@ -93,48 +94,57 @@
       card('Jaringan TR', fx(vol(A, 'TR'), 1), 'kms', cnt(A, 'TR') + ' SLO SUTR', '#B07D00') +
       card('Lama proses (median)', med(A.map(hari)), 'hari', 'dari tanggal permohonan s.d. tanggal terbit', '#5B6C7D') + '</div>';
 
-    // A. per UP3
-    var perUp = UP3.filter(function (u) { return st.u.indexOf(u) >= 0; }).map(function (u) { return { u: u, a: A.filter(function (r) { return r.u === u; }) }; })
-      .sort(function (x, y) { return y.a.length - x.a.length; });
-    var row = function (n, a, cls) { return '<tr class="' + (cls || '') + '"><td>' + n + '</td><td class="num">' + cnt(a, 'G') + '<div class="sm">' + N(vol(a, 'G')) + ' kVA</div></td><td class="num">' + cnt(a, 'TM') + '<div class="sm">' + fx(vol(a, 'TM'), 1) + ' kms</div></td><td class="num">' + cnt(a, 'TR') + '<div class="sm">' + fx(vol(a, 'TR'), 1) + ' kms</div></td><td class="num slo-hp-x">' + cnt(a, 'PHB') + '</td><td class="num"><b>' + a.length + '</b><div class="sm">' + fx(a.length / A.length * 100, 1) + '%</div></td></tr>'; };
-    var katBar = '';
+    // Tabel berkelompok gaya Excel (Konsep 1 desain ulang tabel, dipilih Zuhal 15 Des 2026)
+    var ups = UP3.filter(function (u) { return st.u.indexOf(u) >= 0; });
+    var perUp = ups.map(function (u) { return { u: u, a: A.filter(function (r) { return r.u === u; }) }; }).sort(function (x, y) { return y.a.length - x.a.length; });
+    var totL = semua('u') ? 'UIW MMU' : 'Total';
+    var JJ = ['G', 'TM', 'TR', 'PHB'];
+    var VU = { G: 'kVA', TM: 'kms', TR: 'kms', PHB: 'unit' };
+    function fv(j, v) { return j === 'G' ? N(v) : j === 'PHB' ? N(v) : fx(v, 1); }
+    function z(v, s) { return v ? s : '<span class="st-0">–</span>'; }
+    var last = semuaY ? grp.length - 1 : Math.max.apply(null, A.map(function (r) { return r.m; }));
+    var G2 = grp.slice(0, last + 1);
+    var kat2 = '';
     if (st.k.length > 1) {
       var ks = Object.keys(KAT).map(function (k) { return [k, A.filter(function (r) { return r.k === k; }).length]; }).filter(function (x) { return x[1]; });
-      katBar = '<h3 class="slo-h3b">Komposisi kategori</h3><div class="slo-leg">' + ks.map(function (x) { return '<span style="--c:' + KC[x[0]] + '">' + KAT[x[0]] + ' · ' + N(x[1]) + '</span>'; }).join('') + '</div>' +
-        '<div class="slo-kbar">' + ks.map(function (x) { return '<i style="width:' + (x[1] / A.length * 100) + '%;background:' + KC[x[0]] + '" title="' + KAT[x[0]] + ': ' + x[1] + ' SLO"></i>'; }).join('') + '</div>';
+      kat2 = '<div class="st-kat"><span class="st-kat-l">Komposisi kategori</span><div class="slo-kbar">' + ks.map(function (x) { return '<i style="width:' + (x[1] / A.length * 100) + '%;background:' + KC[x[0]] + '" title="' + KAT[x[0]] + ': ' + x[1] + ' SLO"></i>'; }).join('') + '</div><div class="slo-leg">' + ks.map(function (x) { return '<span style="--c:' + KC[x[0]] + '">' + KAT[x[0]] + ' · ' + N(x[1]) + ' (' + fx(x[1] / A.length * 100, 0) + '%)</span>'; }).join('') + '</div></div>';
     }
-    h += '<div class="slo-row"><div class="td-card slo-box"><h3>A. Rekap per UP3 dan jenis instalasi</h3><p class="td-note slo-sub">Jumlah SLO, dengan volume di bawahnya. Urut dari SLO terbanyak.</p>' +
-      '<div class="slo-scroll"><table class="slo-t"><thead><tr><th>UP3</th><th class="num">Gardu</th><th class="num">JTM</th><th class="num">JTR</th><th class="num slo-hp-x">PHB-TM</th><th class="num">Total</th></tr></thead><tbody>' +
-      perUp.map(function (x) { return row(x.u, x.a); }).join('') + (semua('u') ? row('UIW', A, 'tot') : st.u.length > 1 ? row('Total', A, 'tot') : '') + '</tbody></table></div>' + katBar + '</div>';
-
-    // B. per bulan / tahun
     var mx = Math.max.apply(null, grp.map(function (g) { return g.a.length; })) || 1;
-    var last = semuaY ? grp.length - 1 : Math.max.apply(null, A.map(function (r) { return r.m; }));
-    h += '<div class="td-card slo-box"><h3>B. SLO terbit per ' + (semuaY ? 'tahun' : 'bulan') + '</h3><p class="td-note slo-sub">Jumlah SLO per ' + (semuaY ? 'tahun' : 'bulan') + ' terbit, ditumpuk menurut jenis instalasi.' + (semuaY && YS.indexOf(tahunPos) >= 0 ? ' Tahun ' + tahunPos + ' s.d. ' + pos() + '.' : '') + '</p>' + legJ() +
-      '<div class="slo-cols' + (semuaY ? ' th' : '') + '">' + grp.map(function (g) {
+    var chartB = legJ() + '<div class="slo-cols' + (semuaY ? ' th' : '') + '">' + grp.map(function (g) {
         return '<div class="slo-col" title="' + esc(g.L) + ': ' + g.a.length + ' SLO">' + (g.a.length ? '<b>' + g.a.length + '</b>' : '') + ['PHB', 'TR', 'TM', 'G'].map(function (j) { var c = cnt(g.a, j); return c ? '<i style="height:' + (c / mx * 100) + '%;background:' + J[j][1] + '"></i>' : ''; }).join('') + '</div>'; }).join('') + '</div>' +
-      '<div class="slo-xl' + (semuaY ? ' th' : '') + '">' + grp.map(function (g) { return '<span>' + g.l + '</span>'; }).join('') + '</div>' +
-      '<div class="slo-scroll"><table class="slo-t slo-tb"><thead><tr><th>' + (semuaY ? 'Tahun' : 'Bulan') + '</th><th class="num">SLO</th><th class="num">Gardu</th><th class="num">JTM</th><th class="num">JTR</th></tr></thead><tbody>' +
-      grp.slice(0, last + 1).map(function (g) { return '<tr><td>' + g.L + '</td><td class="num">' + g.a.length + '</td><td class="num">' + N(vol(g.a, 'G')) + ' kVA</td><td class="num">' + fx(vol(g.a, 'TM'), 1) + ' kms</td><td class="num">' + fx(vol(g.a, 'TR'), 1) + ' kms</td></tr>'; }).join('') +
-      '</tbody></table></div></div></div>';
+      '<div class="slo-xl' + (semuaY ? ' th' : '') + '">' + grp.map(function (g) { return '<span>' + g.l + '</span>'; }).join('') + '</div>';
+    var gl = semuaY ? 'Tahun' : 'Bulan';
 
-    // C. sebaran
-    var ups = UP3.filter(function (u) { return st.u.indexOf(u) >= 0; });
-    var hm = ups.map(function (u) { return grp.map(function (g) { return g.a.filter(function (r) { return r.u === u; }).length; }); });
-    var hmx = Math.max.apply(null, [].concat.apply([], hm)) || 1;
-    h += '<div class="td-card slo-box"><h3>C. Sebaran ' + (semuaY ? 'tahun' : 'bulan') + ' × UP3</h3><p class="td-note slo-sub">Makin gelap makin banyak SLO terbit. Klik angka untuk melihat daftar SLO-nya.</p>' +
-      '<div class="slo-scroll"><table class="slo-t slo-heat"><thead><tr><th>UP3</th>' + grp.map(function (g) { return '<th class="c">' + g.l + '</th>'; }).join('') + '<th class="num">Total</th></tr></thead><tbody>' +
-      ups.map(function (u, k) { var t = 0; hm[k].forEach(function (v) { t += v; });
-        return '<tr><td>' + u + '</td>' + hm[k].map(function (v, i) { return '<td class="c">' + (v ? '<button type="button" data-u="' + u + '" data-g="' + i + '" style="' + heat(v, hmx) + '" aria-label="' + v + ' SLO ' + u + ' ' + esc(grp[i].L) + '">' + v + '</button>' : '<span>·</span>') + '</td>'; }).join('') +
-          '<td class="num">' + (t ? '<button type="button" class="slo-tot" data-u="' + u + '" data-g="-1">' + t + '</button>' : '0') + '</td></tr>'; }).join('') +
-      '</tbody></table></div></div>';
+    {
+      var head2 = function (c1) { return '<thead><tr><th rowspan="2" class="st-stk">' + c1 + '</th>' +
+        ['G', 'TM', 'TR'].map(function (j) { return '<th colspan="2" class="st-gh" style="--c:' + J[j][1] + '">' + J[j][0] + '</th>'; }).join('') +
+        '<th rowspan="2" class="st-gh st-gh1 num" style="--c:' + J.PHB[1] + '">PHB-TM<small>unit</small></th><th colspan="2" class="st-gh st-ght">Total</th></tr><tr>' +
+        ['G', 'TM', 'TR'].map(function (j) { return '<th class="num st-sub">SLO</th><th class="num st-sub st-v">' + VU[j] + '</th>'; }).join('') + '<th class="num st-sub">SLO</th><th class="num st-sub">Porsi</th></tr></thead>'; };
+      var row1 = function (n, a, cls, tot) { return '<tr class="' + (cls || '') + '"><td class="st-stk">' + n + '</td>' +
+        ['G', 'TM', 'TR'].map(function (j) { var c = cnt(a, j); return '<td class="num">' + z(c, N(c)) + '</td><td class="num st-v">' + z(c, fv(j, vol(a, j))) + '</td>'; }).join('') +
+        '<td class="num">' + z(cnt(a, 'PHB'), N(cnt(a, 'PHB'))) + '</td><td class="num st-t"><b>' + z(a.length, N(a.length)) + '</b></td><td class="num st-t st-p"><span class="st-bar"><i style="width:' + (tot ? a.length / tot * 100 : 0) + '%"></i></span>' + (tot ? fx(a.length / tot * 100, 1) + '%' : '') + '</td></tr>'; };
+      h += '<div class="td-card slo-box"><div class="st-hd"><h3>A. Rekap per UP3 dan jenis instalasi</h3><span class="st-pill">' + N(A.length) + ' SLO</span></div><p class="td-note slo-sub">Setiap jenis instalasi punya dua kolom: jumlah SLO dan volumenya. Urut dari SLO terbanyak.</p>' +
+        '<div class="slo-scroll st-wrap"><table class="st st1">' + head2('UP3') + '<tbody>' + perUp.map(function (x) { return row1(x.u, x.a, '', A.length); }).join('') + '</tbody>' +
+        (ups.length > 1 ? '<tfoot>' + row1(totL, A, 'st-tot', A.length) + '</tfoot>' : '') + '</table></div>' + kat2 + '</div>';
+      h += '<div class="td-card slo-box"><div class="st-hd"><h3>B. SLO terbit per ' + gl.toLowerCase() + '</h3></div><p class="td-note slo-sub">Grafik ditumpuk menurut jenis instalasi; tabel di bawahnya memuat jumlah dan volume per ' + gl.toLowerCase() + '.</p>' + chartB +
+        '<div class="slo-scroll st-wrap st-mt"><table class="st st1">' + head2(gl) + '<tbody>' + G2.map(function (g) { return row1(g.L, g.a, '', A.length); }).join('') + '</tbody><tfoot>' + row1('Jumlah', A, 'st-tot', A.length) + '</tfoot></table></div></div>';
+      var hm = ups.map(function (u) { return grp.map(function (g) { return g.a.filter(function (r) { return r.u === u; }).length; }); });
+      var hmx = Math.max.apply(null, [].concat.apply([], hm)) || 1;
+      h += '<div class="td-card slo-box"><div class="st-hd"><h3>C. Sebaran ' + gl.toLowerCase() + ' × UP3</h3></div><p class="td-note slo-sub">Jumlah SLO terbit. Warna makin gelap makin banyak. Klik angka untuk melihat daftar SLO-nya.</p>' +
+        '<div class="slo-scroll st-wrap"><table class="st st1 st-heat"><thead><tr><th class="st-stk">UP3</th>' + grp.map(function (g) { return '<th class="c">' + g.l + '</th>'; }).join('') + '<th class="num st-ght">Total</th></tr></thead><tbody>' +
+        ups.map(function (u, k) { var t = 0; hm[k].forEach(function (v) { t += v; });
+          return '<tr><td class="st-stk">' + u + '</td>' + hm[k].map(function (v, i) { return '<td class="c" style="' + heat(v, hmx) + '">' + (v ? '<button type="button" data-u="' + u + '" data-g="' + i + '">' + v + '</button>' : '<span class="st-0">–</span>') + '</td>'; }).join('') +
+            '<td class="num st-t"><button type="button" data-u="' + u + '" data-g="-1"><b>' + t + '</b></button></td></tr>'; }).join('') + '</tbody>' +
+        (ups.length > 1 ? '<tfoot><tr class="st-tot"><td class="st-stk">' + totL + '</td>' + grp.map(function (g) { return '<td class="c">' + z(g.a.length, g.a.length) + '</td>'; }).join('') + '<td class="num st-t">' + A.length + '</td></tr></tfoot>' : '') + '</table></div></div>';
+    }
+
     h += '<details class="slo-cat"><summary>Definisi SLO</summary><ol>' +
       '<li>Data dari sheet Daftar SLO kedua file (status SLO Terbit). SLO pembangkit (PLTD, PLTMG) dan bay trafo tidak dihitung.</li>' +
       '<li>JTM = SUTM + SKTM, JTR = SUTR, dalam kms. Gardu dalam kVA. PHB-TM dihitung jumlah unit, karena volume di file berisi kV/kA.</li>' +
       '<li>UP3 dari kolom Unit Pelaksana (Final). Kategori dari kolom Kategori Program (Instalasi PLN, Lisdes APLN, Lisdes ABT).</li>' +
       '<li>Lama proses = tanggal terbit dikurangi tanggal permohonan, nilai tengah (median).</li></ol></details>';
     isi.innerHTML = h;
-    isi.querySelectorAll('.slo-heat button').forEach(function (b) { b.addEventListener('click', function () { daftar(b.getAttribute('data-u'), +b.getAttribute('data-g')); }); });
+    isi.querySelectorAll('button[data-u]').forEach(function (b) { b.addEventListener('click', function () { daftar(b.getAttribute('data-u'), +b.getAttribute('data-g')); }); });
   }
 
   // daftar SLO (pop up)
