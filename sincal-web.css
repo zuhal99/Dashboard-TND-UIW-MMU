@@ -96,3 +96,7 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-map .lnk{stroke:#FFC000 !important;stroke-width:7px;opacity:1 !important}
 .scw-mapw[data-p="0"] .scw-map .lnk{stroke-width:6px}
 @media (max-width:900px){.scw-maps{grid-template-columns:minmax(0,1fr);height:auto}.scw-maps .scw-mapw{height:62vh}}
+.scw-maps.scw-satu{grid-template-columns:minmax(0,1fr)}
+.scw-atr{position:absolute;right:8px;top:8px;font-size:10px;color:#3d4b5c;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:4px;pointer-events:none}
+.scw-mapw[data-p="0"]{background:#eef1ea}
+.scw-map .ubin image{pointer-events:none}
