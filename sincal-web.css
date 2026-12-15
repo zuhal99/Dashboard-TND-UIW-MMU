@@ -99,4 +99,10 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-maps.scw-satu{grid-template-columns:minmax(0,1fr)}
 .scw-atr{position:absolute;right:8px;top:8px;font-size:10px;color:#3d4b5c;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:4px;pointer-events:none}
 .scw-mapw[data-p="0"]{background:#eef1ea}
-.scw-map .ubin image{pointer-events:none}
+.scw-bm{position:absolute;inset:0;z-index:0;background:transparent}
+.scw-bm.leaflet-container{background:transparent;cursor:inherit}
+.scw-mapw .scw-map{position:relative;z-index:1}
+.scw-zoom,.scw-leg,.scw-atr,.scw-load{z-index:3}
+.scw-atr{max-width:60%;text-align:right}
+.scw-map .arr path{stroke-width:1px;vector-effect:non-scaling-stroke}
+.scw-map.sat .arr path{stroke:#fff}

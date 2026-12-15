@@ -37,6 +37,18 @@
       out.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI]); }
     return out;
   }
+  var ARRG = 6; /* langkah dasar panah geografis (satuan gambar, ±150 m) */
+  function arrowGeo(p){
+    var Q = []; for (var i = 0; i < p.length; i += 2) Q.push([p[i], p[i + 1]]);
+    var L = [0]; for (i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+    var tot = L[L.length - 1], out = []; if (tot < 1) return out;
+    var at = function(d, lv){ var s = 1; while (s < L.length - 1 && L[s] < d) s++;
+      var A = Q[s - 1], B = Q[s], f = (d - L[s - 1]) / ((L[s] - L[s - 1]) || 1);
+      out.push({x:+(A[0] + (B[0] - A[0]) * f).toFixed(1), y:+(A[1] + (B[1] - A[1]) * f).toFixed(1), a:Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI, lv:lv}); };
+    at(tot / 2, Math.max(0, Math.floor(Math.log2(tot * 2.2 / ARRG)))); /* panah tengah tampil bila saluran ≥ ±40 px di layar */
+    for (var k = 1; k * ARRG < tot - ARRG / 2; k++) { if (Math.abs(k * ARRG - tot / 2) < ARRG / 2) continue; var t = 0, kk = k; while (!(kk & 1)) { kk >>= 1; t++; } at(k * ARRG, t); }
+    return out;
+  }
   function bbox(p, r){ r = r || [1e9, 1e9, -1e9, -1e9]; for (var j = 0; j < p.length; j += 2) { r[0] = Math.min(r[0], p[j]); r[1] = Math.min(r[1], p[j + 1]); r[2] = Math.max(r[2], p[j]); r[3] = Math.max(r[3], p[j + 1]); } return r; }
   function nF(){ return D.f.length; }
   function lname(l){ return l >= nF() ? D.src[l - nF()].nm : D.f[l].nm; }
@@ -49,8 +61,8 @@
   function txt(g, x, y, s, a){ var t = el('text', Object.assign({x:x, y:y}, a || {}), g); t.textContent = s; return t; }
 
   function paneHTML(k, judul){
-    return '<div class="scw-mapw" data-p="' + k + '"><div class="scw-pt">' + judul + '</div><svg class="scw-map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + judul + ' ' + esc(SISTEM.nama) + '"><g></g></svg>' +
-      '<div class="scw-leg"></div><div class="scw-atr">Peta dasar © Esri</div>' +
+    return '<div class="scw-mapw" data-p="' + k + '"><div class="scw-bm"></div><div class="scw-pt">' + judul + '</div><svg class="scw-map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + judul + ' ' + esc(SISTEM.nama) + '"><g></g></svg>' +
+      '<div class="scw-leg"></div><div class="scw-atr"></div>' +
       '<div class="scw-zoom"><button type="button" data-z="in" aria-label="Perbesar">+</button><button type="button" data-z="out" aria-label="Perkecil">−</button><button type="button" data-z="fit" aria-label="Tampilkan semua" style="font-size:12px">Fit</button></div>' +
       '<div class="scw-load">Memuat…</div></div>';
   }
@@ -63,7 +75,8 @@
       '<button type="button" data-a="undo" title="Batalkan langkah terakhir">Undo</button>' +
       '<button type="button" data-a="reset" title="Kembali ke kondisi normal sesuai file SINCAL">Reset normal</button>' +
       '<button type="button" data-a="anim" class="on" aria-pressed="true">Animasi</button>' +
-      '<div class="scw-mode" role="group" aria-label="Peta dasar"><button type="button" data-bm="jalan" class="on" aria-pressed="true">Peta jalan</button><button type="button" data-bm="sat" aria-pressed="false">Satelit</button><button type="button" data-bm="none" aria-pressed="false">Tanpa peta</button></div></div></div>' +
+      '<button type="button" data-a="arr" class="on" aria-pressed="true" title="Panah arah aliran daya">Panah arah</button>' +
+      '<div class="scw-mode" role="group" aria-label="Peta dasar"><button type="button" data-bm="sat" class="on" aria-pressed="true">Satelit</button><button type="button" data-bm="jalan" aria-pressed="false">Jalan</button><button type="button" data-bm="polos" aria-pressed="false">Polos</button></div></div></div>' +
       '<div class="scw-maps scw-satu">' + paneHTML(0, 'Geografis') + '</div>' +
       '<div class="scw-side">' +
       '<div class="scw-c1"><input class="scw-find" list="scw-names" placeholder="Cari saklar atau trafo, mis. PMCB Waimiting" autocomplete="off" aria-label="Cari saklar atau trafo"><datalist id="scw-names"></datalist>' +
@@ -76,7 +89,7 @@
       '<p class="scw-note scw-src" style="margin-top:12px"></p></div>' +
       '</div>';
     PN = [0].map(function(k){ var w = sec.querySelector('.scw-mapw[data-p="' + k + '"]'), s = w.querySelector('svg');
-      return {k:k, wrap:w, svg:s, vp:s.querySelector('g'), vb:null, full:null, E:null, edgeEls:[], flowEls:[], arrEls:[], swEls:[], scl:[], byK:{}, hl:null}; });
+      return {k:k, wrap:w, svg:s, vp:s.querySelector('g'), vb:null, full:null, E:null, edgeEls:[], flowEls:[], arrEls:[], swEls:[], scl:[], byK:{}, hl:null, arrG:[], bmEl:w.querySelector('.scw-bm')}; });
     tipEl = document.createElement('div'); tipEl.className = 'scw-tip'; document.body.appendChild(tipEl);
     PN.forEach(ikatPane); ikat();
   }
@@ -105,8 +118,13 @@
     });
     var gar = el('g', {'class':'arr'}, P.vp);
     P.E.forEach(function(e){
-      var pos = !nonScale && e[3] >= 0 && !(e[4] & 4) ? arrowPos(e[2]) : [], g = el('g', {}, gar);
-      g.style.display = 'none';
+      var g = el('g', {}, gar); g.style.display = 'none';
+      if (nonScale) { /* geografis: panah berukuran tetap di layar, rapat-renggang mengikuti perbesaran */
+        var it = e[3] >= 0 ? arrowGeo(e[2]) : [];
+        it.forEach(function(a){ a.g = scaler(P, a.x, a.y, g); a.p = el('path', {d:'M-5,-4.2L5,0L-5,4.2Z', transform:'rotate(' + a.a.toFixed(1) + ')'}, a.g); P.arrG.push(a); });
+        P.arrEls.push({g:g, pos:it, geo:1, rev:null}); return;
+      }
+      var pos = e[3] >= 0 && !(e[4] & 4) ? arrowPos(e[2]) : [];
       pos.forEach(function(a){ el('path', {d:'M-3.6,-3.2L3.6,0L-3.6,3.2Z', transform:'translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + a[2].toFixed(1) + ')'}, g); });
       P.arrEls.push({g:g, pos:pos, rev:null});
     });
@@ -130,7 +148,6 @@
   function scaler(P, x, y, parent){ var g = el('g', {}, parent); P.scl.push({g:g, x:x, y:y}); return g; }
   function drawGeo(P){
     var G = D.geo, vp = P.vp; P.E = G.e; P.full = {x:0, y:0, w:G.W, h:G.H};
-    P.tg = el('g', {'class':'ubin'}, vp);
     drawEdges(P, true);
     var gs = el('g', {}, vp);
     D.s.forEach(function(s, i){ var p = G.s[i], g = scaler(P, p[0], p[1], gs); P.swEls.push(drawSw(s, i, g, [-5.5, -5.5, 5.5, 5.5])); });
@@ -142,48 +159,45 @@
       txt(g, 8, 3, a[2], {'font-size':9, 'font-weight':700, fill:'#8a5a00', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}); });
     P.hl = el('g', {}, vp);
   }
-  /* ---------- peta dasar (ubin Esri, koordinat SINCAL = Web Mercator) ---------- */
-  var bm = 'jalan', ubinRaf = 0, ubinEl = {}, ubinKey = '';
-  var BM = {jalan:['World_Street_Map', 18], sat:['World_Imagery', 18]};
-  var R0 = 20037508.342789244;
-  function ubin(P, paksa){
-    if (!P.tg || !D || !D.geo.m) return;
-    if (ubinRaf && !paksa) return;
-    ubinRaf = requestAnimationFrame(function(){
-      ubinRaf = 0;
-      if (paksa) { P.tg.innerHTML = ''; ubinEl = {}; ubinKey = ''; }
-      if (bm === 'none' || !P.vb) { P.tg.innerHTML = ''; ubinEl = {}; return; }
-      var m = D.geo.m, X0 = m[0], Y1 = m[1], gs = m[2], pad = m[3], R = rect(P); if (!R.width) return;
-      var mpp = P.vb.w / gs / R.width * (window.devicePixelRatio > 1 ? .6 : 1);
-      var z = Math.max(3, Math.min(BM[bm][1], Math.round(Math.log2(156543.034 / mpp))));
-      var ts = 2 * R0 / Math.pow(2, z), n = Math.pow(2, z);
-      var mx0 = (P.vb.x - pad) / gs + X0, mx1 = (P.vb.x + P.vb.w - pad) / gs + X0;
-      var myT = Y1 - (P.vb.y - pad) / gs, myB = Y1 - (P.vb.y + P.vb.h - pad) / gs;
-      var tx0 = Math.max(0, Math.floor((mx0 + R0) / ts)), tx1 = Math.min(n - 1, Math.floor((mx1 + R0) / ts));
-      var ty0 = Math.max(0, Math.floor((R0 - myT) / ts)), ty1 = Math.min(n - 1, Math.floor((R0 - myB) / ts));
-      if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 180) return;
-      var want = {};
-      for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
-        var key = bm + '/' + z + '/' + ty + '/' + tx; want[key] = 1;
-        if (ubinEl[key]) continue;
-        var x = (tx * ts - R0 - X0) * gs + pad, y = (Y1 - (R0 - ty * ts)) * gs + pad, w = ts * gs;
-        var im = el('image', {x:x.toFixed(2), y:y.toFixed(2), width:(w * 1.002).toFixed(3), height:(w * 1.002).toFixed(3), preserveAspectRatio:'none', 'data-z':z}, P.tg);
-        im.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'https://server.arcgisonline.com/ArcGIS/rest/services/' + BM[bm][0] + '/MapServer/tile/' + z + '/' + ty + '/' + tx);
-        ubinEl[key] = im;
-      }
-      /* buang ubin tingkat lain setelah ubin baru sempat dimuat; batasi jumlah di DOM */
-      var ks = Object.keys(ubinEl);
-      if (ks.length > 260) ks.forEach(function(k){ if (!want[k]) { ubinEl[k].remove(); delete ubinEl[k]; } });
-      else ks.forEach(function(k){ var e = ubinEl[k]; if (!want[k] && +e.getAttribute('data-z') !== z) { setTimeout(function(){ if (!want[k] && ubinEl[k] === e && e.parentNode) { e.remove(); delete ubinEl[k]; } }, 900); } });
-      /* ubin tingkat sekarang di atas tingkat lain */
-      Object.keys(want).forEach(function(k){ P.tg.appendChild(ubinEl[k]); });
-    });
+  /* ---------- peta dasar: Leaflet + ubin Esri seperti Peta Aset (koordinat SINCAL = Web Mercator) ---------- */
+  var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  var LATAR = {
+    sat:{dasar:['World_Imagery', 18], label:[['Reference/World_Transportation', 18], ['Reference/World_Boundaries_and_Places', 18]], atr:'Citra &copy; Esri, Maxar, Earthstar Geographics', bg:'#16304A'},
+    jalan:{dasar:['World_Street_Map', 18], label:[], atr:'Peta &copy; Esri, HERE, Garmin, kontributor OpenStreetMap', bg:'#F2EFE9'},
+    polos:{dasar:['Canvas/World_Light_Gray_Base', 16], label:[['Canvas/World_Light_Gray_Reference', 16]], atr:'Peta &copy; Esri, HERE, Garmin', bg:'#E8EBEE'}
+  };
+  var bm = 'sat', bmMap = null, bmLay = [], bmSz = '';
+  function petaDasar(P){
+    if (bmMap || !window.L || !P.bmEl) return;
+    bmMap = L.map(P.bmEl, {zoomControl:false, attributionControl:false, dragging:false, touchZoom:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false,
+      zoomSnap:0, zoomAnimation:false, fadeAnimation:true, markerZoomAnimation:false, inertia:false, minZoom:2, maxZoom:21, center:[-3.3, 127.1], zoom:10});
+    bmMap.createPane('scwlabel').style.zIndex = 350;
+    gantiDasar();
+  }
+  function gantiDasar(){
+    if (!bmMap) return;
+    bmLay.forEach(function(l){ bmMap.removeLayer(l); }); bmLay = [];
+    var o = LATAR[bm], T = function(sv, pane, atr){ return L.tileLayer(ESRI + sv[0] + '/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:sv[1], maxZoom:21, pane:pane, attribution:atr || '', keepBuffer:3}); };
+    bmLay.push(T(o.dasar, 'tilePane', o.atr));
+    o.label.forEach(function(sv){ bmLay.push(T(sv, 'scwlabel')); });
+    bmLay.forEach(function(l){ l.addTo(bmMap); });
+    PN[0].wrap.style.background = o.bg; var at = PN[0].wrap.querySelector('.scw-atr'); if (at) at.innerHTML = o.atr;
+    PN[0].svg.classList.toggle('sat', bm === 'sat');
+  }
+  function ubin(P){ /* samakan pusat dan skala peta dasar dengan tampilan SVG */
+    if (!bmMap || !P.vb || !D || !D.geo.m) return;
+    var R = rect(P); if (!R.width || !R.height) return;
+    var sz = R.width + 'x' + R.height; if (sz !== bmSz) { bmSz = sz; bmMap.invalidateSize(false); }
+    var m = D.geo.m, gs = m[2], pad = m[3];
+    var mx = (P.vb.x + P.vb.w / 2 - pad) / gs + m[0], my = m[1] - (P.vb.y + P.vb.h / 2 - pad) / gs;
+    var z = Math.log2(R.width * gs / P.vb.w * 2 * Math.PI * 6378137 / 256);
+    bmMap.setView(L.Projection.SphericalMercator.unproject(L.point(mx, my)), z, {animate:false});
   }
   function init(d){
     D = d;
     st0 = D.s.map(function(s){ return s.st; }); st = st0.slice();
     D.gs = new Set(D.g);
-    drawGeo(PN[0]);
+    drawGeo(PN[0]); petaDasar(PN[0]);
     q('#scw-names').innerHTML = D.s.map(function(s){ return '<option value="' + esc(label(s)) + '">'; }).join('') + D.t.map(function(t){ return '<option value="' + esc(t.nm) + '">'; }).join('');
     var m = D.meta;
     q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi, ' + m.gen + ' unit pembangkit). Panel geografis memakai koordinat gambar SINCAL. Hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ' dipakai sebagai pembanding. ' +
@@ -257,7 +271,8 @@
         f.style.display = '';
         var ar = P.arrEls[k];
         if (ar.pos.length) {
-          if (ar.rev !== rv) { var ch = ar.g.childNodes; ar.pos.forEach(function(x, m){ ch[m].setAttribute('transform', 'translate(' + x[0].toFixed(1) + ',' + x[1].toFixed(1) + ') rotate(' + (x[2] + (rv ? 180 : 0)).toFixed(1) + ')'); }); ar.rev = rv; }
+          if (ar.geo) { if (ar.rev !== rv) { ar.pos.forEach(function(x){ x.p.setAttribute('transform', 'rotate(' + (x.a + (rv ? 180 : 0)).toFixed(1) + ')'); }); ar.rev = rv; } }
+          else if (ar.rev !== rv) { var ch = ar.g.childNodes; ar.pos.forEach(function(x, m){ ch[m].setAttribute('transform', 'translate(' + x[0].toFixed(1) + ',' + x[1].toFixed(1) + ') rotate(' + (x[2] + (rv ? 180 : 0)).toFixed(1) + ')'); }); ar.rev = rv; }
           ar.g.setAttribute('fill', c); ar.g.setAttribute('stroke', lum(c) > .55 ? '#111' : '#132C42'); ar.g.style.display = '';
         }
       } else { f.style.display = 'none'; P.arrEls[k].g.style.display = 'none'; }
@@ -360,6 +375,9 @@
     if (!P.vb) return; var R = rect(P); if (!R.width) return;
     var s = P.vb.w / R.width * GPX / 11;
     P.scl.forEach(function(o){ o.g.setAttribute('transform', 'translate(' + o.x + ',' + o.y + ') scale(' + s.toFixed(4) + ')'); });
+    /* panah: jarak antarpanah minimal ±90 px di layar; panah tengah tampil bila salurannya cukup panjang di layar */
+    var lv = Math.max(0, Math.ceil(Math.log2(90 * P.vb.w / R.width / ARRG)));
+    P.arrG.forEach(function(a){ a.g.style.display = a.lv >= lv ? '' : 'none'; });
   }
   function setVB(P){ clampVB(P); P.svg.setAttribute('viewBox', P.vb.x + ' ' + P.vb.y + ' ' + P.vb.w + ' ' + P.vb.h); if (P.k === 0) { skala(P); ubin(P); } }
   function fit(P){ var R = rect(P); if (!R.width || !R.height || !P.full) return; var ar = R.width / R.height, w = P.full.w, h = P.full.h; if (w / h > ar) h = w / ar; else w = h * ar; P.vb = {x:(P.full.w - w) / 2, y:(P.full.h - h) / 2, w:w, h:h}; setVB(P); }
@@ -455,7 +473,8 @@
       else if (a === 'undo') { var h = hist.pop(); if (!h) return; st[h.i] = h.to ? 0 : 1; hitung(); paint(); panel(); renderLog(); if (selI >= 0) showSel(selI); }
       else if (a === 'reset') { st = st0.slice(); hist = []; hlF = -1; selI = -1; hitung(); paint(); panel(); renderLog(); q('.scw-sel').innerHTML = ''; }
       else if (a === 'anim') { anim = !anim; t.classList.toggle('on', anim); t.setAttribute('aria-pressed', String(anim)); paint(); }
-      else if (t.hasAttribute('data-bm')) { bm = t.getAttribute('data-bm'); sec.querySelectorAll('[data-bm]').forEach(function(b){ var on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); PN[0].svg.classList.toggle('sat', bm === 'sat'); ubin(PN[0], true); }
+      else if (t.hasAttribute('data-bm')) { bm = t.getAttribute('data-bm'); sec.querySelectorAll('[data-bm]').forEach(function(b){ var on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); gantiDasar(); }
+      else if (a === 'arr') { var on = PN[0].svg.classList.toggle('noarr'); t.classList.toggle('on', !on); t.setAttribute('aria-pressed', String(!on)); }
       else if (a === 'copy') salin(t);
       else if (t.hasAttribute('data-leg')) toggle(+t.getAttribute('data-leg'));
       else if (t.hasAttribute('data-zoomsw')) fokusSw(+t.getAttribute('data-zoomsw'));
