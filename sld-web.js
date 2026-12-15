@@ -95,11 +95,13 @@
     D.gs = new Set(D.g);
     el('image', {href:SISTEM.bg, x:0, y:0, width:D.W, height:D.H}, vp);
     var gl = el('g', {'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none'}, vp);
+    var gh = el('g', {'stroke-linecap':'round', fill:'none'}, vp); /* area sentuh konduktor untuk keterangan */
     var gf = el('g', {}, vp);
-    D.e.forEach(function(e){
+    D.e.forEach(function(e, k){
       var p = el('path', {d:pathD(e[3], e[2]), 'stroke-width':e[5] & 4 ? 3.4 : 3.2}, gl);
       if (e[5] & 2) p.setAttribute('stroke-dasharray', '4 3');
       edgeEls.push(p);
+      el('path', {'class':'eh', d:p.getAttribute('d'), 'stroke-width':9, 'data-e':k}, gh);
       flowEls.push(el('path', {'class':'fl', 'stroke-width':1.3}, gf));
     });
     var gar = el('g', {'class':'arr'}, vp);
@@ -293,6 +295,7 @@
   function flash(r){ var f = el('rect', {'class':'flash', x:r[0] - 5, y:r[1] - 5, width:r[2] - r[0] + 10, height:r[3] - r[1] + 10}, D.hl); setTimeout(function(){ f.remove(); }, 1800); }
   function tipMove(e, drag, moved){
     var g = e.target.closest && e.target.closest('.sw');
+    if (siap && !g && e.target.hasAttribute && e.target.hasAttribute('data-e') && !(drag && moved > 4)) { tipEl.innerHTML = tipKonduktor(+e.target.getAttribute('data-e')); tipEl.style.display = 'block'; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px'; return; }
     if (!siap || !g || (drag && moved > 4)) { tipEl.style.display = 'none'; return; }
     if (g.hasAttribute('data-t')) { var tt = D.t[+g.getAttribute('data-t')], tf = res.tr[+g.getAttribute('data-t')];
       tipEl.innerHTML = '<b>' + esc(tt.nm) + '</b>' + (tt.og ? ' · ' + esc(tt.og) : '') + '<br>Dipasok CB OG ' + (st[tt.sw] ? 'tertutup' : 'terbuka') + ' · ' + (tf >= 0 ? esc(fname(tf)) : 'padam') + '<br><span style="opacity:.75">klik untuk memilih CB OG-nya</span>';
@@ -302,6 +305,14 @@
     else { var sides = pemasok(s); h = '<b>' + esc(s.lb || KN[s.k]) + '</b><br>' + esc(KN[s.k] || s.k) + (s.bx ? ' · ' + esc(s.bx) : '') + '<br>' + (st[i] ? 'Tertutup' : 'Terbuka') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'membuka' : 'menutup') + '</span>'; }
     tipEl.innerHTML = h; tipEl.style.display = 'block';
     tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tipEl.style.top = (e.clientY + 14) + 'px';
+  }
+  function tipKonduktor(k){
+    var e = D.e[k], la = res.lab[e[0]], lb = res.lab[e[1]], ga = D.gs.has(e[0]) || D.gs.has(e[1]);
+    if (la >= 0 && lb >= 0 && la !== lb) return '<b style="color:#ff8a80">Paralel</b><br>' + esc(fname(la)) + ' ↔ ' + esc(fname(lb)) + '<br><span style="opacity:.75">dua penyulang bertemu tanpa titik buka</span>';
+    var fi = la >= 0 ? la : lb;
+    if (fi >= 0) { var f = D.f[fi]; return '<b>Penyulang ' + esc(f.nm) + '</b><br>' + esc(f.gi) + ' · CB ' + (st[f.s] ? 'masuk' : 'lepas') + (orig ? '<br><span style="opacity:.75">warna yang tampil: warna asli gambar</span>' : '') + (e[5] & 2 ? '<br>Garis putus-putus (dianggap tersambung)' : ''); }
+    if (ga) return '<b>Rel atau sisi GI</b>';
+    return '<b>Padam</b><br><span style="opacity:.75">tidak tersambung ke penyulang GI mana pun</span>';
   }
   function salin(b){
     var txt = 'Simulasi manuver ' + SISTEM.nama + '\n' + (hist.map(function(h, k){ return (k + 1) + '. ' + h.lb + ' ' + (h.to ? 'DITUTUP' : 'DIBUKA') + (h.fx.length ? '\n   ' + h.fx.join('\n   ') : ''); }).join('\n') || 'Belum ada manuver.');
