@@ -291,7 +291,7 @@ dash.draw('pa-profil-ulp',function(host){
   if(bper)bb.data.forEach(function(d){if(d.periode!==bper)return;if(!perUp3&&d.up3!==s.up3)return;var o=by[kunci(d)];if(!o)return;var i=+d.arus_a;if(!isFinite(i))return;
     o.mw=(o.mw||0)+Math.sqrt(3)*(+d.tegangan_kv||20)*i*(+d.faktor_daya||0.95)/1000;});
   var rows=Object.keys(by).map(function(u){return by[u];}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id');});
-  var M=[['jtm','Panjang JTM','km',TD.loc.format(',.1f')],['tr','Trafo distribusi','unit',TD.loc.format(',.0f')],['kva','Kapasitas trafo','kVA',TD.loc.format(',.0f')],['mw','Beban puncak','MW',TD.loc.format(',.2f')],['sw','Switching','unit',TD.loc.format(',.0f')]];
+  var M=[['jtm','Panjang JTM','km',TD.loc.format(',.1f')],['tr','Trafo distribusi','unit',TD.loc.format(',.0f')],['kva','Kapasitas trafo','kVA',TD.loc.format(',.0f')],['sw','Switching','unit',TD.loc.format(',.0f')]];
   var mx={};M.forEach(function(m){mx[m[0]]=d3.max(rows,function(r){return r[m[0]];})||1;});
   var tb=el('table','pw-prof');var th=el('tr');th.append(el('th',null,perUp3?'UP3':'ULP'));M.forEach(function(m){var h=el('th');h.append(document.createTextNode(m[1]),el('small',null,m[2]));th.append(h);});
   var thead=el('thead');thead.append(th);tb.append(thead);var tbody=el('tbody');
@@ -312,7 +312,6 @@ dash.draw('pa-profil-ulp',function(host){
   var li=function(t){catat.append(el('li',null,t));};
   li(perUp3?'Pilih UP3 di filter atau klik barisnya untuk melihat profil per ULP.':'Klik baris ULP untuk memilihnya di peta; klik lagi untuk melepas.');
   li('Kapasitas trafo adalah jumlah kapasitas trafo distribusi dari geodatabase GIS korporat (kVA; Tobelo dan sebagian Tual berupa kode menurut tabel kode kapasitas). Tanda — berarti kapasitas belum diisi di geodatabase.');
-  li('Beban puncak adalah jumlah beban puncak penyulang pada '+(bper?TD.periodeLabel(bper):'bulan terakhir')+' dari spreadsheet beban dan tegangan per penyulang (20 kV, faktor daya 0,95), termasuk penyulang yang belum ada di GIS.');
   li('Switching mencakup switching motorized (LBS, PMCB, recloser). Gardu distribusi, PHB TR, FCO dan tiang TM tidak ada di geodatabase GIS korporat.');
   host.replaceChildren(tb,catat);
 });
