@@ -108,3 +108,6 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-map.sat .arr path{stroke:#fff}
 .scw-map .ghs text{paint-order:stroke;stroke:#fff;stroke-width:2.5px}
 .scw-map .ghs .ghd rect + rect + rect ~ text, .scw-map .ghs .ghc text{stroke:none}
+.scw-map .ghr,.scw-map .ghx{cursor:pointer}
+.scw-map .ghr text{stroke:none}
+.scw-map .ghr:hover rect{fill:#0C9CB4}

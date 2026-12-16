@@ -69,7 +69,7 @@
   function kerangka(){
     sec.innerHTML =
       '<div class="scw-head"><div><h2>Simulasi SINCAL ' + esc(SISTEM.nama) + '</h2>' +
-      '<p>Peta jaringan 20 kV sesuai koordinat di file SINCAL, di atas peta dasar. Klik saklar untuk membuka atau menutupnya; setiap manuver menghitung ulang tegangan dan arus saluran. Arahkan kursor ke saluran atau saklar untuk melihat rinciannya.</p></div></div>' +
+      '<p>Peta jaringan 20 kV sesuai koordinat di file SINCAL, di atas peta dasar. Klik saklar untuk membuka atau menutupnya; setiap manuver menghitung ulang tegangan dan arus saluran. Arahkan kursor ke saluran atau saklar untuk melihat rinciannya. Klik persegi panjang GH untuk membuka rel busbar dan kubikelnya.</p></div></div>' +
       '<div class="scw-bar"><div class="scw-stats"></div><div class="scw-tools">' +
       '<div class="scw-mode" role="group" aria-label="Warna garis"><button type="button" data-m="f" class="on" aria-pressed="true">Penyulang</button><button type="button" data-m="v" aria-pressed="false">Tegangan</button><button type="button" data-m="l" aria-pressed="false">Pembebanan</button></div>' +
       '<button type="button" data-a="undo" title="Batalkan langkah terakhir">Undo</button>' +
@@ -153,14 +153,14 @@
     {nm:'GH Kota', n:3834, off:[40, -120], secs:[{n:3834, up:['INC EXPRESS 2'], down:['SW36047', 'SW36070']}, {n:3835, up:['INC EXPRESS 1'], down:['SW36064', 'SW36072']}], kop:'SW36030'},
     {nm:'GH PLTD Namlea', n:3837, off:[40, 26], secs:[{n:3837, up:[], down:['SW36031', 'SW36033', 'SW36034', 'SW36035', 'SW36039']}]}
   ];
-  var GH_UPP = .5; /* kotak rinci tampil bila 1 px layar < 0,5 satuan gambar (±12 m) */
   function swIdx(lb){ for (var i = 0; i < D.s.length; i++) if (D.s[i].lb === lb) return i; return -1; }
   function elDraw(n){ for (var i = 0; i < D.el.length; i++) if (D.el[i] === n) return i; return -1; }
   function drawGH(P, gs){
-    P.gh = []; var done = {};
+    P.gh = []; var done = {}, lc = el('g', {}, gs), ld = el('g', {}, gs); /* rincian selalu di atas tanda GH */
     GHC.forEach(function(c){
       var d0 = elDraw(c.n), p = d0 >= 0 ? D.geo.xy[d0] : null; if (!p) return;
-      var root = scaler(P, p[0], p[1], gs); P.scl[P.scl.length - 1].gh = 1; var det = el('g', {'class':'ghd'}, root), cmp = el('g', {'class':'ghc'}, root);
+      var done0 = Object.assign({}, done), rootC = scaler(P, p[0], p[1], lc); P.scl[P.scl.length - 1].gh = 1; var rootD = scaler(P, p[0], p[1], ld); P.scl[P.scl.length - 1].gh = 1;
+      var det = el('g', {'class':'ghd'}, rootD), cmp = el('g', {'class':'ghc'}, rootC);
       var bx = el('g', {}), body = el('g', {}), CU = 62, x = c.off[0] + 18, y0 = c.off[1], top = 1e9, bot = -1e9, right = x, by;
       var cubs = [], viaX = null;
       var hasUp = c.secs.some(function(sc){ return sc.up.length; });
@@ -223,12 +223,15 @@
       el('rect', {x:bx0, y:bt, width:bw, height:20, rx:10, fill:'#216279'}, bx);
       el('rect', {x:bx0, y:bt + 10, width:bw, height:10, fill:'#216279'}, bx);
       txt(bx, bx0 + 10, bt + 14, c.nm, {'font-size':10.5, 'font-weight':700, fill:'#fff'});
-      /* tampilan ringkas saat peta diperkecil */
-      el('circle', {cx:0, cy:0, r:9, fill:'rgba(33,98,121,.18)', stroke:'#216279', 'stroke-width':1.6}, cmp);
-      var lw = c.nm.length * 5.9 + 14;
-      el('rect', {x:12, y:-9, width:lw, height:18, rx:9, fill:'#216279'}, cmp);
-      txt(cmp, 19, 3.6, c.nm, {'font-size':9.6, 'font-weight':700, fill:'#fff'});
-      P.gh.push({det:det, cmp:cmp, bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0});
+      var xb = el('g', {'class':'ghx', 'data-ghx':P.gh.length}, bx); /* tombol tutup */
+      el('rect', {x:bx0 + bw - 22, y:bt + 2, width:18, height:16, rx:4, fill:'rgba(255,255,255,.18)'}, xb);
+      txt(xb, bx0 + bw - 13, bt + 14, '×', {'font-size':14, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
+      /* tanda GH: persegi panjang di lokasi GH; klik untuk membuka rincian */
+      var lw = c.nm.length * 6.1 + 18, cg = el('g', {'class':'ghr', 'data-gh':P.gh.length}, cmp);
+      var cr = el('rect', {x:-lw / 2, y:-11, width:lw, height:22, rx:2, fill:'rgba(33,98,121,.92)', stroke:'#fff', 'stroke-width':1.6}, cg);
+      txt(cg, 0, 4, c.nm, {'font-size':9.8, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
+      det.style.display = 'none';
+      P.gh.push({det:det, cmp:cmp, cr:cr, bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0, open:false, sw:Object.keys(done).filter(function(k){ return !(k in done0); })});
     });
     return done;
   }
@@ -293,7 +296,7 @@
       'Beban memakai skenario SINCAL (cos φ 1); tegangan rel pembangkit dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
       (m.gabung.length ? m.gabung.length + ' celah gambar di SINCAL (ujung saklar yang belum menempel ke rel) disambungkan otomatis. ' : '') +
       (m.off.length ? 'Tidak beroperasi di file SINCAL: ' + esc(m.off.join(', ')) + ' (ditampilkan terbuka). ' : '') +
-      'Penamaan GH mengikuti arahan pengguna (15–16 Des 2026): GH PLTD Sewa (kubikel Express 1, Express 2, Lala, Waprea, Express PLTD), GH Kota (di dalam kota), GH PLTD Namlea (SW36031, SW36033, dan saklar di sekitarnya). PLTD Mako mengikuti SINCAL (nama PLTD Mako dan PLTD Batu Jungku di data aset tertukar). Kotak GH menata kubikel di sekitar rel busbar; kotak rinci tampil saat peta diperbesar.';
+      'Penamaan GH mengikuti arahan pengguna (15–16 Des 2026): GH PLTD Sewa (kubikel Express 1, Express 2, Lala, Waprea, Express PLTD), GH Kota (di dalam kota), GH PLTD Namlea (SW36031, SW36033, dan saklar di sekitarnya). PLTD Mako mengikuti SINCAL (nama PLTD Mako dan PLTD Batu Jungku di data aset tertukar). GH ditandai persegi panjang di lokasinya; klik persegi panjang untuk membuka rincian rel busbar dan kubikelnya.';
     siap = true;
     PN.forEach(function(P){ var l = P.wrap.querySelector('.scw-load'); if (l) l.remove(); });
     run(null); pf0 = pf;
@@ -472,16 +475,16 @@
     /* panah: jarak antarpanah minimal ±90 px di layar; panah tengah tampil bila salurannya cukup panjang di layar */
     var lv = Math.max(0, Math.ceil(Math.log2(90 * P.vb.w / R.width / ARRG)));
     P.arrG.forEach(function(a){ a.g.style.display = a.lv >= lv ? '' : 'none'; });
-    var rinci = P.vb.w / R.width < GH_UPP || P.vb.w < 300;
-    (P.gh || []).forEach(function(h){ h.det.style.display = rinci ? '' : 'none'; h.cmp.style.display = rinci ? 'none' : '';
-      if (!rinci) return; /* kotak dipindah ke kiri bila terpotong tepi kanan layar */
+    var srcOff = false;
+    (P.gh || []).forEach(function(h, j){ h.det.style.display = h.open ? '' : 'none'; h.cr.setAttribute('stroke', h.open ? '#FFC000' : '#fff');
+      if (!h.open) return; if (j === 0) srcOff = true; /* kotak dipindah/ digeser bila terpotong tepi layar */
       var px = (h.x - P.vb.x) / P.vb.w * R.width, k = GPX / 11 * ghK, wl = (h.bx0 + h.bw) * k, f;
       if (px + wl <= R.width - 64) f = 0;                       /* muat di kanan */
       else if (px - wl >= 8) f = -2 * h.bx0 - h.bw;             /* pindah ke kiri */
       else f = Math.round(Math.max(8 - px - h.bx0 * k, R.width - 64 - px - wl) / k); /* geser agar tetap di layar */
       if (f !== h.f) { h.f = f; h.flip.setAttribute('transform', f ? 'translate(' + f + ',0)' : '');
         var e0 = h.bx0 + f, e1 = e0 + h.bw; h.lead.setAttribute('x2', e0 > 0 ? e0 : e1 < 0 ? e1 : 0); } });
-    if (P.srcEls && P.srcEls[0]) P.srcEls[0].style.display = rinci ? 'none' : '';
+    if (P.srcEls && P.srcEls[0]) P.srcEls[0].style.display = srcOff ? 'none' : '';
   }
   function setVB(P){ clampVB(P); P.svg.setAttribute('viewBox', P.vb.x + ' ' + P.vb.y + ' ' + P.vb.w + ' ' + P.vb.h); if (P.k === 0) { skala(P); ubin(P); } }
   function fit(P){ var R = rect(P); if (!R.width || !R.height || !P.full) return; var ar = R.width / R.height, w = P.full.w, h = P.full.h; if (w / h > ar) h = w / ar; else w = h * ar; P.vb = {x:(P.full.w - w) / 2, y:(P.full.h - h) / 2, w:w, h:h}; setVB(P); }
@@ -497,7 +500,7 @@
   function swRect(P, i){ if (P.k === 1) return D.s[i].r; var p = D.geo.s[i]; return [p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1]; }
   function nodeRect(P, n){ var p = confPos(P, n); return p ? [p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1] : null; }
   function lnRect(P, k){ var r = null; (P.byK[k] || []).forEach(function(i){ r = bbox(P.E[i][2], r); }); return r; }
-  function fokusSw(i, both){ PN.forEach(function(P){ zoomTo(P, swRect(P, i), D.ghS && D.ghS[D.s[i].lb] ? 110 : padOf(P, 170)); flash(P, swRect(P, i)); }); }
+  function fokusSw(i, both){ PN.forEach(function(P){ (P.gh || []).forEach(function(h){ if (h.sw.indexOf(String(i)) >= 0) h.open = true; }); zoomTo(P, swRect(P, i), D.ghS && D.ghS[D.s[i].lb] ? 110 : padOf(P, 170)); flash(P, swRect(P, i)); }); }
   function fokusNode(n){ PN.forEach(function(P){ var r = nodeRect(P, n); if (r) { zoomTo(P, r, padOf(P, 140)); flash(P, r); } }); }
   function center(P, r){ /* geser panel ke kotak r tanpa mengubah skala, kecuali sedang tampil penuh */
     if (!P.vb || P.vb.w >= fitW(P) * .9) return zoomTo(P, r, padOf(P, 160));
@@ -553,7 +556,9 @@
       ptr.delete(e.pointerId); svg.classList.remove('drag');
       if (drag && moved <= 4 && siap) {
         var g = drag.t.closest && drag.t.closest('.sw');
+        var gh = drag.t.closest && drag.t.closest('[data-gh],[data-ghx]');
         if (g) { var i = +g.getAttribute('data-i'); toggle(i); }
+        else if (gh) { var h = P.gh[+(gh.getAttribute('data-gh') || gh.getAttribute('data-ghx'))]; h.open = gh.hasAttribute('data-gh') ? !h.open : false; skala(P); }
               }
       drag = null; if (ptr.size < 2) pinch = null;
     };
