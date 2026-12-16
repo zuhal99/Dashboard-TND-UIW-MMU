@@ -148,7 +148,7 @@
   function scaler(P, x, y, parent){ var g = el('g', {}, parent); P.scl.push({g:g, x:x, y:y}); return g; }
   /* ---------- kotak GH: rel busbar + kubikel tertata (arahan pengguna 16 Des 2026) ---------- */
   var GHC = [
-    {nm:'GH PLTD Sewa', n:3794, off:[34, -150], secs:[{n:3794, up:['SW36112'], down:['SW36057', 'SW36055', 'SW36058', 'OG WAPREA (GI NAMLEA)', 'SW35940']}],
+    {nm:'GH PLTD Sewa', n:3794, kiri:1, off:[34, -150], secs:[{n:3794, up:['SW36112'], down:['SW36057', 'SW36055', 'SW36058', 'OG WAPREA (GI NAMLEA)', 'SW35940']}],
       gen:{n:3958, via:'SW36112', sw:['SW36722', 'SW36723']}},
     {nm:'GH Kota', n:3834, off:[40, -120], secs:[{n:3834, up:['INC EXPRESS 2'], down:['SW36047', 'SW36070']}, {n:3835, up:['INC EXPRESS 1'], down:['SW36064', 'SW36072']}], kop:'SW36030'},
     {nm:'GH PLTD Namlea', n:3837, off:[40, 26], secs:[{n:3837, up:[], down:['SW36031', 'SW36033', 'SW36034', 'SW36035', 'SW36039']}]}
@@ -227,9 +227,13 @@
       el('rect', {x:bx0 + bw - 22, y:bt + 2, width:18, height:16, rx:4, fill:'rgba(255,255,255,.18)'}, xb);
       txt(xb, bx0 + bw - 13, bt + 14, '×', {'font-size':14, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
       /* tanda GH: persegi panjang di lokasi GH; klik untuk membuka rincian */
-      var lw = c.nm.length * 6.1 + 18, cg = el('g', {'class':'ghr', 'data-gh':P.gh.length}, cmp);
-      var cr = el('rect', {x:-lw / 2, y:-11, width:lw, height:22, rx:2, fill:'rgba(33,98,121,.92)', stroke:'#fff', 'stroke-width':1.6}, cg);
-      txt(cg, 0, 4, c.nm, {'font-size':9.8, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
+      /* ukuran sama dengan tanda PLTD Mako: kotak kecil + nama di sampingnya */
+      var cg = el('g', {'class':'ghr', 'data-gh':P.gh.length}, cmp);
+      var cr = el('rect', {'class':'ghk', x:-10, y:-7, width:20, height:14, rx:2, fill:'#216279', stroke:'#fff', 'stroke-width':1.4}, cg);
+      el('line', {x1:-6, y1:0, x2:6, y2:0, stroke:'#fff', 'stroke-width':1.8}, cg);
+      var tw = c.nm.length * 6.4, kiri = !!c.kiri;
+      el('rect', {x:kiri ? -14 - tw : -12, y:-10, width:tw + 26, height:20, fill:'transparent'}, cg); /* bidang klik */
+      txt(cg, kiri ? -13 : 13, 4, c.nm, {'font-size':10.5, 'font-weight':700, fill:'#1f2a37', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke', 'text-anchor':kiri ? 'end' : 'start'});
       det.style.display = 'none';
       P.gh.push({det:det, cmp:cmp, cr:cr, bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0, open:false, sw:Object.keys(done).filter(function(k){ return !(k in done0); })});
     });
@@ -476,7 +480,7 @@
     var lv = Math.max(0, Math.ceil(Math.log2(90 * P.vb.w / R.width / ARRG)));
     P.arrG.forEach(function(a){ a.g.style.display = a.lv >= lv ? '' : 'none'; });
     var srcOff = false;
-    (P.gh || []).forEach(function(h, j){ h.det.style.display = h.open ? '' : 'none'; h.cr.setAttribute('stroke', h.open ? '#FFC000' : '#fff');
+    (P.gh || []).forEach(function(h, j){ h.det.style.display = h.open ? '' : 'none'; h.cr.setAttribute('stroke', h.open ? '#FFC000' : '#fff'); h.cr.setAttribute('stroke-width', h.open ? 2.6 : 1.4);
       if (!h.open) return; if (j === 0) srcOff = true; /* kotak dipindah/ digeser bila terpotong tepi layar */
       var px = (h.x - P.vb.x) / P.vb.w * R.width, k = GPX / 11 * ghK, wl = (h.bx0 + h.bw) * k, f;
       if (px + wl <= R.width - 64) f = 0;                       /* muat di kanan */
