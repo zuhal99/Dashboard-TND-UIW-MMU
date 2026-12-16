@@ -53,7 +53,10 @@
   function nF(){ return D.f.length; }
   function lname(l){ return l >= nF() ? D.src[l - nF()].nm : D.f[l].nm; }
   function lcol(l){ return l >= nF() ? SRCC : D.f[l].c; }
-  function label(s){ return s.lb + (s.z ? ' · ' + s.z : ''); }
+  /* nama kubikel dari pengguna untuk saklar yang di SINCAL hanya bernama kode (16 Des 2026) */
+  var NAMA = {'SW35940':'EXPRESS PLTD'};
+  function nmSw(s){ return NAMA[s.lb] ? NAMA[s.lb] + ' (' + s.lb + ')' : s.lb; }
+  function label(s){ return nmSw(s) + (s.z ? ' · ' + s.z : ''); }
   function uniq(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
   function pemasok(s){ return uniq(s.n.map(function(n){ return res.lab[n]; }).filter(function(x){ return x >= 0; })).map(lname); }
   function vcol(v){ for (var i = 0; i < VCOL.length; i++) if (v < VCOL[i][0]) return VCOL[i][1]; return VCOL[3][1]; }
@@ -196,10 +199,11 @@
         ln.push(el('line', {x1:cx, y1:sy + dir * 8, x2:cx, y2:by + dir * 46, 'stroke-width':2}, body));
         var o = drawSw(s, i, body, [cx - 7, sy - 7, cx + 7, sy + 7]); o.stub = ln; o.busEl = busEl; P.swEls[i] = o;
         var ly = dir > 0 ? by + 58 : by - 72, nm2 = s.z || '';
-        var fr = {i:i, cx:cx, sy:sy, dir:dir, ly:ly, bus:busEl, nm:s.lb.replace(' (GI NAMLEA)', ''), z:nm2}; fl.push(fr);
+        var fr = {i:i, cx:cx, sy:sy, dir:dir, ly:ly, bus:busEl, nm:NAMA[s.lb] || s.lb.replace(' (GI NAMLEA)', ''), z:nm2}; fl.push(fr);
         if (c.gen && name === c.gen.via) { viaX = cx; fr.via = 1; txt(body, cx + 12, sy + 3, s.lb, {'font-size':8.4, 'font-weight':700, fill:'#132C42'}); flowLbl(fr, body); return; }
-        txt(body, cx, ly, s.lb.replace(' (GI NAMLEA)', ''), {'font-size':8.6, 'font-weight':700, fill:'#132C42', 'text-anchor':'middle'});
-        if (nm2) txt(body, cx, ly + 11, (dir > 0 ? '' : 'dari ') + nm2, {'font-size':8, fill:'#4b5b6b', 'text-anchor':'middle'});
+        txt(body, cx, ly, NAMA[s.lb] || s.lb.replace(' (GI NAMLEA)', ''), {'font-size':8.6, 'font-weight':700, fill:'#132C42', 'text-anchor':'middle'});
+        if (NAMA[s.lb]) nm2 = s.lb; /* kode SINCAL sebagai keterangan */
+        if (nm2) txt(body, cx, ly + 11, (dir > 0 || NAMA[s.lb] ? '' : 'dari ') + nm2, {'font-size':8, fill:'#4b5b6b', 'text-anchor':'middle'});
         top = Math.min(top, ly - 12); bot = Math.max(bot, ly + 14);
         flowLbl(fr, body);
       }
@@ -466,7 +470,7 @@
     var ORD = ['GH PLTD Sewa', 'GH Kota', 'GH PLTD Namlea', 'GH PLTD Mako']; var gis = []; D.f.forEach(function(f){ if (gis.indexOf(f.gi) < 0) gis.push(f.gi); }); gis.sort(function(a, b){ return (ORD.indexOf(a) + 99) % 99 - (ORD.indexOf(b) + 99) % 99; });
     var openGI = sec.__giOpen || (sec.__giOpen = {});
     q('.scw-feeders').innerHTML = gis.map(function(g){ var idx = []; D.f.forEach(function(f, i){ if (f.gi === g) idx.push(i); }); var nIn = idx.filter(function(i){ return st[D.f[i].s]; }).length;
-      return '<li class="scw-gi"><details data-gi="' + esc(g) + '"' + (openGI[g] === false ? '' : ' open') + '><summary>' + esc(g) + ' <span>' + nIn + '/' + idx.length + ' masuk</span></summary><ul>' + idx.map(function(i){ var f = D.f[i]; return '<li class="scw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="scw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>' + esc(f.sw) + ' ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' trafo</span></li>'; }).join('') + '</ul></details></li>'; }).join('');
+      return '<li class="scw-gi"><details data-gi="' + esc(g) + '"' + (openGI[g] === false ? '' : ' open') + '><summary>' + esc(g) + ' <span>' + nIn + '/' + idx.length + ' masuk</span></summary><ul>' + idx.map(function(i){ var f = D.f[i]; return '<li class="scw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="scw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>' + esc(NAMA[f.sw] ? NAMA[f.sw] + ' (' + f.sw + ')' : f.sw) + ' ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' trafo</span></li>'; }).join('') + '</ul></details></li>'; }).join('');
     q('.scw-gens').innerHTML = D.src.map(function(s, i){ var op = s.gens.filter(function(g){ return g.op; }), cap = op.reduce(function(a, g){ return a + g.sn; }, 0), p = s.gens.reduce(function(a, g){ return a + g.P; }, 0);
       var on = res.lab[s.o[0]] >= 0;
       return '<li class="scw-gh"><span>' + esc(s.nm) + '<small style="display:block;color:var(--mut);font-size:11.5px">' + op.length + '/' + s.gens.length + ' unit · ' + fx(cap, 1) + ' MVA · SINCAL ' + fx(p, 2) + ' MW</small></span><span class="c">' + cnt[nF() + i] + ' trafo langsung</span></li>'; }).join('');
@@ -484,7 +488,7 @@
     var s = D.s[i], sides = pemasok(s);
     var fh = s.f >= 0 ? ' · kepala penyulang ' + esc(D.f[s.f].nm) + ' (' + esc(D.f[s.f].gi) + ')' : '';
     var v = Math.max(pf.v[s.n[0]] || 0, pf.v[s.n[1]] || 0);
-    q('.scw-sel').innerHTML = '<div class="t">' + esc(s.lb) + '</div><div class="m">' + esc(KN[s.k] || s.k) + (s.inc ? ' incoming' : '') + (s.z ? ' · zona ' + esc(s.z) : '') + fh + '</div>' +
+    q('.scw-sel').innerHTML = '<div class="t">' + esc(nmSw(s)) + '</div><div class="m">' + esc(KN[s.k] || s.k) + (s.inc ? ' incoming' : '') + (s.z ? ' · zona ' + esc(s.z) : '') + fh + '</div>' +
       '<div style="margin-top:6px">Status: <b>' + (st[i] ? 'Tertutup' : 'Terbuka') + '</b>' + (st[i] !== st0[i] ? ' · <span class="scw-dead" style="color:#b58a00">berbeda dari normal</span>' : '') + '<br>Dipasok: ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + (v ? '<br>Tegangan: ' + fx(v, 2) + '%' : '') + '</div>' +
       '<div class="scw-row"><button type="button" data-leg="' + i + '">' + (st[i] ? 'Buka' : 'Tutup') + '</button><button type="button" data-zoomsw="' + i + '">Perbesar</button></div>';
   }
@@ -559,7 +563,7 @@
     sorot(null);
     if (!g) { tipEl.style.display = 'none'; return; }
     var i = +g.getAttribute('data-i'), s = D.s[i], sides = pemasok(s);
-    showTip(e, '<b>' + esc(s.lb) + '</b><br>' + esc(KN[s.k] || s.k) + (s.z ? ' · ' + esc(s.z) : '') + '<br>' + (st[i] ? 'Close' : 'Open') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'open' : 'close') + '</span>');
+    showTip(e, '<b>' + esc(nmSw(s)) + '</b><br>' + esc(KN[s.k] || s.k) + (s.z ? ' · ' + esc(s.z) : '') + '<br>' + (st[i] ? 'Close' : 'Open') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'open' : 'close') + '</span>');
   }
   function tipKonduktor(e){
     var L0 = edgeLab(e), fi = L0.fi, h;
