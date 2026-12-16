@@ -9,7 +9,7 @@
   'use strict';
   if (window.__sincalWeb) return; window.__sincalWeb = true;
   var HAL = 'sincal';
-  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216b'};
+  var SISTEM = {nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216c'};
   var IK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3v6m-3 0h6M5 9v5l7 0v7m0-7h7v-4m-3 0h6M12 21h-3m3 0h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var NS = 'http://www.w3.org/2000/svg';
   var KN = {CB:'CB / Kopel', LBS:'LBS', REC:'Recloser', PMCB:'PMCB', SW:'Saklar (tanpa nama di SINCAL)'};
@@ -336,7 +336,7 @@
     q('#scw-names').innerHTML = D.s.map(function(s){ return '<option value="' + esc(label(s)) + '">'; }).join('') + D.t.map(function(t){ return '<option value="' + esc(t.nm) + '">'; }).join('');
     var m = D.meta;
     q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi, ' + m.gen + ' unit pembangkit). Panel geografis memakai koordinat gambar SINCAL. Hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ' dipakai sebagai pembanding. ' +
-      'Beban memakai skenario SINCAL (cos φ 1); tegangan rel pembangkit dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
+      'Beban memakai skenario SINCAL (cos φ 1)' + (m.skala ? ', kecuali beban trafo feeder Waegeren, Kayeli, dan Savana (PLTD Mako s.d. Recloser Jamilu) yang dinaikkan proporsional sesuai data beban 16 Des 2026 (2,65 / 1,70 / 1,10 MW), sehingga pembanding hasil SINCAL untuk sistem Mako tidak lagi setara' : '') + '; tegangan rel pembangkit dibuat tetap. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. ' +
       (m.gabung.length ? m.gabung.length + ' celah gambar di SINCAL (ujung saklar yang belum menempel ke rel) disambungkan otomatis. ' : '') +
       (m.off.length ? 'Tidak beroperasi di file SINCAL: ' + esc(m.off.join(', ')) + ' (ditampilkan terbuka). ' : '') +
       'Penamaan GH mengikuti arahan pengguna (15–16 Des 2026): GH PLTD Sewa (kubikel Express 1, Express 2, Lala, Waprea, Express PLTD), GH Kota (di dalam kota), GH PLTD Namlea (SW36031, SW36033, dan saklar di sekitarnya), GH PLTD Mako (rel A dari mesin, rel B Kayeli dan Savana, kopel SW36566). PLTD Mako mengikuti SINCAL (nama PLTD Mako dan PLTD Batu Jungku di data aset tertukar). GH ditandai persegi panjang di lokasinya; klik persegi panjang untuk membuka rincian rel busbar dan kubikelnya.';
