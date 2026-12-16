@@ -90,13 +90,15 @@
     /* hasil */
     var vmag = new Float64Array(nn).fill(NaN);
     for (i = 0; i < nn; i++) if (bid[i] >= 0) { var q = bid[i]; vmag[i] = Math.hypot(V[2 * q], V[2 * q + 1]) * 100; }
-    var lnI = new Float64Array(D.ln.length).fill(NaN), loss = 0;
+    var lnI = new Float64Array(D.ln.length).fill(NaN), loss = 0, eP = {};
     br.forEach(function(x){ var dr = V[2 * x.a] - V[2 * x.b], di = V[2 * x.a + 1] - V[2 * x.b + 1];
       var ir = x.g * dr - x.s * di, ii = x.g * di + x.s * dr, I = Math.hypot(ir, ii);
+      /* daya aktif (MW) yang keluar dari ujung a dan ujung b ke saluran: P = Re(V conj(I)) */
+      eP[x.ei] = [V[2 * x.a] * ir + V[2 * x.a + 1] * ii, -(V[2 * x.b] * ir + V[2 * x.b + 1] * ii)];
       lnI[x.ln] = Math.max(isNaN(lnI[x.ln]) ? 0 : lnI[x.ln], I * IB);
       loss += I * I * D.ln[x.ln].R / ZB; });
     var pload = 0; for (i = 0; i < nb; i++) pload += Pl[i];
-    return {ok:conv, it:it + 1, v:vmag, I:lnI, loss:loss, pload:pload, bus:nb};
+    return {ok:conv, it:it + 1, v:vmag, I:lnI, loss:loss, pload:pload, bus:nb, eP:eP};
   }
 
   /* Pelabelan pasokan: BFS dari rel PLTD; melewati saklar kepala penyulang dari sisi rel mengganti label ke penyulang itu.
@@ -106,6 +108,27 @@
     var adj = []; for (var i = 0; i < D.nn; i++) adj.push([]);
     D.e.forEach(function(e){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
     return (D.__adj = adj);
+  }
+  /* daya aktif (MW) lewat saklar j dari ujung n[0] ke n[1]: jumlah beban + aliran keluar dari himpunan simpul sisi n[1]
+     (dihubungkan sambungan nol dan saklar tertutup lain, tanpa saklar j); positif = mengalir dari n[0] ke n[1] */
+  function swP(D, st, R, j){
+    if (!st[j] || !R || !R.eP) return NaN;
+    var s0 = D.s[j], adj = D.__z;
+    if (!adj) { adj = D.__z = {}; var ad = function(u, v, t){ (adj[u] = adj[u] || []).push([v, t]); (adj[v] = adj[v] || []).push([u, t]); };
+      D.e.forEach(function(e){ if (e[3] < 0) ad(e[0], e[1], -1); }); D.s.forEach(function(s, k){ ad(s.n[0], s.n[1], k); }); }
+    var src = {}; D.src.forEach(function(sr){ sr.o.forEach(function(o){ src[o] = 1; }); });
+    function side(st0, ot){ var S = {}, q = [st0], hs = 0; S[st0] = 1; if (src[st0]) hs = 1;
+      while (q.length) { var u = q.pop(); (adj[u] || []).forEach(function(x){ var v = x[0], t = x[1]; if (t === j || S[v]) return; if (t >= 0 && !st[t]) return; S[v] = 1; if (src[v]) hs = 1; q.push(v); }); }
+      return S[ot] ? null : {S:S, src:hs}; }
+    function out(S){ var P = 0;
+      D.t.forEach(function(t){ if (S[t.n] && !isNaN(R.v[t.n])) P += t.P; });
+      (D.ml || []).forEach(function(m){ if (S[m[0]] && !isNaN(R.v[m[0]])) P += m[1]; });
+      D.e.forEach(function(e, ei){ var f = R.eP[ei]; if (!f) return; var ia = S[e[0]], ib = S[e[1]]; if (ia && !ib) P += f[0]; else if (ib && !ia) P += f[1]; });
+      return P; }
+    var B = side(s0.n[1], s0.n[0]); if (!B) return NaN; /* loop rel: tidak terdefinisi */
+    if (!B.src) return out(B.S);
+    var A = side(s0.n[0], s0.n[1]); if (!A || A.src) return NaN;
+    return -out(A.S);
   }
   function label(D, st){
     var nn = D.nn, F = D.f.length, adj = adjOf(D), lab = new Int16Array(nn).fill(-1), dist = new Int32Array(nn).fill(-1), qq = [], conf = new Map();
@@ -126,6 +149,6 @@
     }
     return {lab:lab, dist:dist, conf:Array.from(conf.values())};
   }
-  var api = {hitung:hitung, label:label};
+  var api = {swP:swP, hitung:hitung, label:label};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SincalPF = api;
 })(this);
