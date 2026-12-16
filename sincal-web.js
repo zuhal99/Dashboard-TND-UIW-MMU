@@ -158,6 +158,25 @@
   ];
   function swIdx(lb){ for (var i = 0; i < D.s.length; i++) if (D.s[i].lb === lb) return i; return -1; }
   function elDraw(n){ for (var i = 0; i < D.el.length; i++) if (D.el[i] === n) return i; return -1; }
+  /* ---------- daya MW per kubikel di rincian GH (Konsep 1 pilihan pengguna 16 Des 2026) ---------- */
+  var C_OUT = '#0A6EB4', C_IN = '#1E8E3E', C_0 = '#7d8b99';
+  function flowLbl(fr, body){ /* teks MW di bawah nama kubikel, diisi ulang tiap hitung */
+    var y = fr.kop ? fr.sy + 32 : fr.via ? fr.sy + 15 : fr.dir > 0 ? fr.ly + 22 : fr.ly - 12, x = fr.via ? fr.cx + 12 : fr.cx;
+    fr.t = txt(body, x, y, '', {'font-size':8.4, 'font-weight':700, 'text-anchor':fr.via ? 'start' : 'middle'});
+  }
+  function ghFlow(h){
+    var tin = 0, tout = 0;
+    h.fl.forEach(function(f){
+      var s = D.s[f.i], v = st[f.i] ? SincalPF.swP(D, st, pf, f.i) : NaN;
+      if (!isNaN(v) && D.el[s.n[0]] !== f.bus) v = -v; /* positif = keluar dari rel (kopel: dari rel kiri ke kanan) */
+      var off = !st[f.i], nol = !off && (isNaN(v) || Math.abs(v) < 0.005), out = v > 0;
+      if (!f.kop && !off && !nol) { if (out) tout += v; else tin -= v; }
+      var down = f.dir > 0 ? out : !out; /* arah fisik di gambar */
+      f.t.textContent = off ? (f.kop ? 'terbuka' : 'lepas') : nol ? '0 MW' : (f.kop ? (out ? '→ ' : '← ') : down ? '▼ ' : '▲ ') + fx(Math.abs(v), 2) + ' MW';
+      f.t.setAttribute('fill', off || nol ? C_0 : f.kop ? '#216279' : out ? C_OUT : C_IN);
+    });
+    h.sumT.textContent = 'Masuk ' + fx(tin, 2) + ' MW · Keluar ' + fx(tout, 2) + ' MW';
+  }
   function drawGH(P, gs){
     P.gh = []; var done = {}, lc = el('g', {}, gs), ld = el('g', {}, gs); /* rincian selalu di atas tanda GH */
     GHC.forEach(function(c){
@@ -165,7 +184,7 @@
       var done0 = Object.assign({}, done), rootC = scaler(P, p[0], p[1], lc); P.scl[P.scl.length - 1].gh = 1; var rootD = scaler(P, p[0], p[1], ld); P.scl[P.scl.length - 1].gh = 1;
       var det = el('g', {'class':'ghd'}, rootD), cmp = el('g', {'class':'ghc'}, rootC);
       var bx = el('g', {}), body = el('g', {}), CU = 62, x = c.off[0] + 18, y0 = c.off[1], top = 1e9, bot = -1e9, right = x, by;
-      var cubs = [], viaX = null, genR = 0;
+      var cubs = [], viaX = null, genR = 0, fl = [];
       var hasUp = c.secs.some(function(sc){ return sc.up.length; });
       by = y0 + (c.gen ? 150 : hasUp ? 92 : 40);
       var bus = [];
@@ -177,10 +196,12 @@
         ln.push(el('line', {x1:cx, y1:sy + dir * 8, x2:cx, y2:by + dir * 46, 'stroke-width':2}, body));
         var o = drawSw(s, i, body, [cx - 7, sy - 7, cx + 7, sy + 7]); o.stub = ln; o.busEl = busEl; P.swEls[i] = o;
         var ly = dir > 0 ? by + 58 : by - 72, nm2 = s.z || '';
-        if (c.gen && name === c.gen.via) { viaX = cx; txt(body, cx + 12, sy + 3, s.lb, {'font-size':8.4, 'font-weight':700, fill:'#132C42'}); return; }
+        var fr = {i:i, cx:cx, sy:sy, dir:dir, ly:ly, bus:busEl, nm:s.lb.replace(' (GI NAMLEA)', ''), z:nm2}; fl.push(fr);
+        if (c.gen && name === c.gen.via) { viaX = cx; fr.via = 1; txt(body, cx + 12, sy + 3, s.lb, {'font-size':8.4, 'font-weight':700, fill:'#132C42'}); flowLbl(fr, body); return; }
         txt(body, cx, ly, s.lb.replace(' (GI NAMLEA)', ''), {'font-size':8.6, 'font-weight':700, fill:'#132C42', 'text-anchor':'middle'});
         if (nm2) txt(body, cx, ly + 11, (dir > 0 ? '' : 'dari ') + nm2, {'font-size':8, fill:'#4b5b6b', 'text-anchor':'middle'});
         top = Math.min(top, ly - 12); bot = Math.max(bot, ly + 14);
+        flowLbl(fr, body);
       }
       c.secs.forEach(function(sc, k){
         if (k > 0) { /* kopel rel */
@@ -188,6 +209,7 @@
             bus.push({n:-1, l:el('line', {x1:x - 4, y1:by, x2:kx - 9, y2:by, 'stroke-width':4.5}, body), a:sc.n});
             bus.push({n:-1, l:el('line', {x1:kx + 9, y1:by, x2:x + CU * 1.1 + 4, y2:by, 'stroke-width':4.5}, body), a:sc.n});
             var o = drawSw(D.s[ki], ki, body, [kx - 7, by - 7, kx + 7, by + 7]); P.swEls[ki] = o;
+            var fk = {i:ki, cx:kx, sy:by, dir:0, ly:by + 22, kop:1, bus:c.secs[k - 1].n, nm:c.kop, z:'Kopel'}; fl.push(fk); flowLbl(fk, body);
             txt(body, kx, by + 22, 'Kopel ' + c.kop, {'font-size':8, fill:'#4b5b6b', 'text-anchor':'middle'}); }
           x += CU * 1.1;
         }
@@ -224,6 +246,7 @@
         top = Math.min(top, gy - 74); genR = gx1 + 80;
       }
       top = Math.min(top, by - 20);
+      bot += 10; if (hasUp && !c.gen) top -= 10; /* ruang teks MW */
       var bx0 = c.off[0], bw = Math.max(right, c.gen ? c.off[0] + 18 + 2 * CU + 70 : 0, genR) - bx0 + 18, bt = top - 22, bh = bot - bt + 10;
       /* garis penunjuk dari lokasi GH ke kotak */
       var ly = Math.max(bt + 24, Math.min(0, bt + bh - 10));
@@ -234,6 +257,7 @@
       el('rect', {x:bx0, y:bt, width:bw, height:20, rx:10, fill:'#216279'}, bx);
       el('rect', {x:bx0, y:bt + 10, width:bw, height:10, fill:'#216279'}, bx);
       txt(bx, bx0 + 10, bt + 14, c.nm, {'font-size':10.5, 'font-weight':700, fill:'#fff'});
+      var sumT = txt(bx, bx0 + bw - 28, bt + 14, '', {'font-size':8.6, fill:'#dff3f6', 'text-anchor':'end'});
       var xb = el('g', {'class':'ghx', 'data-ghx':P.gh.length}, bx); /* tombol tutup */
       el('rect', {x:bx0 + bw - 22, y:bt + 2, width:18, height:16, rx:4, fill:'rgba(255,255,255,.18)'}, xb);
       txt(xb, bx0 + bw - 13, bt + 14, '×', {'font-size':14, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
@@ -246,7 +270,7 @@
       el('rect', {x:kiri ? -14 - tw : -12, y:-10, width:tw + 26, height:20, fill:'transparent'}, cg); /* bidang klik */
       txt(cg, kiri ? -13 : 13, 4, c.nm, {'font-size':10.5, 'font-weight':700, fill:'#1f2a37', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke', 'text-anchor':kiri ? 'end' : 'start'});
       det.style.display = 'none';
-      P.gh.push({det:det, cmp:cmp, cr:cr, bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0, open:false, sw:Object.keys(done).filter(function(k){ return !(k in done0); })});
+      P.gh.push({det:det, cmp:cmp, cr:cr, bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0, open:false, fl:fl, sumT:sumT, sw:Object.keys(done).filter(function(k){ return !(k in done0); })});
     });
     return done;
   }
@@ -397,7 +421,7 @@
         var stc = fo < 0 ? '#9aa5b1' : mode === 'f' ? lcol(fo) : '#132C42'; o.stub.forEach(function(l){ l.setAttribute('stroke', stc); });
         if (o.busEl != null) { var bl = -1; for (j = 0; j < s.n.length; j++) if (D.el[s.n[j]] === o.busEl) bl = res.lab[s.n[j]]; o.stub[0].setAttribute('stroke', bl >= 0 ? (mode === 'f' ? lcol(bl) : '#132C42') : '#9aa5b1'); } }
     });
-    (P.gh || []).forEach(function(h){ h.bus.forEach(function(b){ var n = b.n >= 0 ? b.n : elDraw(b.a); b.l.setAttribute('stroke', n >= 0 && res.lab[n] >= 0 ? '#132C42' : '#9aa5b1'); }); });
+    (P.gh || []).forEach(function(h){ ghFlow(h); h.bus.forEach(function(b){ var n = b.n >= 0 ? b.n : elDraw(b.a); b.l.setAttribute('stroke', n >= 0 && res.lab[n] >= 0 ? '#132C42' : '#9aa5b1'); }); });
     while (P.hl.firstChild) P.hl.removeChild(P.hl.firstChild);
     res.conf.forEach(function(c){ var p = confPos(P, c.n); if (p) { var g = P.k === 0 ? scaler(P, p[0], p[1], P.hl) : P.hl; el('circle', {'class':'ring', cx:P.k === 0 ? 0 : p[0], cy:P.k === 0 ? 0 : p[1], r:14}, g); } });
     if (P.k === 0) skala(P);
