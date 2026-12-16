@@ -446,19 +446,19 @@
      Segmen = simpul yang tersambung saluran/penghubung nol; saklar = pemisah antarsegmen.
      Spesifikasi segmen: 'b:<el>' segmen rel, 's:A|B' segmen yang dipakai bersama saklar A dan B, 'a:A|X' sisi saklar A yang bukan sisi X. */
   var SLD = null, view = 'geo';
-  var SL_B = [[3794, 60, 520, 150, 'GH PLTD Sewa', 60, 138], [3834, 590, 780, 360, 'GH Kota', 590, 404], [3835, 820, 1010, 360, '', 0, 0],
-    [3837, 1070, 1300, 560, 'GH PLTD Namlea', 1160, 584], [4248, 600, 820, 760, '', 0, 0], [3909, 860, 1100, 760, 'GH PLTD Mako', 1030, 748]];
+  var SL_B = [[3794, 60, 520, 150, 'GH PLTD Sewa', 60, 138], [3834, 590, 780, 360, 'GH Kota', 590, 404], [3835, 815, 1010, 360, '', 0, 0],
+    [3837, 170, 540, 560, 'GH PLTD Namlea', 440, 584], [4248, 600, 820, 760, '', 0, 0], [3909, 860, 1100, 760, 'GH PLTD Mako', 1030, 748]];
   var SL_L = [
     ['a:SW36112|b:3794', [[250, 84], [250, 112]]], ['b:3794', [[250, 112], [250, 150]]],
     ['b:3794', [[90, 150], [90, 176]]], ['s:OG WAPREA (GI NAMLEA)|PMCB WAIMITING', [[90, 176], [90, 280]]], ['s:PMCB WAIMITING|SW36082', [[90, 280], [90, 380]]],
     ['s:SW36082|RECLOSER WAILIANG', [[90, 380], [90, 480]]], ['s:RECLOSER WAILIANG|RECLOSER WAPLAU', [[90, 480], [90, 580]]], ['a:RECLOSER WAPLAU|RECLOSER WAILIANG', [[90, 580], [90, 690]]],
-    ['b:3794', [[190, 150], [190, 176]]], ['s:SW35940|SW36031', [[190, 176], [190, 300]]],
+    ['b:3794', [[190, 150], [190, 176]]], ['s:SW35940|SW36031', [[190, 176], [190, 530]]], ['b:3837', [[190, 530], [190, 560]]],
     ['b:3794', [[290, 150], [290, 176]]], ['s:SW36058|SW36047', [[290, 176], [290, 270], [610, 270], [610, 330]]], ['b:3834', [[610, 330], [610, 360]]],
     ['b:3794', [[390, 150], [390, 176]]], ['s:SW36055|INC EXPRESS 2', [[390, 176], [390, 245], [680, 245], [680, 330]]], ['b:3834', [[680, 330], [680, 360]]],
     ['b:3794', [[490, 150], [490, 176]]], ['s:SW36057|INC EXPRESS 1', [[490, 176], [490, 220], [920, 220], [920, 330]]], ['b:3835', [[920, 330], [920, 360]]],
-    ['b:3834', [[780, 360], [800, 360]]], ['b:3835', [[800, 360], [820, 360]]],
-    ['b:3834', [[730, 360], [730, 392]]], ['s:SW36070|SW36033', [[730, 392], [730, 470]]],
-    ['b:3835', [[960, 360], [960, 392]]], ['s:SW36064|PMCB KOTA BAWAH', [[960, 392], [960, 460], [1050, 460]]], ['s:PMCB KOTA BAWAH|SW36035', [[1050, 460], [1110, 460], [1110, 530]]], ['b:3837', [[1110, 530], [1110, 560]]],
+    ['b:3834', [[780, 360], [800, 360]]], ['b:3835', [[800, 360], [815, 360]]],
+    ['b:3834', [[730, 360], [730, 392]]], ['s:SW36070|SW36033', [[730, 392], [730, 440], [460, 440], [460, 530]]], ['b:3837', [[460, 530], [460, 560]]],
+    ['b:3835', [[835, 360], [835, 392]]], ['s:SW36064|PMCB KOTA BAWAH', [[835, 392], [835, 480], [700, 480]]], ['s:PMCB KOTA BAWAH|SW36035', [[700, 480], [500, 480], [500, 530]]], ['b:3837', [[500, 530], [500, 560]]],
     ['b:3835', [[880, 360], [880, 392]]], ['s:SW36072|RECLOSER JAMILU', [[880, 392], [880, 500]]], ['s:RECLOSER JAMILU|SW36348', [[880, 500], [880, 565]]],
     ['s:SW36348|SW36077', [[880, 565], [880, 730]]], ['b:3909', [[880, 730], [880, 760]]],
     ['s:SW36348|SW36077', [[880, 600], [920, 600]]], ['a:SW36651|SW36348', [[920, 600], [1000, 600]]], ['s:SW36348|SW36077', [[1000, 600], [1040, 600], [1040, 640], [880, 640]]],
@@ -468,31 +468,30 @@
     ['s:PMCB Unit 6|LBS Unit 11', [[380, 840], [260, 840]]], ['a:LBS Unit 11|PMCB Unit 6', [[260, 840], [180, 840]]],
     ['b:3909', [[1000, 760], [1000, 790]]], ['s:OG KAYELI|PMCB Unit 18', [[1000, 790], [1000, 840], [1100, 840]]], ['s:OG KAYELI|PMCB Unit 17', [[1040, 840], [1040, 890], [1110, 890]]],
     ['s:PMCB Unit 18|SW36647', [[1100, 840], [1220, 840]]], ['a:SW36647|PMCB Unit 18', [[1220, 840], [1330, 840]]], ['a:PMCB Unit 17|OG KAYELI', [[1110, 890], [1250, 890]]],
-    ['s:SW35940|SW36031', [[1190, 500], [1190, 530]]], ['b:3837', [[1190, 530], [1190, 560]]], ['s:SW36070|SW36033', [[1285, 500], [1285, 530]]], ['b:3837', [[1285, 530], [1285, 560]]],
-    ['b:3837', [[1130, 560], [1130, 610]]], ['a:SW36039|b:3837', [[1130, 610], [1130, 650]]], ['b:3837', [[1260, 560], [1260, 610]]], ['a:SW36034|b:3837', [[1260, 610], [1260, 650]]]
+    ['b:3837', [[300, 560], [300, 610]]], ['a:SW36039|b:3837', [[300, 610], [300, 650]]], ['b:3837', [[400, 560], [400, 610]]], ['a:SW36034|b:3837', [[400, 610], [400, 650]]]
   ];
   /* saklar: label, x, y, sisi teks (r kanan, l kiri, c atas-bawah) */
   var SL_S = [['SW36112', 250, 112, 'r'], ['OG WAPREA (GI NAMLEA)', 90, 176, 'r'], ['PMCB WAIMITING', 90, 280, 'r'], ['SW36082', 90, 380, 'r'], ['RECLOSER WAILIANG', 90, 480, 'r'], ['RECLOSER WAPLAU', 90, 580, 'r'],
     ['SW35940', 190, 176, 'r'], ['SW36058', 290, 176, 'r'], ['SW36055', 390, 176, 'r'], ['SW36057', 490, 176, 'r'],
     ['SW36047', 610, 330, 'l'], ['INC EXPRESS 2', 680, 330, 'r'], ['INC EXPRESS 1', 920, 330, 'r'], ['SW36030', 800, 360, 'k'],
-    ['SW36070', 730, 392, 'l'], ['SW36072', 880, 392, 'r'], ['SW36064', 960, 392, 'r'], ['PMCB KOTA BAWAH', 1050, 460, 'c'], ['SW36035', 1110, 530, 'l'],
-    ['LBS BTN', 880, 445, 'l'], ['RECLOSER JAMILU', 880, 500, 'l'], ['SW36348', 880, 565, 'l'], ['SW36651', 920, 600, 'c'], ['LBS WAEBABI', 1000, 600, 'c'],
+    ['SW36070', 730, 392, 'l'], ['SW36072', 880, 392, 'r'], ['SW36064', 835, 392, 'l'], ['PMCB KOTA BAWAH', 700, 480, 'c'], ['SW36035', 500, 530, 'r'],
+    ['LBS BTN', 880, 445, 'r'], ['RECLOSER JAMILU', 880, 500, 'l'], ['SW36348', 880, 565, 'l'], ['SW36651', 920, 600, 'c'], ['LBS WAEBABI', 1000, 600, 'c'],
     ['LBS WABLOY', 780, 662, 'c'], ['SW36077', 880, 730, 'r'], ['INC MESIN PLTD MAKO', 740, 736, 'r'], ['SW36566', 840, 760, 'kb'],
     ['SW36456', 640, 790, 'r'], ['PMCB Unit 2', 540, 840, 'c'], ['PMCB Unit 6', 380, 840, 'c'], ['LBS Unit 11', 260, 840, 'c'],
     ['OG KAYELI', 1000, 790, 'r'], ['PMCB Unit 18', 1100, 840, 'c'], ['SW36647', 1220, 840, 'c'], ['PMCB Unit 17', 1110, 890, 'c'],
-    ['SW36031', 1190, 530, 'r'], ['SW36033', 1285, 530, 'r'], ['SW36039', 1130, 610, 'r'], ['SW36034', 1260, 610, 'r']];
+    ['SW36031', 190, 530, 'r'], ['SW36033', 460, 530, 'l'], ['SW36039', 300, 610, 'r'], ['SW36034', 400, 610, 'r']];
   var SL_T = [['s:OG WAPREA (GI NAMLEA)|PMCB WAIMITING', 90, 230], ['s:PMCB WAIMITING|SW36082', 90, 330], ['s:SW36082|RECLOSER WAILIANG', 90, 430], ['s:RECLOSER WAILIANG|RECLOSER WAPLAU', 90, 530],
-    ['a:RECLOSER WAPLAU|RECLOSER WAILIANG', 90, 630], ['s:SW36058|SW36047', 450, 270], ['s:SW36070|SW36033', 730, 440], ['s:SW36064|PMCB KOTA BAWAH', 1000, 460], ['s:PMCB KOTA BAWAH|SW36035', 1110, 495],
+    ['a:RECLOSER WAPLAU|RECLOSER WAILIANG', 90, 630], ['s:SW36058|SW36047', 450, 270], ['s:SW36070|SW36033', 620, 440], ['s:SW36064|PMCB KOTA BAWAH', 770, 480], ['s:PMCB KOTA BAWAH|SW36035', 600, 480],
     ['s:SW36072|RECLOSER JAMILU', 880, 418], ['s:RECLOSER JAMILU|SW36348', 880, 532], ['s:SW36348|SW36077', 880, 690],
     ['s:SW36456|PMCB Unit 2', 595, 840], ['s:PMCB Unit 2|PMCB Unit 6', 425, 840], ['s:PMCB Unit 6|LBS Unit 11', 320, 840], ['a:LBS Unit 11|PMCB Unit 6', 215, 840],
     ['s:OG KAYELI|PMCB Unit 18', 1070, 840], ['s:PMCB Unit 18|SW36647', 1160, 840], ['a:SW36647|PMCB Unit 18', 1280, 840], ['a:PMCB Unit 17|OG KAYELI', 1180, 890],
-    ['b:3837', 1085, 585], ['a:SW36039|b:3837', 1130, 646], ['a:SW36034|b:3837', 1260, 646]];
+    ['b:3837', 250, 582], ['a:SW36039|b:3837', 300, 646], ['a:SW36034|b:3837', 400, 646]];
   /* nama penyulang di gambar: teks, x, y, segmen pewarna, perataan */
   var SL_F = [['Waprea', 90, 708, 'a:RECLOSER WAPLAU|RECLOSER WAILIANG', 'middle'], ['Express PLTD', 198, 250, 's:SW35940|SW36031', 'start'], ['Lala', 560, 264, 's:SW36058|SW36047', 'start'],
-    ['Express 2', 560, 239, 's:SW36055|INC EXPRESS 2', 'start'], ['Express 1', 560, 214, 's:SW36057|INC EXPRESS 1', 'start'], ['Kota Atas', 742, 466, 's:SW36070|SW36033', 'start'],
-    ['Kota Bawah', 968, 432, 's:SW36064|PMCB KOTA BAWAH', 'start'], ['Siahoni', 892, 476, 's:SW36072|RECLOSER JAMILU', 'start'], ['Savana', 892, 712, 's:SW36348|SW36077', 'start'],
+    ['Express 2', 560, 239, 's:SW36055|INC EXPRESS 2', 'start'], ['Express 1', 560, 214, 's:SW36057|INC EXPRESS 1', 'start'], ['Kota Atas', 480, 432, 's:SW36070|SW36033', 'start'],
+    ['Kota Bawah', 520, 472, 's:PMCB KOTA BAWAH|SW36035', 'start'], ['Siahoni', 892, 476, 's:SW36072|RECLOSER JAMILU', 'start'], ['Savana', 892, 712, 's:SW36348|SW36077', 'start'],
     ['Waegeren', 470, 872, 's:PMCB Unit 2|PMCB Unit 6', 'middle'], ['Kayeli', 1300, 870, 'a:SW36647|PMCB Unit 18', 'middle']];
-  var SL_N = [['⇢ ke SW36031 (GH PLTD Namlea)', 190, 316], ['⇢ ke SW36033 (GH PLTD Namlea)', 730, 488], ['dari Express PLTD', 1190, 492], ['dari Kota Atas', 1285, 492]];
+  var SL_N = [];
   var SL_G = [['PLTD Sewa', 250, 72, 'start', 268], ['PLTD Mako', 740, 700, 'end', 722]];
   function slNm(lb){ return NAMA[lb] || lb.replace(' (GI NAMLEA)', '').replace('RECLOSER ', 'REC ').replace('INC MESIN PLTD MAKO', 'INC MESIN'); }
   function sldSeg(){ /* akar segmen per simpul gambar */
