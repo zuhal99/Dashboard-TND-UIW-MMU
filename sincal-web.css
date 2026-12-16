@@ -110,3 +110,13 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-map .ghs .ghd rect + rect + rect ~ text{stroke:none}
 .scw-map .ghr,.scw-map .ghx{cursor:pointer}
 .scw-map .ghr:hover .ghk{fill:#0C9CB4}
+/* SLD skematik jaringan utuh (Konsep 1, 16 Des 2026) */
+.scw-sldw{position:relative;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.scw-sldw[hidden],.scw-mapw[hidden],#sincal-web [hidden]{display:none !important}
+.scw-sld{display:block;width:100%;min-width:1060px;height:auto}
+.scw-sld text{font-family:Arial,Helvetica,sans-serif;pointer-events:none}
+.scw-sld .ssw{cursor:pointer}
+.scw-sld .ssw .hit{fill:transparent}
+.scw-sld .ssw:hover .hit,.scw-sld .ssw:focus .hit{fill:rgba(255,192,0,.35)}
+.scw-sld .ssw:focus{outline:none}
+@media (max-width:900px){.scw-maps .scw-sldw{height:62vh}}
