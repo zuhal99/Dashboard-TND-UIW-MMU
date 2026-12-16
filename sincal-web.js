@@ -353,8 +353,24 @@
   }
 
   /* ---------- simulasi ---------- */
+  /* nama/warna penyulang tetap per wilayah (arahan pengguna 16 Des 2026): Savana = PLTD Mako (SW36077) s.d. RECLOSER JAMILU,
+     apa pun arah pasokannya. Simpul bertegangan di wilayah ini diberi label penyulang Savana. */
+  var ZONA = [{f:'Savana', dari:'SW36077', batas:['SW36077', 'RECLOSER JAMILU', 'LBS WABLOY'], rel:3909}], zonaN = null;
+  function zonaTetap(){
+    if (!zonaN) { zonaN = [];
+      ZONA.forEach(function(z){ var fi = -1; D.f.forEach(function(f, k){ if (f.nm === z.f && f.sw === z.dari) fi = k; }); var j = swIdx(z.dari); if (fi < 0 || j < 0) return;
+        var stop = z.batas.map(swIdx), rel = elDraw(z.rel), adj = []; for (var i = 0; i < D.nn; i++) adj.push([]);
+        D.e.forEach(function(e){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+        D.s.forEach(function(s, k){ if (stop.indexOf(k) < 0) { adj[s.n[0]].push(s.n[1]); adj[s.n[1]].push(s.n[0]); } });
+        var st0n = D.s[j].n.filter(function(n){ return n !== rel; })[0], S = {}, q = [st0n]; S[st0n] = 1;
+        while (q.length) { var u = q.pop(); adj[u].forEach(function(v){ if (!S[v]) { S[v] = 1; q.push(v); } }); }
+        if (S[rel]) return; /* batas tidak menutup wilayah: abaikan */
+        zonaN.push({fi:fi, n:Object.keys(S).map(Number)}); }); }
+    zonaN.forEach(function(z){ z.n.forEach(function(n){ if (res.lab[n] >= 0) res.lab[n] = z.fi; }); });
+  }
   function hitung(){
     res = SincalPF.label(D, st);
+    zonaTetap();
     var live = new Uint8Array(D.nn); for (var i = 0; i < D.nn; i++) live[i] = res.lab[i] >= 0 ? 1 : 0;
     pf = SincalPF.hitung(D, st, live);
     res.tr = D.t.map(function(t){ return res.lab[t.n]; });
@@ -518,7 +534,7 @@
     txt(g, 20, 26, 'SLD skematik ' + SISTEM.nama, {'font-size':15, 'font-weight':700, fill:'#132C42'});
     txt(g, 20, 44, '■ kubikel/saklar · ● P PMCB, L LBS, R recloser · isi hitam = tertutup, putih tepi merah = terbuka, tepi kuning = berbeda dari normal · putus-putus abu = padam · klik simbol untuk manuver', {'font-size':10.5, fill:'#4b5b6b'});
     var gl = el('g', {fill:'none', 'stroke-linejoin':'round', 'stroke-linecap':'round'}, g), gb = el('g', {}, g), gt = el('g', {}, g), gs = el('g', {}, g);
-    SL_L.forEach(function(L){ var r = specSeg(R, L[0]); S.lines.push({r:r, el:el('polyline', {points:L[1].map(function(p){ return p.join(','); }).join(' '), 'stroke-width':3.2}, gl)}); });
+    SL_L.forEach(function(L){ var r = specSeg(R, L[0]); S.lines.push({r:r, bus:L[0].indexOf('b:') === 0, el:el('polyline', {points:L[1].map(function(p){ return p.join(','); }).join(' '), 'stroke-width':3.2}, gl)}); });
     SL_B.forEach(function(b){ var d = elDraw(b[0]); S.bus.push({r:d >= 0 ? R[d] : -1, el:el('line', {x1:b[1], y1:b[3], x2:b[2], y2:b[3], 'stroke-width':7, 'stroke-linecap':'round'}, gb)});
       if (b[4]) txt(gb, b[5], b[6], b[4], {'font-size':12, 'font-weight':700, fill:'#216279'}); });
     SL_F.forEach(function(f){ S.fl.push({r:specSeg(R, f[3]), el:txt(gt, f[1], f[2], f[0], {'font-size':10.5, 'font-weight':700, 'text-anchor':f[4]})}); });
@@ -562,7 +578,7 @@
   function paintSLD(){
     if (!SLD) buildSLD(); var S = SLD, info = {};
     var live = function(r){ if (!(r in info)) info[r] = r >= 0 ? segInfo(r).fi >= 0 : false; return info[r]; };
-    S.lines.forEach(function(L){ var on = live(L.r); L.el.setAttribute('stroke', segCol(L.r)); L.el.setAttribute('stroke-dasharray', on ? '' : '7 5');
+    S.lines.forEach(function(L){ var on = live(L.r); L.el.setAttribute('stroke', segCol(L.r, L.bus)); L.el.setAttribute('stroke-dasharray', on ? '' : '7 5');
       L.el.setAttribute('opacity', hlF >= 0 && segInfo(L.r).fi !== hlF ? .25 : 1); });
     S.bus.forEach(function(b){ b.el.setAttribute('stroke', live(b.r) ? '#132C42' : '#9aa5b1'); });
     S.fl.forEach(function(f){ f.el.setAttribute('fill', live(f.r) ? segCol(f.r) : '#9aa5b1'); });
