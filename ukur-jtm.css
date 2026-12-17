@@ -15,6 +15,7 @@
 .uj-ab .uj-ph{font-weight:400;color:#6B7A86}
 .uj-pa{font-style:normal;width:20px;height:20px;border-radius:50%;background:#0B2236;color:#FFD100;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
 .uj-ic{display:inline-block;flex:none;margin-right:2px}
+.uj-no p b{color:inherit}
 .uj-swap{all:unset;position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;width:24px;height:24px;border-radius:6px;text-align:center;line-height:24px;background:#fff;border:1px solid #D5DEE5}
 .uj-note{margin:10px 0 0;color:#5B6B77;font-size:12.5px;line-height:1.45}
 .uj-big{font-size:30px;font-weight:700;color:#0B2236;margin:12px 0 0;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.uj-big span{font-size:38px}
@@ -24,6 +25,7 @@
 .uj-bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uj-bn i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .uj-bt{height:6px;background:#EDF1F4;border-radius:3px;overflow:hidden}.uj-bt span{display:block;height:100%}
 .uj-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.uj-pyl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:8px;padding:8px 10px;background:#F4F7F9;border-radius:8px}.uj-pyl span{color:#5B6B77;font-size:12px}.uj-pyl b{text-align:right}
 .uj-tl{list-style:none;margin:0 0 0 6px;padding:0 0 0 4px;border-left:2px solid #FFD100}
 .uj-tl li{display:flex;align-items:center;gap:6px;padding:4px 0 4px 10px}
 .uj-tl li span{flex:1;min-width:0}.uj-tl li b{color:#5B6B77;font-weight:600;font-variant-numeric:tabular-nums}
