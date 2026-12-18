@@ -11,7 +11,7 @@
   var HAL = 'sincal';
   /* sub-tab sistem; konfigurasi per sistem diisi di pilihSistem() */
   var SYS = [
-    {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/ambon_net.json?v=20261218a', ghc:'auto', sld:false, nama_sw:{'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
+    {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/sincal_ambon_net.json?v=20261218a', ghc:'auto', sld:false, nama_sw:{'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
       dmp:{'GI Passo Trafo 1':{sw:'SW19877'}, 'GI Passo Trafo 2':{sw:'SW19876'}, 'GI Sirimau Trafo 1':{sw:'SW19878'}, 'GI Sirimau Trafo 2':{sw:'SW19879'}, 'GI Hative Besar Trafo 1':{sw:'SW19880'}, 'GI Hative Besar Trafo 2':{sw:'SW19881'}}},
     {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216c', ghc:'namlea', sld:true,
       nama_sw:{'SW35940':'EXPRESS PLTD'},
