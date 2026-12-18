@@ -11,7 +11,7 @@
   var HAL = 'sincal';
   /* sub-tab sistem; konfigurasi per sistem diisi di pilihSistem() */
   var SYS = [
-    {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/sincal_ambon_net.json?v=20261218g', ghc:'auto', sld:false, dd:true, ana:true, nama_sw:{'OG LATUHALAT':'INC LATUHALAT', 'INC SALOBAR':'OG AIR SALOBAR', 'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
+    {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/sincal_ambon_net.json?v=20261218h', ghc:'auto', sld:false, dd:true, ana:true, nama_sw:{'OG LATUHALAT':'INC LATUHALAT', 'INC SALOBAR':'OG AIR SALOBAR', 'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
       dmp:{'GI Passo Trafo 1':{sw:'SW19877'}, 'GI Passo Trafo 2':{sw:'SW19876'}, 'GI Sirimau Trafo 1':{sw:'SW19878'}, 'GI Sirimau Trafo 2':{sw:'SW19879'}, 'GI Hative Besar Trafo 1':{sw:'SW19880'}, 'GI Hative Besar Trafo 2':{sw:'SW19881'}}},
     {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216c', ghc:'namlea', sld:true,
       nama_sw:{'SW35940':'EXPRESS PLTD'},
@@ -181,6 +181,49 @@
     }
     return o;
   }
+  /* ---------- LBS 3-way: satu simbol + penanda kaki, seperti tab Simulasi Manuver SLD (arahan pengguna 18 Des 2026) ----------
+     Di SINCAL tiap kaki bersaklar dimodelkan sebagai saklar terpisah 'LBS 3 WAY <nama> SW n' yang berbagi satu simpul tengah;
+     kaki ketiga tersambung langsung (tanpa saklar). */
+  var L3 = [], L3I = {};
+  function siapL3(){
+    L3 = []; L3I = {}; var by = {};
+    D.s.forEach(function(s, i){ var m = /^LBS 3 WAY (.+?) SW ?(\d+)$/i.exec(s.lb || ''); if (!m) return;
+      var k = m[1].toUpperCase(); if (!by[k]) { by[k] = {nm:'LBS 3 Way ' + m[1].toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); }), leg:[]}; L3.push(by[k]); }
+      by[k].leg.push(i); });
+    L3 = L3.filter(function(g){ if (g.leg.length < 2) return false;
+      var e0 = D.s[g.leg[0]].el, c = e0.filter(function(x){ return g.leg.every(function(j){ return D.s[j].el.indexOf(x) >= 0; }); })[0];
+      if (c == null) return false; g.c = c; g.cn = elDraw(c); if (g.cn < 0) return false;
+      g.leg.sort(function(a, b){ return D.s[a].lb.localeCompare(D.s[b].lb); }); return true; });
+    L3.forEach(function(g, k){ g.leg.forEach(function(j){ L3I[j] = k; }); });
+  }
+  var L3POS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; /* kaki SW 1 atas, SW 2 kanan, kaki tanpa saklar bawah */
+  function drawL3(P, gs){
+    P.l3 = [];
+    L3.forEach(function(g, k){
+      var p = D.geo.xy[g.cn], root = scaler(P, p[0], p[1], gs), G3 = el('g', {'class':'sw3', 'data-l3':k}, root), o = {legs:[]};
+      o.body = el('circle', {cx:0, cy:0, r:7.2, 'stroke-width':2.4}, G3);
+      o.txt = el('text', {x:0, y:2.8, 'text-anchor':'middle', 'font-size':8, 'font-weight':700}, G3); o.txt.textContent = 'M';
+      el('circle', {'class':'hit', cx:0, cy:0, r:10}, G3);
+      g.leg.forEach(function(j, m){ var d = L3POS[m] || L3POS[3], cx = d[0] * 9.6, cy = d[1] * 9.6;
+        P.swEls[j] = drawSw(D.s[j], j, root, [cx - 2.6, cy - 2.6, cx + 2.6, cy + 2.6]); P.swEls[j].leg = 1; });
+      var d3 = L3POS[g.leg.length] || L3POS[3]; o.out = el('rect', {x:d3[0] * 9.6 - 2.6, y:d3[1] * 9.6 - 2.6, width:5.2, height:5.2, fill:'#111', stroke:'#111', 'stroke-width':1.2}, root);
+      P.l3.push(o);
+    });
+  }
+  function paintL3(P){
+    (P.l3 || []).forEach(function(o, k){ var g = L3[k], on = g.leg.some(function(j){ return st[j]; }), ch = g.leg.some(function(j){ return st[j] !== st0[j]; }), fi = res.lab[g.cn];
+      o.body.setAttribute('fill', on ? '#111' : '#fff'); o.txt.setAttribute('fill', on ? '#fff' : '#111');
+      o.body.setAttribute('stroke', ch ? '#e0a800' : fi >= 0 ? (mode === 'f' ? lcol(fi) : '#132C42') : '#888'); o.body.setAttribute('stroke-width', ch ? 3.2 : 2.4);
+      o.out.setAttribute('fill', fi >= 0 ? '#111' : '#9aa5b1'); });
+  }
+  function showGrp(k){
+    var g = L3[k], cs = res.lab[g.cn];
+    q('.scw-sel').innerHTML = '<div class="t">' + esc(g.nm) + '</div><div class="m">LBS 3-way · ' + (g.leg.length + 1) + ' kaki. Tiap kaki bersaklar punya saklar sendiri; penanda kecil di tepi simbol = status kaki (hitam tutup, putih buka).</div>' +
+      g.leg.map(function(j, m){ var s = D.s[j], sup = uniq(s.n.filter(function(n){ return D.el[n] !== g.c; }).map(function(n){ return res.lab[n]; }).filter(function(x){ return x >= 0; })).map(lname);
+        return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><b>Kaki SW ' + (m + 1) + '</b> · ' + ['atas', 'kanan', 'bawah', 'kiri'][m] + (s.z ? ' · arah ' + esc(s.z) : '') + '<br><span class="m">' + (st[j] ? 'Tertutup' : 'Terbuka') + (st[j] !== st0[j] ? ' · berbeda dari normal' : '') + ' · sisi luar ' + (sup.length ? 'dipasok ' + esc(sup.join(', ')) : 'tidak bertegangan') + '</span><br><button type="button" data-leg="' + j + '">' + (st[j] ? 'Buka' : 'Tutup') + '</button></div>'; }).join('') +
+      '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><b>Kaki tanpa saklar</b> · ' + ['atas', 'kanan', 'bawah', 'kiri'][Math.min(g.leg.length, 3)] + '<br><span class="m">Tersambung langsung di SINCAL (selalu tertutup) · ' + (cs >= 0 ? 'dipasok ' + esc(lname(cs)) : 'tidak bertegangan') + '</span></div>' +
+      '<div class="scw-row"><button type="button" data-zoomsw="' + g.leg[0] + '">Perbesar</button></div>';
+  }
   function scaler(P, x, y, parent){ var g = el('g', {}, parent); P.scl.push({g:g, x:x, y:y}); return g; }
   /* ---------- kotak GH: rel busbar + kubikel tertata (arahan pengguna 16 Des 2026) ---------- */
   var GHC = [], GHC_NAMLEA = [
@@ -294,7 +337,7 @@
     P.gh = []; var done = {}, lc = el('g', {}, gs), ld = el('g', {}, gs); /* rincian selalu di atas tanda GH */
     GHC.forEach(function(c){
       var d0 = elDraw(c.n), p = d0 >= 0 ? D.geo.xy[d0] : null; if (!p) return;
-      var done0 = Object.assign({}, done), rootC = scaler(P, p[0], p[1], lc); P.scl[P.scl.length - 1].gh = 1; var rootD = scaler(P, p[0], p[1], ld); P.scl[P.scl.length - 1].gh = 1;
+      var done0 = Object.assign({}, done), rootC = scaler(P, p[0], p[1], lc); if (SISTEM.id !== 'ambon') P.scl[P.scl.length - 1].gh = 1; /* Ambon: tanda GH berskala sama dengan LBS/PMCB */ var rootD = scaler(P, p[0], p[1], ld); P.scl[P.scl.length - 1].gh = 1;
       var det = el('g', {'class':'ghd'}, rootD), cmp = el('g', {'class':'ghc'}, rootC);
       var bx = el('g', {}), body = el('g', {}), CU = c.cu || 62, x = c.off[0] + 18, y0 = c.off[1], top = 1e9, bot = -1e9, right = x, by;
       var cubs = [], viaX = null, genR = 0, fl = [];
@@ -378,13 +421,15 @@
       /* tanda GH: persegi panjang di lokasi GH; klik untuk membuka rincian */
       /* ukuran sama dengan tanda PLTD Mako: kotak kecil + nama di sampingnya */
       var cg = el('g', {'class':'ghr', 'data-gh':P.gh.length}, cmp);
-      var cr = el('rect', {'class':'ghk', x:-10, y:-7, width:20, height:14, rx:2, fill:'#216279', stroke:'#fff', 'stroke-width':1.4}, cg);
-      el('line', {x1:-6, y1:0, x2:6, y2:0, stroke:'#fff', 'stroke-width':1.8}, cg);
-      var tw = c.nm.length * 6.4, kiri = !!c.kiri;
-      el('rect', {x:kiri ? -14 - tw : -12, y:-10, width:tw + 26, height:20, fill:'transparent'}, cg); /* bidang klik */
-      txt(cg, kiri ? -13 : 13, 4, c.nm, {'font-size':10.5, 'font-weight':700, fill:'#1f2a37', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke', 'text-anchor':kiri ? 'end' : 'start'});
+      /* Sistem Ambon: tanda GH seukuran simbol LBS/PMCB (11 px), arahan pengguna 18 Des 2026 */
+      var kc = SISTEM.id === 'ambon', hw = kc ? 5.5 : 10, hh = kc ? 5.5 : 7;
+      var cr = el('rect', {'class':'ghk', x:-hw, y:-hh, width:hw * 2, height:hh * 2, rx:kc ? 1.5 : 2, fill:'#216279', stroke:'#fff', 'stroke-width':kc ? 1.2 : 1.4}, cg);
+      el('line', {x1:kc ? -3.2 : -6, y1:0, x2:kc ? 3.2 : 6, y2:0, stroke:'#fff', 'stroke-width':kc ? 1.4 : 1.8}, cg);
+      var fs = kc ? 8.6 : 10.5, tw = c.nm.length * fs * 0.61, kiri = !!c.kiri, gx = hw + 3;
+      el('rect', {x:kiri ? -gx - 1 - tw : -hw - 2, y:-hh - 3, width:tw + gx + hw + 3, height:hh * 2 + 6, fill:'transparent'}, cg); /* bidang klik */
+      var lbl = txt(cg, kiri ? -gx : gx, fs * 0.36, c.nm, {'font-size':fs, 'font-weight':700, fill:'#1f2a37', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke', 'text-anchor':kiri ? 'end' : 'start'});
       det.style.display = 'none';
-      P.gh.push({det:det, cmp:cmp, cr:cr, bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0, open:false, fl:fl, sumT:sumT, sw:Object.keys(done).filter(function(k){ return !(k in done0); })});
+      P.gh.push({det:det, cmp:cmp, cr:cr, lbl:lbl, lx0:kiri ? -gx - tw : gx, lx1:kiri ? -gx : gx + tw, lh:fs * 0.62, y:p[1], bus:bus, x:p[0], flip:flip, lead:lead, bx0:bx0, bw:bw, ly:ly, f:0, open:false, fl:fl, sumT:sumT, sw:Object.keys(done).filter(function(k){ return !(k in done0); })});
     });
     return done;
   }
@@ -393,11 +438,12 @@
     drawEdges(P, true);
     var gs = el('g', {}, vp);
     var ghS = D.ghS = {}, ghA = function(x){ var j = swIdx(x); if (j >= 0) ghS[j] = 1; }; GHC.forEach(function(c){ c.secs.forEach(function(sc){ sc.up.concat(sc.down).forEach(ghA); }); [].concat(c.kop == null ? [] : c.kop).forEach(function(k){ if (k != null) ghA(k); }); if (c.gen) c.gen.sw.forEach(ghA); });
-    D.s.forEach(function(s, i){ if (ghS[i]) { P.swEls.push(null); return; } var p = G.s[i], g = scaler(P, p[0], p[1], gs); P.swEls.push(drawSw(s, i, g, [-5.5, -5.5, 5.5, 5.5])); });
+    D.s.forEach(function(s, i){ if (ghS[i]) { P.swEls.push(null); return; } if (L3I[i] != null) { P.swEls.push(null); return; } var p = G.s[i], g = scaler(P, p[0], p[1], gs); P.swEls.push(drawSw(s, i, g, [-5.5, -5.5, 5.5, 5.5])); });
+    drawL3(P, gs);
     P.srcEls = [];
     var srcNm = {};
     D.src.forEach(function(s, i){ var p = G.src[i], g = scaler(P, p[0], p[1], vp); P.srcEls.push(g);
-      var gi = /^GI /.test(s.nm), nm0 = s.nm.replace(/ Trafo \d+$/, ''); if (srcNm[nm0]) return; srcNm[nm0] = 1;
+      var gi = /^GI /.test(s.nm), nm0 = s.nm.replace(/ Trafo \d+$/, ''); if (srcNm[nm0] || (SISTEM.id === 'ambon' && GHC.some(function(c){ return c.nm === nm0; }))) return; srcNm[nm0] = 1; /* Ambon: GI sudah bertanda kotak GH */
       el('rect', {x:-8, y:-8, width:16, height:16, rx:3, fill:'#1f2a37'}, g); txt(g, 0, 3.5, gi ? 'GI' : 'G', {'font-size':gi ? 8 : 10, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
       txt(g, 11, 4, nm0, {'font-size':10.5, 'font-weight':700, fill:'#1f2a37', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}); });
     (G.ann || []).forEach(function(a){ var g = scaler(P, a[1][0], a[1][1], vp);
@@ -445,6 +491,7 @@
     st0 = D.s.map(function(s){ return s.st; }); st = st0.slice();
     D.gs = new Set(D.g);
     if (SISTEM.ghc === 'auto') GHC = autoGHC();
+    siapL3();
     drawGeo(PN[0]); petaDasar(PN[0]);
     q('#scw-names').innerHTML = D.s.map(function(s){ return '<option value="' + esc(label(s)) + '">'; }).join('') + D.t.map(function(t){ return '<option value="' + esc(t.nm) + '">'; }).join('');
     var m = D.meta;
@@ -555,13 +602,15 @@
       var sc = fi >= 0 ? (mode === 'f' ? lcol(fi) : '#132C42') : '#888', changed = on !== st0[i];
       o.body.setAttribute('fill', on ? '#111' : '#fff');
       o.body.setAttribute('stroke', changed ? '#e0a800' : sc);
-      o.body.setAttribute('stroke-width', s.sh === 'r' ? (changed ? 2.8 : 1.6) : (changed ? 3.2 : 2.2));
+      o.body.setAttribute('stroke-width', o.leg ? (changed ? 2 : 1.2) : s.sh === 'r' ? (changed ? 2.8 : 1.6) : (changed ? 3.2 : 2.2));
+      if (o.leg && !changed) o.body.setAttribute('stroke', '#111');
       if (o.x1) { var xc = on ? '#fff' : '#111'; o.x1.setAttribute('stroke', xc); o.x2.setAttribute('stroke', xc); }
       if (o.txt) o.txt.setAttribute('fill', on ? '#fff' : '#111');
       if (o.stub) { var fo = fi; if (o.busEl != null) { fo = -1; for (j = 0; j < s.n.length; j++) if (D.el[s.n[j]] !== o.busEl && res.lab[s.n[j]] >= 0) { fo = res.lab[s.n[j]]; break; } if (!on && fo < 0) fo = -1; }
         var stc = fo < 0 ? '#9aa5b1' : mode === 'f' ? lcol(fo) : '#132C42'; o.stub.forEach(function(l){ l.setAttribute('stroke', stc); });
         if (o.busEl != null) { var bl = -1; for (j = 0; j < s.n.length; j++) if (D.el[s.n[j]] === o.busEl) bl = res.lab[s.n[j]]; o.stub[0].setAttribute('stroke', bl >= 0 ? (mode === 'f' ? lcol(bl) : '#132C42') : '#9aa5b1'); } }
     });
+    paintL3(P);
     (P.gh || []).forEach(function(h){ ghFlow(h); h.bus.forEach(function(b){ var n = b.n >= 0 ? b.n : elDraw(b.a); b.l.setAttribute('stroke', n >= 0 && res.lab[n] >= 0 ? '#132C42' : '#9aa5b1'); }); });
     while (P.hl.firstChild) P.hl.removeChild(P.hl.firstChild);
     res.conf.forEach(function(c){ var p = confPos(P, c.n); if (p) { var g = P.k === 0 ? scaler(P, p[0], p[1], P.hl) : P.hl; el('circle', {'class':'ring', cx:P.k === 0 ? 0 : p[0], cy:P.k === 0 ? 0 : p[1], r:14}, g); } });
@@ -802,6 +851,7 @@
     if (SISTEM.ana) accSet('log', hist.length ? hist.length + ' langkah manuver' : 'belum ada manuver');
   }
   function showSel(i){
+    if (L3I[i] != null && view === 'geo') return showGrp(L3I[i]);
     var s = D.s[i], sides = pemasok(s);
     var fh = s.f >= 0 ? ' · kepala penyulang ' + esc(D.f[s.f].nm) + ' (' + esc(D.f[s.f].gi) + ')' : '';
     var v = Math.max(pf.v[s.n[0]] || 0, pf.v[s.n[1]] || 0);
@@ -835,6 +885,13 @@
     /* panah: jarak antarpanah minimal ±90 px di layar; panah tengah tampil bila salurannya cukup panjang di layar */
     var lv = Math.max(0, Math.ceil(Math.log2(90 * P.vb.w / R.width / ARRG)));
     P.arrG.forEach(function(a){ a.g.style.display = a.lv >= lv ? '' : 'none'; });
+    if (SISTEM.id === 'ambon' && P.gh) { /* nama GH seperti simbol LBS/PMCB: tampil bila tidak bertumpuk di layar (makin diperbesar makin banyak) */
+      var kk = GPX / 11, kotak = [], sp = P.gh.map(function(h){ var px = (h.x - P.vb.x) / P.vb.w * R.width, py = (h.y - P.vb.y) / P.vb.h * R.height; kotak.push([px - 7, py - 7, px + 7, py + 7]); return [px, py]; });
+      P.gh.forEach(function(h, j){
+        var px = sp[j][0], py = sp[j][1], r = [px + h.lx0 * kk - 2, py - h.lh * kk - 2, px + h.lx1 * kk + 2, py + h.lh * kk + 2];
+        var ok = h.open || !kotak.some(function(o, m){ return m !== j && r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1]; });
+        h.lbl.style.display = ok ? '' : 'none'; if (ok) kotak.push(r); });
+    }
     var srcOff = false;
     (P.gh || []).forEach(function(h, j){ h.det.style.display = h.open ? '' : 'none'; h.cr.setAttribute('stroke', h.open ? '#FFC000' : '#fff'); h.cr.setAttribute('stroke-width', h.open ? 2.6 : 1.4);
       if (!h.open) return; if (j === 0) srcOff = true; /* kotak dipindah/ digeser bila terpotong tepi layar */
@@ -878,6 +935,8 @@
     var g = e.target.closest && e.target.closest('.sw');
     if (!g && e.target.hasAttribute && e.target.hasAttribute('data-e')) { var ek = +e.target.getAttribute('data-e'); sorot(P.E[ek][3]); return showTip(e, tipKonduktor(P.E[ek])); }
     sorot(null);
+    var g3 = !g && e.target.closest && e.target.closest('[data-l3]');
+    if (g3) { var L = L3[+g3.getAttribute('data-l3')]; return showTip(e, '<b>' + esc(L.nm) + '</b><br>LBS 3-way · ' + (L.leg.length + 1) + ' kaki<br>' + L.leg.map(function(j, m){ return 'SW ' + (m + 1) + ': ' + (st[j] ? 'close' : 'open'); }).join(' · ') + ' · kaki ketiga tanpa saklar<br><span style="opacity:.75">klik untuk mengatur tiap kaki</span>'); }
     if (!g) { tipEl.style.display = 'none'; return; }
     var i = +g.getAttribute('data-i'), s = D.s[i], sides = pemasok(s);
     showTip(e, '<b>' + esc(nmSw(s)) + '</b><br>' + esc(KN[s.k] || s.k) + (s.z ? ' · ' + esc(s.z) : '') + '<br>' + (st[i] ? 'Close' : 'Open') + ' · ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + '<br><span style="opacity:.75">klik untuk ' + (st[i] ? 'open' : 'close') + '</span>');
@@ -917,7 +976,9 @@
       if (drag && moved <= 4 && siap) {
         var g = drag.t.closest && drag.t.closest('.sw');
         var gh = drag.t.closest && drag.t.closest('[data-gh],[data-ghx]');
+        var g3 = drag.t.closest && drag.t.closest('[data-l3]');
         if (g) { var i = +g.getAttribute('data-i'); toggle(i); }
+        else if (g3) showGrp(+g3.getAttribute('data-l3'));
         else if (gh) { var h = P.gh[+(gh.getAttribute('data-gh') || gh.getAttribute('data-ghx'))]; h.open = gh.hasAttribute('data-gh') ? !h.open : false; skala(P); }
               }
       drag = null; if (ptr.size < 2) pinch = null;
