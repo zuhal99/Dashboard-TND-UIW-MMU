@@ -131,3 +131,28 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-sldzb{right:24px;bottom:24px;z-index:5}
 .scw-sldzb[hidden]{display:none}
 @media (max-width:900px){.scw-sldw.scw-sldz{height:62vh}}
+/* Sistem Ambon: kontrol dropdown per kategori + analisis penyulang per GI (18 Des 2026) */
+.scw-dd{position:relative}
+.scw-dd summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13.5px;white-space:nowrap}
+.scw-dd summary::-webkit-details-marker{display:none}
+.scw-dd summary::after{content:'▾';color:var(--mut);font-size:11px}
+.scw-dd summary span{color:var(--mut)}
+.scw-dd summary b{font-weight:700;color:#08508A}
+.scw-dd[open] summary{border-color:#0A6EB4;box-shadow:0 0 0 2px rgba(10,110,180,.15)}
+.scw-ddm{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(19,44,66,.16);padding:6px;display:flex;flex-direction:column;gap:2px}
+#sincal-web .scw-ddm button{border:0;border-radius:6px;text-align:left;min-height:34px;padding:0 10px;background:transparent;font-size:13.5px}
+#sincal-web .scw-ddm button:hover{background:var(--panel)}
+#sincal-web .scw-ddm button.on{background:#E8F1F9;color:#08508A;font-weight:700}
+#sincal-web .scw-ddm button.on::before{content:'✓ '}
+@media (max-width:640px){.scw-ddm{left:0;right:auto}}
+.scw-tab{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 8px}
+.scw-tab th{font-weight:600;color:var(--mut);font-size:11.5px;text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}
+.scw-tab th:first-child,.scw-tab td:first-child{text-align:left}
+.scw-tab td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.scw-tab td small{color:#b42318;font-size:11px}
+.scw-tab tbody tr{cursor:pointer}
+.scw-tab tbody tr:hover,.scw-tab tbody tr.hl{background:var(--panel)}
+.scw-tab tr.off{opacity:.55}
+.scw-tab tfoot td{font-weight:700;border-bottom:0}
+.scw-tab .scw-sq{display:inline-block;vertical-align:-1px;margin-right:6px}
+.scw-ana details.scw-gi summary{margin-bottom:2px}
