@@ -74,3 +74,9 @@ table.stk2{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;f
 @media (max-width:600px){.stk2 th,.stk2 td{padding:7px 8px;font-size:12px}.stk2 .stk-stk{min-width:170px;box-shadow:2px 0 0 #E1E9F1}.stk2 tr.mat td.stk-stk{padding-left:14px}}
 .stk2 .bd{white-space:nowrap;display:inline-block}
 @media (max-width:600px){.stk2 .jm{display:none}.stk2 .bd{font-size:0;padding:0;width:8px;height:8px;margin-left:6px;vertical-align:1px;background:#E0A100}.stk2 .car{margin-right:6px}}
+/* dua tanda selisih (18 Des 2026): kuning = SAP lebih, ungu = fisik lebih */
+.stk .dt.sap{background:#E0A100}.stk .dt.fis{background:#7B3FA0}
+.stk2 .bd.fis{background:#EFE3F7;color:#5B2C7A}
+.stk2 tr.kat.on .bd.fis{background:#E3CCF2;color:#4A2266}
+@media (max-width:600px){.stk2 .bd.fis{background:#7B3FA0}}
+.stk-pop p.w.fis{background:#EFE3F7;color:#5B2C7A}
