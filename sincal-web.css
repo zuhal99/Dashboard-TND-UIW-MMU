@@ -120,3 +120,14 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-sld .ssw:hover .hit,.scw-sld .ssw:focus .hit{fill:rgba(255,192,0,.35)}
 .scw-sld .ssw:focus{outline:none}
 @media (max-width:900px){.scw-maps .scw-sldw{height:62vh}}
+/* sub-tab sistem (18 Des 2026) */
+.scw-sys{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:0}
+#sincal-web .scw-sys button{border-radius:10px 10px 0 0;border-bottom:0;min-height:38px;padding:0 18px;font-weight:600;margin-bottom:-2px;background:#f4f8fb}
+#sincal-web .scw-sys button.on{background:var(--b);border-color:var(--b);color:#fff}
+.scw-maps{position:relative}
+.scw-sldw.scw-sldz{height:78vh;cursor:grab}
+.scw-sldw.scw-sldz.drag{cursor:grabbing}
+.scw-sldw.scw-sldz .scw-sld{min-width:0}
+.scw-sldzb{right:24px;bottom:24px;z-index:5}
+.scw-sldzb[hidden]{display:none}
+@media (max-width:900px){.scw-sldw.scw-sldz{height:62vh}}

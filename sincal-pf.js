@@ -1,6 +1,6 @@
 /* Aliran daya sederhana untuk menu Simulasi SINCAL (sincal-web.js).
    Metode injeksi arus dengan matriks admitansi jarang (eliminasi Gauss, urutan derajat minimum).
-   Satuan per unit: Sbase 1 MVA, Vbase 20 kV (Zbase 400 ohm). Beban daya tetap (P dari skenario SINCAL, cos phi 1).
+   Satuan per unit: Sbase 1 MVA, Vbase 20 kV (Zbase 400 ohm). Beban daya tetap (P dari skenario SINCAL; Q bila tersedia di data (t.Q), selain itu cos phi 1).
    Sumber (rel PLTD) dianggap tegangan tetap sesuai hasil SINCAL. Kapasitansi saluran dan impedansi trafo diabaikan. */
 (function(root){
   'use strict';
@@ -20,8 +20,8 @@
     var isSrc = new Uint8Array(nb), Vs = new Float64Array(nb);
     D.src.forEach(function(s){ s.o.forEach(function(o){ if (bid[o] >= 0) { isSrc[bid[o]] = 1; Vs[bid[o]] = s.u; } }); });
     var Pl = new Float64Array(nb), Ql = new Float64Array(nb);
-    D.t.forEach(function(t){ var b = bid[t.n]; if (b >= 0) Pl[b] += t.P; });
-    (D.ml || []).forEach(function(m){ var b = bid[m[0]]; if (b >= 0) Pl[b] += m[1]; });
+    D.t.forEach(function(t){ var b = bid[t.n]; if (b >= 0) { Pl[b] += t.P; if (t.Q) Ql[b] += t.Q; } });
+    (D.ml || []).forEach(function(m){ var b = bid[m[0]]; if (b >= 0) { Pl[b] += m[1]; if (m[2]) Ql[b] += m[2]; } });
     /* cabang saluran */
     var br = [];
     D.e.forEach(function(e, ei){ if (e[3] < 0) return; var a = bid[e[0]], b = bid[e[1]]; if (a < 0 || b < 0 || a === b) return;
