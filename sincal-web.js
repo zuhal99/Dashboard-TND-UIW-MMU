@@ -11,7 +11,7 @@
   var HAL = 'sincal';
   /* sub-tab sistem; konfigurasi per sistem diisi di pilihSistem() */
   var SYS = [
-    {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/sincal_ambon_net.json?v=20261218c', ghc:'auto', sld:'data', nama_sw:{'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
+    {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/sincal_ambon_net.json?v=20261218e', ghc:'auto', sld:'data', nama_sw:{'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
       dmp:{'GI Passo Trafo 1':{sw:'SW19877'}, 'GI Passo Trafo 2':{sw:'SW19876'}, 'GI Sirimau Trafo 1':{sw:'SW19878'}, 'GI Sirimau Trafo 2':{sw:'SW19879'}, 'GI Hative Besar Trafo 1':{sw:'SW19880'}, 'GI Hative Besar Trafo 2':{sw:'SW19881'}}},
     {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216c', ghc:'namlea', sld:true,
       nama_sw:{'SW35940':'EXPRESS PLTD'},
@@ -590,6 +590,9 @@
     var S = {R:R, segN:segN, segE:segE, segT:segT, lines:[], bus:[], sw:[], tr:[], fl:[], gen:[]};
     txt(g, 20, 26, 'SLD skematik ' + SISTEM.nama, {'font-size':15, 'font-weight':700, fill:'#132C42'});
     txt(g, 20, 44, '■ kubikel/saklar · ● P PMCB, L LBS, R recloser · isi hitam = tertutup, putih tepi merah = terbuka, tepi kuning = berbeda dari normal · putus-putus abu = padam · klik simbol untuk manuver', {'font-size':10.5, fill:'#4b5b6b'});
+    var gx = el('g', {}, g);
+    (TB.X || []).forEach(function(b){ el('rect', {x:b[0], y:b[1], width:b[2], height:b[3], rx:4, fill:'#e9ecef', stroke:'#8a96a3', 'stroke-width':1.4}, gx);
+      var tt = txt(gx, b[0] + b[2] / 2, b[1] - 8, b[4], {'font-size':13, 'font-weight':700, 'text-anchor':'middle', fill:'#C00000'}); tt.setAttribute('text-decoration', 'underline'); });
     var gl = el('g', {fill:'none', 'stroke-linejoin':'round', 'stroke-linecap':'round'}, g), gb = el('g', {}, g), gt = el('g', {}, g), gs = el('g', {}, g);
     TB.L.forEach(function(L){ var r = specSeg(R, L[0]); S.lines.push({r:r, bus:L[0].indexOf('b:') === 0, el:el('polyline', {points:L[1].map(function(p){ return p.join(','); }).join(' '), 'stroke-width':3.2}, gl)}); });
     TB.B.forEach(function(b){ var d = typeof b[0] === 'string' ? +b[0].slice(2) : elDraw(b[0]); S.bus.push({r:d >= 0 ? R[d] : -1, el:el('line', {x1:b[1], y1:b[3], x2:b[2], y2:b[3], 'stroke-width':7, 'stroke-linecap':'round'}, gb)});
@@ -617,7 +620,7 @@
         o.mw = txt(G, x + 12, y + 3, '', {'font-size':8.2, 'font-weight':700, 'text-anchor':'start'});
         S.sw.push(o); return; }
       var a = sd === 'l' ? 'end' : sd === 'r' ? 'start' : 'middle', dx = sd === 'l' ? -12 : sd === 'r' ? 12 : 0;
-      var y1 = sd === 'c' ? y - 13 : sd === 'k' ? y - 14 : sd === 'kb' ? y + 22 : y - 2, y2 = sd === 'c' ? y + 22 : sd === 'k' ? y - 25 : sd === 'kb' ? y + 33 : y + 10;
+      var y1 = sd === 'cb' ? y + 24 : sd === 'c' ? y - 13 : sd === 'k' ? y - 14 : sd === 'kb' ? y + 22 : y - 2, y2 = sd === 'cb' ? y + 35 : sd === 'c' ? y + 22 : sd === 'k' ? y - 25 : sd === 'kb' ? y + 33 : y + 10;
       if (sd === 'k') { var tmp = y1; y1 = y2; y2 = tmp; }
       txt(G, x + dx, y1, (TB.lbl && TB.lbl[i]) || ((sd === 'k' || sd === 'kb' ? 'Kopel ' : '') + slNm(s.lb)), {'font-size':9.5, 'font-weight':700, 'text-anchor':a, fill:'#132C42'});
       o.mw = txt(G, x + dx, y2, '', {'font-size':9, 'font-weight':700, 'text-anchor':a});
