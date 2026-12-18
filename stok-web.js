@@ -1,5 +1,5 @@
 /* Sub-tab Stok Material di Rensisdist, permintaan Zuhal 18 Des 2026: tabel per kategori, klik kategori = rincian material.
-   MDU: angka = saldo SAP, titik kuning = ada selisih SAP − fisik, klik angka = pop up SAP/fisik/selisih/rencana.
+   MDU: angka = saldo SAP, titik kuning = ada selisih SAP − fisik, klik angka = pop up SAP/fisik/selisih (rencana penggunaan tidak ditampilkan, arahan Zuhal 18 Des 2026).
    Data window.__STOK (rensisdist/stok-material/skrip/stok_extract.py) dari sheet Fisik MDU UP3 dan RESUME PB - TD UIW.
    Section #stok tampil bila html punya kelas rs-v-stok (RS_SUB di mdu-web.js). */
 (function () {
@@ -41,13 +41,12 @@
     if (t === 'i') { it = D.mdu.filter(function (i) { return i.no === id; }); judul = nm(it[0].nama); }
     else { it = D.mdu.filter(function (i) { return i.kel === id; }); judul = esc(id) + ' <span>(' + it.length + ' material)</span>'; }
     sat = esc(it[0].sat);
-    var o = { sap: 0, fis: 0, sel: 0, DIS: 0, Niaga: 0, TE: 0, REN: 0 };
-    it.forEach(function (i) { var x = i.u[u]; o.sap += x.sap; o.fis += x.fis; o.sel += x.sel; ['DIS', 'Niaga', 'TE', 'REN'].forEach(function (k) { o[k] += x.ren[k]; }); });
-    var rn = o.DIS + o.Niaga + o.TE + o.REN;
+    var o = { sap: 0, fis: 0, sel: 0 };
+    it.forEach(function (i) { var x = i.u[u]; o.sap += x.sap; o.fis += x.fis; o.sel += x.sel; });
     var ket = o.fis < 0 ? '<p class="w neg">Stok fisik negatif, perlu dicek ulang Log UP3.</p>' : o.sel > 0 ? '<p class="w">Fisik lebih kecil dari SAP sebanyak ' + N(o.sel) + ' ' + sat + '.</p>' : o.sel < 0 ? '<p class="w">Fisik lebih besar dari SAP sebanyak ' + N(-o.sel) + ' ' + sat + '.</p>' : '<p class="w ok">SAP dan fisik sama.</p>';
     pop.innerHTML = '<div class="h"><b>UP3 ' + u + '</b><button type="button" class="x" aria-label="Tutup">×</button></div><div class="j">' + judul + (t === 'i' ? '<span>' + esc(id) + '</span>' : '') + '</div>' +
       '<table><tr><td>Stok fisik</td><td class="num"><b>' + N(o.fis) + '</b> ' + sat + '</td></tr><tr><td>Saldo SAP</td><td class="num">' + N(o.sap) + ' ' + sat + '</td></tr><tr class="' + (o.sel ? 'd' : '') + '"><td>Selisih (SAP − fisik)</td><td class="num">' + N(o.sel) + ' ' + sat + '</td></tr>' +
-      (rn ? '<tr class="r"><td colspan="2">Rencana penggunaan: ' + ['DIS', 'Niaga', 'TE', 'REN'].filter(function (k) { return o[k]; }).map(function (k) { return k + ' ' + N(o[k]); }).join(', ') + ' ' + sat + '</td></tr>' : '') + '</table>' + ket;
+      '</table>' + ket;
     pop.querySelector('.x').addEventListener('click', tutupPop);
     pop.hidden = false;
     var r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
