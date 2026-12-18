@@ -156,3 +156,18 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-tab tfoot td{font-weight:700;border-bottom:0}
 .scw-tab .scw-sq{display:inline-block;vertical-align:-1px;margin-right:6px}
 .scw-ana details.scw-gi summary{margin-bottom:2px}
+/* Sistem Ambon: bagian bawah peta Konsep 3 akordion (18 Des 2026) */
+.scw-side.scw-side-acc{display:flex;flex-direction:column;gap:12px}
+.scw-side-acc>*{width:100%;box-sizing:border-box}
+.scw-acc{border:1px solid var(--line);border-radius:10px;background:#fff}
+#sincal-web .scw-side-acc .scw-acc>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:14.5px}
+.scw-acc>summary::-webkit-details-marker{display:none}
+.scw-acc>summary b{color:#132C42}
+.scw-acc>summary::after{content:'▾';color:#8a96a3;font-size:12px;transition:transform .15s}
+.scw-acc[open]>summary::after{transform:rotate(180deg)}
+.scw-acc[open]>summary{border-bottom:1px solid var(--line)}
+.scw-accs{margin-left:auto;color:var(--mut);font-size:12.5px;font-weight:400;text-align:right}
+.scw-accb{padding:10px 14px 14px}
+.scw-side-acc .scw-tab{font-size:13.5px}
+.scw-side-acc .scw-tab th,.scw-side-acc .scw-tab td{padding:7px 10px}
+@media (max-width:640px){.scw-accs{display:none}}
