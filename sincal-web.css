@@ -22,6 +22,7 @@ body.scw-aktif #dash-root .td > *:not(header):not(#sincal-web){display:none !imp
 .scw-map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
 .scw-map.drag{cursor:grabbing}
 .scw-map .sw{cursor:pointer}.scw-map .sw:hover .hit{fill:rgba(255,192,0,.55)}
+.scw-map .sw3{cursor:pointer}.scw-map .sw3 .hit{fill:transparent}.scw-map .sw3:hover .hit{fill:rgba(255,192,0,.55)}
 .scw-map .hit{fill:transparent}
 .scw-map .fl{fill:none;stroke-dasharray:2.2 5.8;stroke-linecap:round;animation:scw-mv .9s linear infinite;pointer-events:none}
 @keyframes scw-mv{to{stroke-dashoffset:-8}}
