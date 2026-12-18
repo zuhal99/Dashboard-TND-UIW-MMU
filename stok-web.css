@@ -1,0 +1,76 @@
+/* Sub-tab Stok Material di Rensisdist (stok-web.js), 18 Des 2026. */
+html:not(.rs-v-stok) #stok{display:none!important}
+.stk .stk-fbar{margin:4px 0 14px;flex-wrap:wrap;gap:8px}
+.stk .stk-fbar .kp-seg{margin-left:0;margin-right:auto}
+.stk-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.stk-cards.c4{grid-template-columns:repeat(4,1fr)}
+.stk-card{border:1px solid var(--color-border-line);border-top:4px solid var(--c);border-radius:10px;padding:12px 14px;background:#fff;min-width:0}
+.stk-card .l{font-size:13px;font-weight:600}
+.stk-card .v{font-family:var(--font-anthropic-serif);font-size:26px;color:var(--c);margin:4px 0;line-height:1.15}
+.stk-card .v small{font-size:14px;color:var(--color-fg-muted)}
+.stk-card .n{font-size:12px;color:var(--color-fg-muted);line-height:1.45}
+.stk-box{padding:16px 18px;margin-bottom:18px}
+.stk-box h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.stk-sub{margin:0 0 8px}
+.stk-cards.c3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.stk-cards,.stk-cards.c4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.stk-cards.c3{grid-template-columns:1fr 1fr}.stk-cards.c3 .stk-card:first-child{grid-column:1/-1}}
+/* tabel per kategori (18 Des 2026) */
+.stk-all{font:inherit;font-size:12.5px;border:1px solid var(--color-border-line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--color-fg)}
+.stk .stk-ukseg[hidden]{display:none}
+.stk-ft{margin:10px 0 0}
+/* pop up angka (18 Des 2026) */
+.stk-nb{font:inherit;color:inherit;font-weight:inherit;background:none;border:0;padding:2px 4px;margin:-2px -4px;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums;text-decoration:underline dotted rgba(19,44,66,.35);text-underline-offset:3px}
+.stk-nb:hover,.stk-nb:focus-visible{background:rgba(46,117,182,.14);outline:none}
+.stk-pop{position:fixed;z-index:3000;width:280px;background:#fff;border:1px solid var(--color-border-line,#CCE0F1);border-radius:12px;box-shadow:0 12px 32px rgba(18,40,60,.22);padding:12px 14px;font-size:12.5px;color:#132C42}
+.stk-pop[hidden]{display:none}
+.stk-pop .h{display:flex;justify-content:space-between;align-items:center}
+.stk-pop .x{font:inherit;font-size:20px;line-height:1;border:0;background:none;cursor:pointer;color:#6B7F92}
+.stk-pop .j{font-size:12px;margin:2px 0 8px;line-height:1.4}.stk-pop .j span{display:block;color:#6B7F92;font-size:11px}
+.stk-pop table{width:100%;border-collapse:collapse}.stk-pop td{padding:4px 0;border-bottom:1px solid #EEF3F8}.stk-pop td.num{text-align:right;font-variant-numeric:tabular-nums}
+.stk-pop tr.d td{color:#9A6B00;font-weight:600}.stk-pop tr.r td{color:#6B7F92;font-size:11.5px}
+.stk-pop p.w{margin:8px 0 0;padding:6px 8px;border-radius:6px;background:#FFF8E1;color:#7A5600;font-size:11.5px}
+.stk-pop p.w.neg{background:#FDE3E1;color:#A83A33}.stk-pop p.w.ok{background:#E3F2E6;color:#24683A}
+/* desain ulang tabel (18 Des 2026, gaya tabel SLO) */
+.stk-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.stk-hd h3{margin:0!important}
+.stk-leg2{font-size:12px;color:var(--color-fg-muted);display:flex;align-items:center;gap:6px}
+.stk-leg2 .dt+*{margin-right:8px}
+.stk-tw{border:1px solid #DCE6EF;border-radius:10px;overflow:auto}
+table.stk2{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+.stk2 th,.stk2 td{padding:9px 12px;border-bottom:1px solid #E6EDF4;white-space:nowrap}
+.stk2 th{background:#F3F7FB;color:#33516C;font-weight:600;font-size:12px;text-align:left;border-bottom:3px solid #20507A}
+.stk2 .num{text-align:right}.stk2 .c{text-align:center}
+.stk2 .stk-stk{position:sticky;left:0;z-index:1;background:inherit;min-width:260px;white-space:normal}
+.stk2 th.stk-stk{background:#F3F7FB;z-index:2}
+.stk2 .stk-tc{background:#F5F9FD;border-left:1px solid #D5E2EE;font-weight:700;color:#20507A}
+.stk2 th.stk-tc{background:#E6EFF8;color:#20507A}
+.stk2 tr.kat{cursor:pointer}
+.stk2 tr.kat td{background:#fff;font-weight:600;color:var(--color-fg)}
+.stk2 tr.kat td.stk-tc{background:#F5F9FD}
+.stk2 tr.kat:hover td{background:#EEF5FC}
+.stk2 tr.kat.on td{background:#20507A;color:#fff;border-bottom-color:#20507A}
+.stk2 tr.kat.on td.stk-tc{background:#1A4468;color:#FFC000;border-left-color:#1A4468}
+.stk2 tr.kat.on .jm{color:#B9CFE3}.stk2 tr.kat.on .car{background:#FFC000;color:#20507A}
+.stk2 tr.kat.on .bd{background:#FFC000;color:#20507A}
+.stk2 tr.kat.on td.z{color:#7F9DB9}
+.stk2 .car{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:#E6EFF8;color:#20507A;font-weight:700;margin-right:10px;font-size:13px;line-height:1}
+.stk2 .jm{font-weight:400;font-size:11.5px;color:var(--color-fg-muted);margin-left:8px}
+.stk2 .bd{font-weight:600;font-size:10.5px;background:#FFF1CC;color:#7A5600;border-radius:999px;padding:1px 7px;margin-left:8px}
+.stk2 .sat{color:#5B7389;font-size:12px}
+.stk2 tr.mat td{background:#F8FBFD;font-size:12.5px;color:#33516C;padding-top:7px;padding-bottom:7px}
+.stk2 tr.mat:hover td{background:#EEF5FC}
+.stk2 tr.mat td.stk-tc{background:#F0F5FA;font-weight:600}
+.stk2 tr.mat td.stk-stk{padding-left:40px;box-shadow:inset 3px 0 0 #2E75B6}
+.stk2 tr.mat.last td{border-bottom:2px solid #CFDDEA}
+.stk2 .mn{display:block;line-height:1.35}.stk2 .no{display:block;font-size:10.5px;color:#8DA0B2}
+.stk2 td.z{color:#B5C2CE}
+.stk2 td.ng{color:#C0261C;font-weight:700}
+.stk2 .stk-nb{text-decoration:none;margin:-3px -6px;padding:3px 6px}
+.stk2 .stk-nb:hover{background:rgba(46,117,182,.14);box-shadow:inset 0 0 0 1px #2E75B6}
+.stk2 tr.kat.on .stk-nb:hover{background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px #FFC000}
+.stk .dt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:1px}
+.stk .dt.sel{background:#E0A100}.stk .dt.neg{background:#D62E24}
+@media (max-width:600px){.stk2 th,.stk2 td{padding:7px 8px;font-size:12px}.stk2 .stk-stk{min-width:170px;box-shadow:2px 0 0 #E1E9F1}.stk2 tr.mat td.stk-stk{padding-left:14px}}
+.stk2 .bd{white-space:nowrap;display:inline-block}
+@media (max-width:600px){.stk2 .jm{display:none}.stk2 .bd{font-size:0;padding:0;width:8px;height:8px;margin-left:6px;vertical-align:1px;background:#E0A100}.stk2 .car{margin-right:6px}}
