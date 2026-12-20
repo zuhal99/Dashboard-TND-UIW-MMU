@@ -15,7 +15,7 @@
       dmp:{'GI Passo Trafo 1':{sw:'SW19877'}, 'GI Passo Trafo 2':{sw:'SW19876'}, 'GI Sirimau Trafo 1':{sw:'SW19878'}, 'GI Sirimau Trafo 2':{sw:'SW19879'}, 'GI Hative Besar Trafo 1':{sw:'SW19880'}, 'GI Hative Besar Trafo 2':{sw:'SW19881'}}},
     {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216c', ghc:'namlea', sld:true, dd:true, ana:true, gen:true,
       /* penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH lain disebut OG (arahan pengguna 20 Des 2026) */
-      pgh:{'GH PLTD Sewa':'Sistem Namlea', 'GH PLTD Mako':'Sistem Mako'}, anaJ:'per GH pembangkit', anaN:'Penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH Kota dan GH PLTD Namlea disebut OG.',
+      pgh:{'GH PLTD Sewa':'Sistem Namlea', 'GH PLTD Mako':'Sistem Mako'}, ket:{'Express 1':'Sistem Namlea hanya sampai Recloser Jamilu; setelahnya wilayah Savana (Sistem Mako)'}, anaJ:'per GH pembangkit', anaN:'Penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH Kota dan GH PLTD Namlea disebut OG.',
       nama_sw:{'SW35940':'EXPRESS PLTD'},
       dmp:{'PLTD Mako':{dmp:3.0, sw:'INC MESIN PLTD MAKO'}, 'PLTD Sewa':{sw:'SW36112'}},
       zona:[{f:'Savana', dari:'SW36077', batas:['SW36077', 'RECLOSER JAMILU', 'LBS WABLOY'], rel:3909}]}
@@ -284,7 +284,7 @@
       return '<details class="scw-gi" data-gi="' + esc(g) + '"' + ((sec.__giOpen || {})[g] === false ? '' : ' open') + '><summary>' + esc(g) + (SISTEM.pgh && SISTEM.pgh[g] ? ' · ' + esc(SISTEM.pgh[g]) : '') + ' <span>' + idx.length + ' penyulang · ' + fx(tk, 1) + ' kms · ' + fx(tm, 2) + ' MW</span></summary>' +
         '<table class="scw-tab"><thead><tr><th>Penyulang</th><th>Panjang (kms)</th><th>Beban (MW)</th><th>Tegangan min</th></tr></thead><tbody>' +
         idx.map(function(i){ var f = D.f[i], on = st[f.s];
-          return '<tr class="scw-fd2 ' + (on ? '' : 'off') + (hlF === i ? ' hl' : '') + '" data-f="' + i + '"><td><span class="scw-sq" style="background:' + f.c + '"></span>' + esc(f.nm) + (on ? '' : ' <small>lepas</small>') + '</td>' +
+          return '<tr class="scw-fd2 ' + (on ? '' : 'off') + (hlF === i ? ' hl' : '') + '" data-f="' + i + '"><td><span class="scw-sq" style="background:' + f.c + '"></span>' + esc(f.nm) + (on ? '' : ' <small>lepas</small>') + (SISTEM.ket && SISTEM.ket[f.nm] ? '<small style="display:block;color:var(--mut);font-size:11.5px;font-weight:400;margin-left:18px">' + esc(SISTEM.ket[f.nm]) + '</small>' : '') + '</td>' +
             '<td>' + fx(km[i], 2) + '</td><td>' + fx(mw[i], 2) + '</td><td style="color:' + vc(vmin[i]) + ';font-weight:700" title="' + (vat[i] >= 0 ? esc(D.t[vat[i]].nm) + ', ' + nt[i] + ' trafo' : '') + '">' + (isFinite(vmin[i]) ? fx(vmin[i], 1) + '%' : '–') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><td>Jumlah</td><td>' + fx(tk, 2) + '</td><td>' + fx(tm, 2) + '</td><td>' + (isFinite(tv) ? fx(tv, 1) + '%' : '–') + '</td></tr></tfoot></table></details>'; }).join('');
   }
