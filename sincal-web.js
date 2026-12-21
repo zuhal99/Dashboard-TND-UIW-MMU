@@ -28,7 +28,7 @@
   var KN = {CB:'CB / Kopel', LBS:'LBS', REC:'Recloser', PMCB:'PMCB', SW:'Saklar (tanpa nama di SINCAL)'};
   var DEAD = '#c4c4c0', LOOP = '#e0281b', SRCC = '#1f2a37';
   var ARR_STEP = 90, ARR_MIN = 24, GPX = 13; /* ukuran simbol saklar di peta geografis (px layar) */
-  var VCOL = [[90, '#dc2626', '< 90% (di bawah batas)'], [95, '#f59e0b', '90–95% (mendekati batas)'], [105, '#16a34a', '95–105% (baik)'], [999, '#7c3aed', '> 105% (di atas batas)']];
+  var VCOL = [[90, '#dc2626', '< 18 kV (di bawah batas)'], [95, '#f59e0b', '18–19 kV (mendekati batas)'], [105, '#16a34a', '19–21 kV (baik)'], [999, '#7c3aed', '> 21 kV (di atas batas)']];
   var LCOL = [[50, '#16a34a', '< 50%'], [80, '#eab308', '50–80%'], [100, '#f97316', '80–100%'], [1e9, '#dc2626', '> 100% (lebih beban)']];
   var sec, btn, dimuat = false, siap = false;
   var D, st, st0, hist = [], res, pf, pf0, hlF = -1, anim = true, mode = 'f', selI = -1, lastFind = '';
@@ -38,6 +38,8 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function el(t, a, p){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function lum(h){ var n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; }
+  /* tegangan ditampilkan dalam kV: 100% = 20 kV (arahan pengguna 21 Des 2026) */
+  function kv(v, d){ return isNaN(v) || v == null || !isFinite(v) ? '–' : fx(v * 0.2, d == null ? 2 : d) + ' kV'; }
   function fx(v, d){ return isNaN(v) || v == null ? '–' : v.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d}); }
   function pathD(p, rev){ var a = []; for (var i = 0; i < p.length; i += 2) a.push(p[i] + ',' + p[i + 1]); if (rev) a.reverse(); return 'M' + a.join('L'); }
   function arrowPos(p){
@@ -109,7 +111,7 @@
       '<div><h3>Penyulang per sumber dan GH</h3><ul class="scw-feeders"></ul><p class="scw-note">Klik penyulang untuk menyorot daerah yang dipasoknya di peta. Angka = jumlah trafo distribusi yang dipasok.</p></div>') +
       '<div>' + (SISTEM.ana ? '<ul class="scw-gens" hidden></ul>' : '<h3>Pembangkit</h3><ul class="scw-gens"></ul>') +
       '<details class="scw-trd" style="margin-top:12px"><summary>Trafo padam <span class="scw-trn"></span></summary><ul class="scw-trs" style="margin-top:6px"></ul></details>' +
-      '<details class="scw-tvd" style="margin-top:8px"><summary>Trafo bertegangan &lt; 90% <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details></div>' +
+      '<details class="scw-tvd" style="margin-top:8px"><summary>Trafo bertegangan &lt; 18 kV <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details></div>' +
       '<div><div class="scw-row" style="justify-content:space-between"><h3 style="margin:0">Log manuver</h3><button type="button" data-a="copy" style="min-height:30px;font-size:12.5px">Salin log</button></div><ol class="scw-log" style="margin-top:8px"></ol>' +
       '<p class="scw-note scw-src" style="margin-top:12px"></p></div>' +
       '</div>')) + '';
@@ -287,8 +289,8 @@
         '<table class="scw-tab"><thead><tr><th>Penyulang</th><th>Panjang (kms)</th><th>Beban (MW)</th><th>Tegangan min</th></tr></thead><tbody>' +
         idx.map(function(i){ var f = D.f[i], on = st[f.s];
           return '<tr class="scw-fd2 ' + (on ? '' : 'off') + (hlF === i ? ' hl' : '') + '" data-f="' + i + '"><td><span class="scw-sq" style="background:' + f.c + '"></span>' + esc(f.nm) + (on ? '' : ' <small>lepas</small>') + (SISTEM.ket && SISTEM.ket[f.nm] ? '<small style="display:block;color:var(--mut);font-size:11.5px;font-weight:400;margin-left:18px">' + esc(SISTEM.ket[f.nm]) + '</small>' : '') + '</td>' +
-            '<td>' + fx(km[i], 2) + '</td><td>' + fx(mw[i], 2) + '</td><td style="color:' + vc(vmin[i]) + ';font-weight:700" title="' + (vat[i] >= 0 ? esc(D.t[vat[i]].nm) + ', ' + nt[i] + ' trafo' : '') + '">' + (isFinite(vmin[i]) ? fx(vmin[i], 1) + '%' : '–') + '</td></tr>'; }).join('') +
-        '</tbody><tfoot><tr><td>Jumlah</td><td>' + fx(tk, 2) + '</td><td>' + fx(tm, 2) + '</td><td>' + (isFinite(tv) ? fx(tv, 1) + '%' : '–') + '</td></tr></tfoot></table></details>'; }).join('');
+            '<td>' + fx(km[i], 2) + '</td><td>' + fx(mw[i], 2) + '</td><td style="color:' + vc(vmin[i]) + ';font-weight:700" title="' + (vat[i] >= 0 ? esc(D.t[vat[i]].nm) + ', ' + nt[i] + ' trafo' : '') + '">' + (isFinite(vmin[i]) ? kv(vmin[i]) : '–') + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><td>Jumlah</td><td>' + fx(tk, 2) + '</td><td>' + fx(tm, 2) + '</td><td>' + (isFinite(tv) ? kv(tv) : '–') + '</td></tr></tfoot></table></details>'; }).join('');
   }
   /* bagian bawah peta Sistem Ambon: Konsep 3 akordion tersusun ke bawah (pilihan pengguna 18 Des 2026) */
   function sisiAkordion(){
@@ -299,8 +301,8 @@
       acc('ana', 'Analisis penyulang ' + SISTEM.anaJ, '<div class="scw-feeders"></div><p class="scw-note">' + SISTEM.anaN + ' Panjang = jumlah panjang saluran 20 kV yang dipasok penyulang itu (termasuk lewat OG GH), beban = jumlah beban trafo distribusinya, tegangan = tegangan terendah di penyulang itu. Angka ikut berubah setiap manuver. Klik baris untuk menyorot penyulang di peta.</p>', true) +
       acc('cmp', 'Hasil hitung vs SINCAL', '<div class="scw-cmp"></div>') +
       (SISTEM.gen ? acc('gen', 'Pembangkit', '<ul class="scw-gens"></ul>') : '') +
-      acc('tr', 'Trafo padam dan tegangan &lt; 90%', (SISTEM.gen ? '' : '<ul class="scw-gens" hidden></ul>') + '<details class="scw-trd" open><summary>Trafo padam <span class="scw-trn"></span></summary><ul class="scw-trs" style="margin-top:6px"></ul></details>' +
-        '<details class="scw-tvd" open style="margin-top:8px"><summary>Trafo bertegangan &lt; 90% <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details>') +
+      acc('tr', 'Trafo padam dan tegangan &lt; 18 kV', (SISTEM.gen ? '' : '<ul class="scw-gens" hidden></ul>') + '<details class="scw-trd" open><summary>Trafo padam <span class="scw-trn"></span></summary><ul class="scw-trs" style="margin-top:6px"></ul></details>' +
+        '<details class="scw-tvd" open style="margin-top:8px"><summary>Trafo bertegangan &lt; 18 kV <span class="scw-tvn"></span></summary><ul class="scw-tvs" style="margin-top:6px"></ul></details>') +
       acc('log', 'Log manuver', '<div class="scw-row" style="justify-content:flex-end"><button type="button" data-a="copy" style="min-height:30px;font-size:12.5px">Salin log</button></div><ol class="scw-log" style="margin-top:8px"></ol><p class="scw-src" hidden></p>') +
       '</div>';
   }
@@ -508,7 +510,7 @@
     var m = D.meta;
     if (SISTEM.id === 'ambon') q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi). Hanya jaringan yang tersambung ke GI Passo, GI Sirimau, dan GI Hative Besar yang dimuat; PLTD pulau lain di file yang sama tidak tersambung ke jaringan ini. ' +
       (m.lf ? 'Beban (P dan Q) memakai hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ', yang juga dipakai sebagai pembanding; sisi 20 kV tiap trafo GI 150/20 kV (6 trafo, 60 MVA) dianggap sumber bertegangan tetap sesuai hasil SINCAL. Kapasitansi saluran dan impedansi trafo tidak dihitung sehingga hasil bisa berbeda sedikit dari SINCAL. '
-        : 'File SINCAL ini belum berisi hasil aliran daya, sehingga tidak ada pembanding: beban = beban nominal di SINCAL (cos φ 1), sisi 20 kV tiap trafo GI 150/20 kV (6 trafo, 60 MVA) dianggap sumber bertegangan tetap 100%. Kapasitansi saluran dan impedansi trafo tidak dihitung. ') +
+        : 'File SINCAL ini belum berisi hasil aliran daya, sehingga tidak ada pembanding: beban = beban nominal di SINCAL (cos φ 1), sisi 20 kV tiap trafo GI 150/20 kV (6 trafo, 60 MVA) dianggap sumber bertegangan tetap 20 kV (100%). Kapasitansi saluran dan impedansi trafo tidak dihitung. ') +
       (m.gabung.length ? m.gabung.length + ' celah gambar di SINCAL disambungkan otomatis. ' : '') +
       'Penyulang adalah keluaran GI (20 penyulang); keluaran GH disebut OG dan tetap diwarnai sesuai penyulang GI yang memasoknya. Nama GH diambil dari nama kubikel di SINCAL (kopel/OG) dan dicocokkan dengan lokasi GH di data aset. Klik persegi panjang GH untuk membuka rincian rel busbar dan kubikelnya.';
     else q('.scw-src').innerHTML = 'Sumber: ' + esc(m.sumber) + ' (' + m.simpul + ' simpul 20 kV, ' + m.saluran + ' segmen saluran, ' + m.saklar + ' saklar, ' + m.trafo + ' trafo distribusi, ' + m.gen + ' unit pembangkit). Panel geografis memakai koordinat gambar SINCAL. Hasil aliran daya SINCAL tanggal ' + esc(m.lf) + ' dipakai sebagai pembanding. ' +
@@ -571,7 +573,7 @@
     b.conf.forEach(function(c){ if (!na.has(c.a + '-' + c.b)) out.push('⚠ paralel ' + lname(c.a) + ' ↔ ' + lname(c.b)); });
     D.src.forEach(function(sr, i){ var c = DMP[sr.nm]; if (!c || !pa.gen || !pb.gen) return; var x = pa.gen[i] || 0, y = pb.gen[i] || 0;
       if (Math.abs(y - x) > .05) out.push((c.dmp && y > c.dmp ? '⚠ ' : '') + 'Beban ' + sr.nm + ' ' + fx(x, 2) + ' → ' + fx(y, 2) + ' MW' + (c.dmp && y > c.dmp ? ' (melebihi DMP ' + fx(c.dmp, 1) + ' MW)' : '')); });
-    if (isFinite(pb.vmin) && Math.abs(pb.vmin - pa.vmin) > .05) out.push('Tegangan terendah ' + fx(pa.vmin, 1) + '% → ' + fx(pb.vmin, 1) + '%');
+    if (isFinite(pb.vmin) && Math.abs(pb.vmin - pa.vmin) > .05) out.push('Tegangan terendah ' + kv(pa.vmin) + ' → ' + kv(pb.vmin));
     if (Math.abs(pb.lmax - pa.lmax) > .5) out.push('Pembebanan saluran tertinggi ' + fx(pa.lmax, 0) + '% → ' + fx(pb.lmax, 0) + '%');
     return out;
   }
@@ -813,7 +815,7 @@
     q('.scw-stats').innerHTML =
       '<div class="scw-st"><b>' + fx(pf.ptr, 2) + ' MW</b>Beban terlayani<small>' + fx(pf.pdead, 2) + ' MW padam</small></div>' +
       '<div class="scw-st ' + (pf.ndead ? 'scw-warn' : '') + '"><b>' + pf.ndead + '</b>Trafo padam<small>dari ' + tot + ' trafo</small></div>' +
-      '<div class="scw-st ' + (pf.vmin < 90 ? 'scw-warn' : '') + '"><b>' + fx(pf.vmin, 1) + '%</b>Tegangan terendah<small>' + (pf.vat >= 0 ? esc(D.t[pf.vat].nm) : '–') + '</small></div>' +
+      '<div class="scw-st ' + (pf.vmin < 90 ? 'scw-warn' : '') + '"><b>' + kv(pf.vmin) + '</b>Tegangan terendah<small>' + (pf.vat >= 0 ? esc(D.t[pf.vat].nm) : '–') + '</small></div>' +
       '<div class="scw-st ' + (pf.lmax > 100 ? 'scw-warn' : '') + '"><b>' + fx(pf.lmax, 0) + '%</b>Beban saluran maks<small>terhadap KHA</small></div>' +
       '<div class="scw-st"><b>' + fx(pf.loss * 1000, 0) + ' kW</b>Susut saluran<small>' + fx(pf.loss / (pf.ptr + pf.loss) * 100, 1) + '% dari kirim</small></div>' +
       '<div class="scw-st ' + (res.conf.length ? 'scw-warn' : '') + '"><b>' + res.conf.length + '</b>Titik paralel</div>';
@@ -827,14 +829,14 @@
     var sv = Infinity; for (var k2 in D.nu) if (D.nu[k2] > 1 && D.nu[k2] < sv) sv = D.nu[k2];
     var ubah = st.some(function(x, i){ return x !== st0[i]; });
     if (!D.meta.lf) q('.scw-cmp').innerHTML = '<b>Hasil hitung kondisi normal</b><table>' +
-      '<tr><td>Tegangan terendah</td><td>' + fx(b0.vmin, 2) + '%' + (b0.vat >= 0 ? ' · ' + esc(D.t[b0.vat].nm) : '') + '</td></tr>' +
+      '<tr><td>Tegangan terendah</td><td>' + kv(b0.vmin, 3) + (b0.vat >= 0 ? ' · ' + esc(D.t[b0.vat].nm) : '') + '</td></tr>' +
       '<tr><td>Beban total</td><td>' + fx(b0.ptr, 2) + ' MW</td></tr>' +
       '<tr><td>Susut saluran</td><td>' + fx(b0.loss * 1000, 0) + ' kW</td></tr></table>' +
       '<div style="margin-top:6px;color:var(--mut)">File SINCAL ini tanpa hasil aliran daya, jadi tidak ada pembanding SINCAL.' + (ubah ? ' Kartu di atas peta menunjukkan hasil setelah manuver.' : '') + '</div>';
     else q('.scw-cmp').innerHTML = '<b>Hasil hitung vs SINCAL (kondisi normal)</b><table>' +
-      '<tr><td>Tegangan terendah</td><td>' + fx(b0.vmin, 2) + '% · SINCAL ' + fx(sv, 2) + '%</td></tr>' +
-      '<tr><td>Selisih tegangan rata-rata</td><td>' + fx(diffV / (n || 1), 2) + ' poin %</td></tr>' +
-      '<tr><td>Selisih tegangan terbesar</td><td>' + fx(mx, 2) + ' poin %</td></tr>' +
+      '<tr><td>Tegangan terendah</td><td>' + kv(b0.vmin, 3) + ' · SINCAL ' + kv(sv, 3) + '</td></tr>' +
+      '<tr><td>Selisih tegangan rata-rata</td><td>' + kv(diffV / (n || 1), 3) + '</td></tr>' +
+      '<tr><td>Selisih tegangan terbesar</td><td>' + kv(mx, 3) + '</td></tr>' +
       '<tr><td>' + (SISTEM.id === 'ambon' ? 'Pasokan trafo GI SINCAL' : 'Pembangkitan SINCAL') + '</td><td>' + fx(D.meta.sincal.pgen, 2) + ' MW</td></tr></table>' +
       (SISTEM.normal ? '<div style="margin-top:6px;color:var(--mut)">Kondisi normal web memakai pola operasi normal yang ditetapkan pengguna (' + Object.keys(SISTEM.normal).map(function(k){ return k + (SISTEM.normal[k] ? ' tutup' : ' buka'); }).join(', ') + '), berbeda dari status saklar di file SINCAL; selisih terhadap SINCAL ikut terpengaruh.</div>' : '') +
       (ubah ? '<div style="margin-top:6px;color:var(--mut)">Kartu di atas peta menunjukkan hasil setelah manuver.</div>' : '');
@@ -855,8 +857,8 @@
     q('.scw-trs').innerHTML = mati.length ? mati.map(function(i){ var t = D.t[i]; return '<li class="scw-tr" data-t="' + i + '"><span>' + esc(t.nm) + ' · ' + t.kva + ' kVA</span><span class="scw-dead">' + esc(t.z) + '</span></li>'; }).join('') : '<li class="scw-note">Tidak ada.</li>';
     var low = []; D.t.forEach(function(t, i){ var v = pf.v[t.n]; if (res.tr[i] >= 0 && v < 90) low.push([i, v]); }); low.sort(function(a, b){ return a[1] - b[1]; });
     q('.scw-tvn').textContent = '(' + low.length + ')';
-    if (SISTEM.ana) { accSet('tr', mati.length + ' padam · ' + low.length + ' di bawah 90%'); accSet('cmp', 'selisih tegangan rata-rata ' + fx(diffV / (n || 1), 2) + ' poin % · terbesar ' + fx(mx, 2)); }
-    q('.scw-tvs').innerHTML = low.length ? low.map(function(x){ var t = D.t[x[0]]; return '<li class="scw-tr" data-t="' + x[0] + '"><span>' + esc(t.nm) + ' · ' + esc(t.z) + '</span><span class="scw-dead">' + fx(x[1], 1) + '%</span></li>'; }).join('') : '<li class="scw-note">Tidak ada.</li>';
+    if (SISTEM.ana) { accSet('tr', mati.length + ' padam · ' + low.length + ' di bawah 18 kV'); accSet('cmp', 'selisih tegangan rata-rata ' + kv(diffV / (n || 1), 3) + ' · terbesar ' + kv(mx, 3)); }
+    q('.scw-tvs').innerHTML = low.length ? low.map(function(x){ var t = D.t[x[0]]; return '<li class="scw-tr" data-t="' + x[0] + '"><span>' + esc(t.nm) + ' · ' + esc(t.z) + '</span><span class="scw-dead">' + kv(x[1]) + '</span></li>'; }).join('') : '<li class="scw-note">Tidak ada.</li>';
   }
   function renderLog(){
     q('.scw-log').innerHTML = hist.map(function(h){ return '<li><b>' + esc(h.lb) + '</b> ' + (h.to ? 'DITUTUP' : 'DIBUKA') + (h.fx.length ? h.fx.map(function(t){ return '<span class="fx">' + esc(t) + '</span>'; }).join('') : '<span class="fx">Tidak ada perubahan pasokan.</span>') + '</li>'; }).join('');
@@ -869,13 +871,13 @@
     var fh = s.f >= 0 ? ' · kepala penyulang ' + esc(D.f[s.f].nm) + ' (' + esc(D.f[s.f].gi) + ')' : '';
     var v = Math.max(pf.v[s.n[0]] || 0, pf.v[s.n[1]] || 0);
     q('.scw-sel').innerHTML = '<div class="t">' + esc(nmSw(s)) + '</div><div class="m">' + esc(KN[s.k] || s.k) + (s.inc ? ' incoming' : '') + (s.z ? ' · zona ' + esc(s.z) : '') + fh + '</div>' +
-      '<div style="margin-top:6px">Status: <b>' + (st[i] ? 'Tertutup' : 'Terbuka') + '</b>' + (st[i] !== st0[i] ? ' · <span class="scw-dead" style="color:#b58a00">berbeda dari normal</span>' : '') + '<br>Dipasok: ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + (v ? '<br>Tegangan: ' + fx(v, 2) + '%' : '') + '</div>' +
+      '<div style="margin-top:6px">Status: <b>' + (st[i] ? 'Tertutup' : 'Terbuka') + '</b>' + (st[i] !== st0[i] ? ' · <span class="scw-dead" style="color:#b58a00">berbeda dari normal</span>' : '') + '<br>Dipasok: ' + (sides.length ? esc(sides.join(', ')) : 'tidak bertegangan') + (v ? '<br>Tegangan: ' + kv(v, 3) : '') + '</div>' +
       '<div class="scw-row"><button type="button" data-leg="' + i + '">' + (st[i] ? 'Buka' : 'Tutup') + '</button><button type="button" data-zoomsw="' + i + '">Perbesar</button></div>';
   }
   function showTr(i){
     var t = D.t[i], f = res.tr[i], v = pf.v[t.n], v0 = D.nu[t.n];
     q('.scw-sel').innerHTML = '<div class="t">Trafo ' + esc(t.nm) + '</div><div class="m">' + t.kva + ' kVA · zona ' + esc(t.z) + ' · beban skenario ' + fx(t.P * 1000, 1) + ' kW</div>' +
-      '<div style="margin-top:6px">Dipasok: <b>' + (f >= 0 ? esc(lname(f)) : 'padam') + '</b><br>Tegangan sisi 20 kV: ' + (f >= 0 ? fx(v, 2) + '%' : '–') + (v0 != null ? ' · SINCAL normal ' + fx(v0, 2) + '%' : '') + (t.lfL != null ? '<br>Pembebanan trafo (SINCAL): ' + fx(t.lfL, 1) + '%' : '') + '</div>';
+      '<div style="margin-top:6px">Dipasok: <b>' + (f >= 0 ? esc(lname(f)) : 'padam') + '</b><br>Tegangan sisi 20 kV: ' + (f >= 0 ? kv(v, 3) : '–') + (v0 != null ? ' · SINCAL normal ' + kv(v0, 3) : '') + (t.lfL != null ? '<br>Pembebanan trafo (SINCAL): ' + fx(t.lfL, 1) + '%' : '') + '</div>';
   }
   function toggle(i){
     st[i] = st[i] ? 0 : 1; selI = i;
@@ -962,7 +964,7 @@
     if (e[3] >= 0) { var L = D.ln[e[3]], I = pf.I[e[3]];
       h += '<br>' + esc(L.typ) + ' · ' + fx(L.km, 2) + ' km' + (L.n > 1 ? ' (' + L.n + ' segmen)' : '') + ' · KHA ' + L.ith + ' A';
       if (fi >= 0 && !isNaN(I)) h += '<br>Arus ' + fx(I, 1) + ' A (' + fx(I / L.ith * 100, 0) + '%)' + (L.lfI != null ? ' · SINCAL ' + fx(L.lfI, 1) + ' A' : '');
-      var v = Math.min(pf.v[e[0]], pf.v[e[1]]); if (fi >= 0 && !isNaN(v)) h += '<br>Tegangan ' + fx(v, 2) + '%';
+      var v = Math.min(pf.v[e[0]], pf.v[e[1]]); if (fi >= 0 && !isNaN(v)) h += '<br>Tegangan ' + kv(v, 3);
       }
     return h;
   }
