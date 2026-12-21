@@ -234,7 +234,7 @@
   /* ---------- kotak GH: rel busbar + kubikel tertata (arahan pengguna 16 Des 2026) ---------- */
   var GHC = [], GHC_NAMLEA = [
     {nm:'GH PLTD Sewa', n:3794, kiri:1, off:[34, -150], secs:[{n:3794, up:['SW36112'], down:['SW36057', 'SW36055', 'SW36058', 'OG WAPREA (GI NAMLEA)', 'SW35940']}],
-      gen:{n:3958, via:'SW36112', sw:['SW36722', 'SW36723']}},
+      gen:{n:3958, via:'SW36112', sw:['SW36722', 'SW36723'], unit:1, swU:{'SW36722':'G36118', 'SW36723':'G36720'}}}, /* 13 unit: 11 langsung ke rel lewat trafo step-up, 2 lewat saklar (pertanyaan pengguna 21 Des 2026) */
     {nm:'GH Kota', n:3834, off:[40, -120], secs:[{n:3834, up:['INC EXPRESS 2'], down:['SW36047', 'SW36070']}, {n:3835, up:['INC EXPRESS 1'], down:['SW36064', 'SW36072']}], kop:'SW36030'},
     {nm:'GH PLTD Namlea', n:3837, off:[40, 26], secs:[{n:3837, up:[], down:['SW36031', 'SW36033', 'SW36034', 'SW36035', 'SW36039']}]},
     /* GH PLTD Mako (permintaan pengguna 16 Des 2026): rel A dipasok mesin; rel B (Kayeli) dipasok dari Savana lewat SW36077; kopel SW36566 terbuka */
@@ -386,29 +386,30 @@
         x += w; right = x;
       });
       if (c.gen) { /* rel pembangkit di atas, unit G lewat saklar inkomer */
-        var gy = by - 46, gx0 = c.off[0] + 18, srG = D.src.filter(function(o){ return o.o.indexOf(elDraw(c.gen.n)) >= 0; })[0], gw = Math.max(c.gen.unit && srG ? srG.gens.length * 22 : c.gen.sw.length * CU, CU * 2);
+        var gy = by - 46, gx0 = c.off[0] + 18, srG = D.src.filter(function(o){ return o.o.indexOf(elDraw(c.gen.n)) >= 0; })[0], swU = c.gen.swU || {}, guAll = srG ? srG.gens : [], gu = guAll.filter(function(g){ return !Object.keys(swU).some(function(k){ return swU[k] === g.nm; }); }), SWW = c.gen.unit ? 34 : CU;
+        var gw = Math.max(c.gen.unit && srG ? gu.length * 22 + c.gen.sw.length * SWW : c.gen.sw.length * CU, CU * 2);
         var gx1 = Math.max(gx0 + gw, viaX || 0) + 6;
         bus.push({n:elDraw(c.gen.n), l:el('line', {x1:gx0 - 6, y1:gy, x2:gx1, y2:gy, 'stroke-width':6}, body)});
         txt(body, gx1 + 8, gy + 3, c.gen.lbl || 'Rel PLTD Sewa', {'font-size':8.4, 'font-weight':700, fill:'#4b5b6b'});
         if (c.gen.unit) { /* unit mesin langsung ke rel (tanpa saklar di SINCAL) */
-          var gu = srG ? srG.gens : [], du = (gx1 - gx0 - 10) / Math.max(gu.length, 1), nOp = 0;
-          gu.forEach(function(g, j){ var cx = gx0 + (j + .5) * du; if (g.op) nOp++;
+          var du = 22, nOp = guAll.filter(function(g){ return g.op; }).length;
+          gu.forEach(function(g, j){ var cx = gx0 + (j + .5) * du;
             el('line', {x1:cx, y1:gy, x2:cx, y2:gy - 16, 'stroke-width':2, stroke:g.op ? '#1f2a37' : '#9aa5b1'}, body);
             el('circle', {cx:cx, cy:gy - 25, r:9, fill:'#fff', stroke:g.op ? '#1f2a37' : '#9aa5b1', 'stroke-width':1.6, 'stroke-dasharray':g.op ? 'none' : '3 2'}, body);
             txt(body, cx, gy - 21.5, 'G', {'font-size':9.5, 'font-weight':700, fill:g.op ? '#1f2a37' : '#9aa5b1', 'text-anchor':'middle'}); });
-          txt(body, gx0 - 6, gy - 42, gu.length + ' unit mesin, ' + nOp + ' beroperasi', {'font-size':8, fill:'#4b5b6b'});
+          txt(body, gx0 - 6, gy - (c.gen.sw.length ? 76 : 42), guAll.length + ' unit mesin, ' + nOp + ' beroperasi', {'font-size':8, fill:'#4b5b6b'});
         }
         c.gen.sw.forEach(function(nm, j){
           var i = swIdx(nm); if (i < 0) return; done[i] = 1;
-          var cx = gx0 + (j + .5) * gw / c.gen.sw.length, sy = gy - 24, s = D.s[i], ln = [];
+          var cx = c.gen.unit ? gx0 + gu.length * 22 + (j + .5) * SWW : gx0 + (j + .5) * gw / c.gen.sw.length, sy = gy - 24, s = D.s[i], ln = [], gU = guAll.filter(function(g){ return g.nm === swU[nm]; })[0], gc = !gU || gU.op ? '#1f2a37' : '#9aa5b1';
           ln.push(el('line', {x1:cx, y1:gy, x2:cx, y2:sy + 8, 'stroke-width':2}, body));
           ln.push(el('line', {x1:cx, y1:sy - 8, x2:cx, y2:gy - 48, 'stroke-width':2}, body));
           var o = drawSw(s, i, body, [cx - 7, sy - 7, cx + 7, sy + 7]); o.stub = ln; P.swEls[i] = o;
-          el('circle', {cx:cx, cy:gy - 58, r:10, fill:'#fff', stroke:'#1f2a37', 'stroke-width':1.6}, body);
-          txt(body, cx, gy - 54, 'G', {'font-size':10, 'font-weight':700, fill:'#1f2a37', 'text-anchor':'middle'});
-          txt(body, cx + 11, sy + 3, nm, {'font-size':7.6, fill:'#4b5b6b'});
+          el('circle', {cx:cx, cy:gy - 58, r:10, fill:'#fff', stroke:gc, 'stroke-width':1.6}, body);
+          txt(body, cx, gy - 54, 'G', {'font-size':10, 'font-weight':700, fill:gc, 'text-anchor':'middle'});
+          if (c.gen.unit) txt(body, cx, gy - 71, nm, {'font-size':7, fill:'#4b5b6b', 'text-anchor':'middle'}); else txt(body, cx + 11, sy + 3, nm, {'font-size':7.6, fill:'#4b5b6b'});
         });
-        top = Math.min(top, gy - 74); genR = gx1 + 80;
+        top = Math.min(top, gy - (c.gen.unit && c.gen.sw.length ? 90 : 74)); genR = gx1 + 80;
       }
       top = Math.min(top, by - 20);
       bot += 10; if (hasUp && !c.gen) top -= 10; /* ruang teks MW */
