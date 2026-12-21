@@ -15,6 +15,8 @@
       dmp:{'GI Passo Trafo 1':{sw:'SW19877'}, 'GI Passo Trafo 2':{sw:'SW19876'}, 'GI Sirimau Trafo 1':{sw:'SW19878'}, 'GI Sirimau Trafo 2':{sw:'SW19879'}, 'GI Hative Besar Trafo 1':{sw:'SW19880'}, 'GI Hative Besar Trafo 2':{sw:'SW19881'}}},
     {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261216c', ghc:'namlea', sld:true, dd:true, ana:true, gen:true,
       /* penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH lain disebut OG (arahan pengguna 20 Des 2026) */
+      /* pola operasi normal hasil manuver pengguna 21 Des 2026 (menimpa status saklar di file SINCAL) */
+      normal:{'SW36047':0, 'SW36034':1, 'SW36031':1, 'PMCB KOTA BAWAH':0},
       pgh:{'GH PLTD Sewa':'Sistem Namlea', 'GH PLTD Mako':'Sistem Mako'}, ket:{'Express 1':'Sistem Namlea hanya sampai Recloser Jamilu; setelahnya wilayah Savana (Sistem Mako)'}, anaJ:'per GH pembangkit', anaN:'Penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH Kota dan GH PLTD Namlea disebut OG.',
       nama_sw:{'SW35940':'EXPRESS PLTD'},
       dmp:{'PLTD Mako':{dmp:3.0, sw:'INC MESIN PLTD MAKO'}, 'PLTD Sewa':{sw:'SW36112'}},
@@ -495,6 +497,8 @@
     if (SISTEM.pgh) { /* hanya keluaran GH pembangkit yang disebut penyulang */
       var keep = [], mp = {}; D.f.forEach(function(f, k){ if (SISTEM.pgh[f.gi]) { mp[k] = keep.length; keep.push(f); } });
       D.f = keep; D.s.forEach(function(s){ s.f = s.f >= 0 && mp[s.f] != null ? mp[s.f] : -1; }); }
+    D.stSincal = D.s.map(function(s){ return s.st; });
+    if (SISTEM.normal) D.s.forEach(function(s){ if (s.lb in SISTEM.normal) s.st = SISTEM.normal[s.lb]; });
     st0 = D.s.map(function(s){ return s.st; }); st = st0.slice();
     D.gs = new Set(D.g);
     if (SISTEM.ghc === 'auto') GHC = autoGHC();
@@ -832,6 +836,7 @@
       '<tr><td>Selisih tegangan rata-rata</td><td>' + fx(diffV / (n || 1), 2) + ' poin %</td></tr>' +
       '<tr><td>Selisih tegangan terbesar</td><td>' + fx(mx, 2) + ' poin %</td></tr>' +
       '<tr><td>' + (SISTEM.id === 'ambon' ? 'Pasokan trafo GI SINCAL' : 'Pembangkitan SINCAL') + '</td><td>' + fx(D.meta.sincal.pgen, 2) + ' MW</td></tr></table>' +
+      (SISTEM.normal ? '<div style="margin-top:6px;color:var(--mut)">Kondisi normal web memakai pola operasi normal yang ditetapkan pengguna (' + Object.keys(SISTEM.normal).map(function(k){ return k + (SISTEM.normal[k] ? ' tutup' : ' buka'); }).join(', ') + '), berbeda dari status saklar di file SINCAL; selisih terhadap SINCAL ikut terpengaruh.</div>' : '') +
       (ubah ? '<div style="margin-top:6px;color:var(--mut)">Kartu di atas peta menunjukkan hasil setelah manuver.</div>' : '');
     var cnt = D.f.map(function(){ return 0; }).concat(D.src.map(function(){ return 0; }));
     res.tr.forEach(function(l){ if (l >= 0) cnt[l]++; });
