@@ -19,7 +19,7 @@
       normal:{'SW36047':0, 'SW36034':1, 'SW36031':1, 'PMCB KOTA BAWAH':0, 'RECLOSER WAILIANG':1},
       pgh:{'GH PLTD Sewa':'Sistem Namlea', 'GH PLTD Mako':'Sistem Mako'}, ket:{'Express 1':'Sistem Namlea hanya sampai Recloser Jamilu; setelahnya wilayah Savana (Sistem Mako)'}, anaJ:'per GH pembangkit', anaN:'Penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH Kota dan GH PLTD Namlea disebut OG.',
       nama_sw:{'SW35940':'EXPRESS PLTD'},
-      dmp:{'PLTD Mako':{dmp:3.0, sw:'INC MESIN PLTD MAKO'}, 'PLTD Sewa':{sw:'SW36112'}},
+      dmp:{'PLTD Mako':{dmp:3.656, sw:'INC MESIN PLTD MAKO'}, 'PLTD Sewa':{sw:'SW36112'}},
       zona:[{f:'Savana', dari:'SW36077', batas:['SW36077', 'RECLOSER JAMILU', 'LBS WABLOY'], rel:3909}]}
   ];
   var SISTEM = SYS[0];
@@ -71,7 +71,7 @@
   /* nama kubikel dari pengguna untuk saklar yang di SINCAL hanya bernama kode (16 Des 2026) */
   var NAMA = {};
   function nmSw(s){ return NAMA[s.lb] ? NAMA[s.lb] + ' (' + s.lb + ')' : s.lb; }
-  /* batas daya mampu pembangkit (DMP) dari pengguna 16 Des 2026; sw = saklar inkomer untuk membaca keluaran */
+  /* batas daya mampu pembangkit (DMP) dari pengguna 16 Des 2026 (PLTD Mako 3,656 MW sejak 22 Des 2026); sw = saklar inkomer untuk membaca keluaran */
   var DMP = {};
   function genOut(){ return D.src.map(function(s){ var c = DMP[s.nm], j = c ? swIdx(c.sw) : -1;
     if (j < 0 || res.lab[s.o[0]] < 0) return NaN; var v = st[j] ? SincalPF.swP(D, st, pf, j) : 0; return isNaN(v) ? NaN : Math.abs(v); }); }
@@ -577,7 +577,7 @@
     var na = new Set(a.conf.map(function(c){ return c.a + '-' + c.b; }));
     b.conf.forEach(function(c){ if (!na.has(c.a + '-' + c.b)) out.push('⚠ paralel ' + lname(c.a) + ' ↔ ' + lname(c.b)); });
     D.src.forEach(function(sr, i){ var c = DMP[sr.nm]; if (!c || !pa.gen || !pb.gen) return; var x = pa.gen[i] || 0, y = pb.gen[i] || 0;
-      if (Math.abs(y - x) > .05) out.push((c.dmp && y > c.dmp ? '⚠ ' : '') + 'Beban ' + sr.nm + ' ' + fx(x, 2) + ' → ' + fx(y, 2) + ' MW' + (c.dmp && y > c.dmp ? ' (melebihi DMP ' + fx(c.dmp, 1) + ' MW)' : '')); });
+      if (Math.abs(y - x) > .05) out.push((c.dmp && y > c.dmp ? '⚠ ' : '') + 'Beban ' + sr.nm + ' ' + fx(x, 2) + ' → ' + fx(y, 2) + ' MW' + (c.dmp && y > c.dmp ? ' (melebihi DMP ' + fx(c.dmp, 3) + ' MW)' : '')); });
     if (isFinite(pb.vmin) && Math.abs(pb.vmin - pa.vmin) > .05) out.push('Tegangan terendah ' + kv(pa.vmin) + ' → ' + kv(pb.vmin));
     if (Math.abs(pb.lmax - pa.lmax) > .5) out.push('Pembebanan saluran tertinggi ' + fx(pa.lmax, 0) + '% → ' + fx(pb.lmax, 0) + '%');
     return out;
@@ -775,7 +775,7 @@
       t.t.textContent = ks.length + ' trafo'; t.t.setAttribute('fill', on ? '#132C42' : '#9aa5b1'); t.bg.setAttribute('fill', on ? '#e3edf3' : '#f1f3f5'); });
     S.gen.forEach(function(G){ var sr = D.src[G.src]; if (!sr) return; var c = DMP[sr.nm] || {}, gv = pf.gen[G.src], op = sr.gens.filter(function(x){ return x.op; }).length, lebih = c.dmp && gv > c.dmp;
       G.t1.textContent = /^GI /.test(sr.nm) ? sr.nm.replace(/^GI [A-Za-z ]+ (Trafo \d)$/, '$1') + ' · ' + fx(sr.gens[0].sn, 0) + ' MVA' : sr.nm + ' (' + op + '/' + sr.gens.length + ' unit)';
-      G.t2.textContent = isNaN(gv) ? 'tidak memasok' : fx(gv, 2) + ' MW' + (c.dmp ? ' · DMP ' + fx(c.dmp, 1) + ' MW' + (lebih ? ' ⚠' : '') : '');
+      G.t2.textContent = isNaN(gv) ? 'tidak memasok' : fx(gv, 2) + ' MW' + (c.dmp ? ' · DMP ' + fx(c.dmp, 3) + ' MW' + (lebih ? ' ⚠' : '') : '');
       G.t2.setAttribute('fill', lebih ? '#b42318' : '#0A6EB4'); });
     S.sw.forEach(function(o){ var i = o.i, s = D.s[i], on = !!st[i], ch = st[i] !== st0[i], ada = s.n.some(function(n){ return res.lab[n] >= 0; });
       o.body.setAttribute('fill', on ? '#111' : '#fff'); o.body.setAttribute('stroke', on ? '#111' : '#b42318');
@@ -827,7 +827,7 @@
     q('.scw-alerts').innerHTML = (res.conf.length ? res.conf.map(function(c){ return '<div class="scw-al"><b>Paralel atau loop:</b> ' + esc(lname(c.a)) + ' ↔ ' + esc(lname(c.b)) + '. Dua pasokan bertemu tanpa titik buka.<br><button type="button" data-go="' + c.n + '">Lihat lokasi</button></div>'; }).join('') : '<div class="scw-al ok">Tidak ada paralel antar penyulang (radial).</div>') +
       (pf.ok ? '' : '<div class="scw-al">Perhitungan aliran daya tidak konvergen. Periksa konfigurasi.</div>') +
       D.src.map(function(sr, i){ var c = DMP[sr.nm], g = pf.gen[i]; if (!c || !c.dmp || !(g > c.dmp)) return '';
-        return '<div class="scw-al"><b>Beban ' + esc(sr.nm) + ' melebihi DMP:</b> ' + fx(g, 2) + ' MW dari DMP ' + fx(c.dmp, 1) + ' MW (lebih ' + fx(g - c.dmp, 2) + ' MW). Pada kondisi nyata pembangkit tidak mampu memikul beban ini.</div>'; }).join('');
+        return '<div class="scw-al"><b>Beban ' + esc(sr.nm) + ' melebihi DMP:</b> ' + fx(g, 2) + ' MW dari DMP ' + fx(c.dmp, 3) + ' MW (lebih ' + fx(g - c.dmp, 2) + ' MW). Pada kondisi nyata pembangkit tidak mampu memikul beban ini.</div>'; }).join('');
     /* pembanding SINCAL */
     var b0 = pf0 || pf, diffV = 0, n = 0, mx = 0;
     for (var k in D.nu) { var v = (pf0 || pf).v[+k]; if (!isNaN(v)) { var dd = Math.abs(v - D.nu[k]); diffV += dd; n++; if (dd > mx) mx = dd; } }
@@ -854,7 +854,7 @@
       return '<li class="scw-gi"><details data-gi="' + esc(g) + '"' + (openGI[g] === false ? '' : ' open') + '><summary>' + esc(g) + ' <span>' + nIn + '/' + idx.length + ' masuk</span></summary><ul>' + idx.map(function(i){ var f = D.f[i]; return '<li class="scw-fd ' + (st[f.s] ? '' : 'off') + ' ' + (hlF === i ? 'hl' : '') + '" data-f="' + i + '"><span class="scw-sq" style="background:' + f.c + '"></span><span>' + esc(f.nm) + '<small>' + esc(NAMA[f.sw] ? NAMA[f.sw] + ' (' + f.sw + ')' : f.sw) + ' ' + (st[f.s] ? 'masuk' : 'lepas') + '</small></span><span class="n">' + cnt[i] + ' trafo</span></li>'; }).join('') + '</ul></details></li>'; }).join('');
     q('.scw-gens').innerHTML = D.src.map(function(s, i){ var op = s.gens.filter(function(g){ return g.op; }), cap = op.reduce(function(a, g){ return a + g.sn; }, 0), p = s.gens.reduce(function(a, g){ return a + g.P; }, 0);
       var on = res.lab[s.o[0]] >= 0, c = DMP[s.nm] || {}, g = pf.gen[i], lebih = c.dmp && g > c.dmp;
-      var bb = isNaN(g) ? '' : '<small style="display:block;font-size:11.5px;font-weight:700;color:' + (lebih ? '#b42318' : '#0A6EB4') + '">Beban ' + fx(g, 2) + ' MW' + (c.dmp ? ' · DMP ' + fx(c.dmp, 1) + ' MW (' + fx(g / c.dmp * 100, 0) + '%)' + (lebih ? ' ⚠' : '') : '') + '</small>';
+      var bb = isNaN(g) ? '' : '<small style="display:block;font-size:11.5px;font-weight:700;color:' + (lebih ? '#b42318' : '#0A6EB4') + '">Beban ' + fx(g, 2) + ' MW' + (c.dmp ? ' · DMP ' + fx(c.dmp, 3) + ' MW (' + fx(g / c.dmp * 100, 0) + '%)' + (lebih ? ' ⚠' : '') : '') + '</small>';
       return '<li class="scw-gh"><span>' + esc(s.nm) + bb + '<small style="display:block;color:var(--mut);font-size:11.5px">' + (/^GI /.test(s.nm) ? 'Trafo 150/20 kV ' + fx(cap, 0) + ' MVA' + (isNaN(g) ? '' : ' (' + fx(g / cap * 100, 0) + '%)') + (D.meta.lf ? ' · SINCAL ' + fx(p, 2) + ' MW' : '') : op.length + '/' + s.gens.length + ' unit · ' + fx(cap, 1) + ' MVA' + (D.meta.lf ? ' · SINCAL ' + fx(p, 2) + ' MW' : '')) + '</small></span><span class="c">' + cnt[nF() + i] + ' trafo langsung</span></li>'; }).join('');
     if (SISTEM.gen && SISTEM.ana) accSet('gen', D.src.map(function(s, i){ var g = pf.gen[i], c = DMP[s.nm] || {}; return s.nm + ' ' + (isNaN(g) ? '–' : fx(g, 2) + ' MW') + (c.dmp && g > c.dmp ? ' ⚠' : ''); }).join(' · '));
     var mati = []; D.t.forEach(function(t, i){ if (res.tr[i] < 0) mati.push(i); });
