@@ -13,7 +13,7 @@
   var SYS = [
     {id:'ambon', tab:'Sistem Ambon', nama:'Sistem Ambon 20 kV', net:'data/sld/sincal_ambon_net.json?v=20261218h', ghc:'auto', sld:false, dd:true, ana:true, anaJ:'per GI', anaN:'Penyulang = keluaran GI.', nama_sw:{'OG LATUHALAT':'INC LATUHALAT', 'INC SALOBAR':'OG AIR SALOBAR', 'SW19877':'INC TRAFO 1', 'SW19876':'INC TRAFO 2', 'SW19878':'INC TRAFO 1', 'SW19879':'INC TRAFO 2', 'SW19880':'INC TRAFO 1', 'SW19881':'INC TRAFO 2'}, zona:[],
       dmp:{'GI Passo Trafo 1':{sw:'SW19877'}, 'GI Passo Trafo 2':{sw:'SW19876'}, 'GI Sirimau Trafo 1':{sw:'SW19878'}, 'GI Sirimau Trafo 2':{sw:'SW19879'}, 'GI Hative Besar Trafo 1':{sw:'SW19880'}, 'GI Hative Besar Trafo 2':{sw:'SW19881'}}},
-    {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261222b', ghc:'namlea', sld:true, dd:true, ana:true, gen:true,
+    {id:'namlea', tab:'Sistem Namlea–Mako', nama:'Sistem Namlea–Mako 20 kV', net:'data/sld/namlea_net.json?v=20261222c', ghc:'namlea', sld:true, dd:true, ana:true, gen:true,
       /* penyulang = keluaran GH PLTD Sewa (Sistem Namlea) dan GH PLTD Mako (Sistem Mako); keluaran GH lain disebut OG (arahan pengguna 20 Des 2026) */
       /* pola operasi normal hasil manuver pengguna 21 Des 2026 (menimpa status saklar di file SINCAL) */
       normal:{'SW36047':0, 'SW36034':1, 'SW36031':1, 'PMCB KOTA BAWAH':0, 'RECLOSER WAILIANG':1},
