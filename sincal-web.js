@@ -278,15 +278,19 @@
     var F = nF(), km = [], mw = [], vmin = [], vat = [], nt = [], seen = {};
     for (var l = 0; l < F; l++) { km.push(0); mw.push(0); vmin.push(Infinity); vat.push(-1); nt.push(0); }
     D.e.forEach(function(e){ var k = e[3]; if (k < 0 || seen[k]) return; var l = res.lab[e[0]]; if (l < 0 || l >= F || res.lab[e[1]] !== l) return; seen[k] = 1; km[l] += D.ln[k].km; });
-    D.t.forEach(function(t, i){ var l = res.tr[i]; if (l < 0 || l >= F) return; mw[l] += t.P; nt[l]++; var v = pf.v[t.n]; if (v < vmin[l]) { vmin[l] = v; vat[l] = i; } });
-    (D.ml || []).forEach(function(m){ var l = res.lab[m[0]]; if (l >= 0 && l < F) mw[l] += m[1]; });
+    D.t.forEach(function(t, i){ var l = res.tr[i]; if (l < 0 || l >= F) return; nt[l]++; var v = pf.v[t.n]; if (v < vmin[l]) { vmin[l] = v; vat[l] = i; } });
+    /* beban = daya terbaca di kubikel (arahan pengguna 22 Des 2026): aliran masuk bersih lewat saklar batas wilayah penyulang
+       (kubikel kepala dikurangi aliran keluar ke wilayah lain, mis. Express 1 di Recloser Jamilu); sudah termasuk susut saluran */
+    D.s.forEach(function(s, j){ if (!st[j]) return; var a = res.lab[s.n[0]], b = res.lab[s.n[1]]; if (a === b) return;
+      var P = SincalPF.swP(D, st, pf, j); if (!isFinite(P)) return;
+      if (b >= 0 && b < F) mw[b] += P; if (a >= 0 && a < F) mw[a] -= P; });
     var vc = function(v){ return !isFinite(v) ? 'var(--mut)' : v < 90 ? '#b42318' : v < 95 ? '#B7791F' : '#1E7B4F'; };
     var sk = 0, sm = 0, sn = 0; for (var l2 = 0; l2 < F; l2++) { sk += km[l2]; sm += mw[l2]; if (st[D.f[l2].s]) sn++; }
     accSet('ana', sn + '/' + F + ' penyulang masuk · ' + fx(sk, 1) + ' kms · ' + fx(sm, 2) + ' MW');
     return gis.map(function(g){ var idx = []; D.f.forEach(function(f, i){ if (f.gi === g) idx.push(i); });
       var tk = 0, tm = 0, tv = Infinity; idx.forEach(function(i){ tk += km[i]; tm += mw[i]; if (vmin[i] < tv) tv = vmin[i]; });
       return '<details class="scw-gi" data-gi="' + esc(g) + '"' + ((sec.__giOpen || {})[g] === false ? '' : ' open') + '><summary>' + esc(g) + (SISTEM.pgh && SISTEM.pgh[g] ? ' · ' + esc(SISTEM.pgh[g]) : '') + ' <span>' + idx.length + ' penyulang · ' + fx(tk, 1) + ' kms · ' + fx(tm, 2) + ' MW</span></summary>' +
-        '<table class="scw-tab"><thead><tr><th>Penyulang</th><th>Panjang (kms)</th><th>Beban (MW)</th><th>Tegangan min</th></tr></thead><tbody>' +
+        '<table class="scw-tab"><thead><tr><th>Penyulang</th><th>Panjang (kms)</th><th title="Daya terbaca di kubikel, sudah termasuk susut saluran">Beban kubikel (MW)</th><th>Tegangan min</th></tr></thead><tbody>' +
         idx.map(function(i){ var f = D.f[i], on = st[f.s];
           return '<tr class="scw-fd2 ' + (on ? '' : 'off') + (hlF === i ? ' hl' : '') + '" data-f="' + i + '"><td><span class="scw-sq" style="background:' + f.c + '"></span>' + esc(f.nm) + (on ? '' : ' <small>lepas</small>') + (SISTEM.ket && SISTEM.ket[f.nm] ? '<small style="display:block;color:var(--mut);font-size:11.5px;font-weight:400;margin-left:18px">' + esc(SISTEM.ket[f.nm]) + '</small>' : '') + '</td>' +
             '<td>' + fx(km[i], 2) + '</td><td>' + fx(mw[i], 2) + '</td><td style="color:' + vc(vmin[i]) + ';font-weight:700" title="' + (vat[i] >= 0 ? esc(D.t[vat[i]].nm) + ', ' + nt[i] + ' trafo' : '') + '">' + (isFinite(vmin[i]) ? kv(vmin[i]) : '–') + '</td></tr>'; }).join('') +
