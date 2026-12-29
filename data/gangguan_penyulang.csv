@@ -3431,10 +3431,10 @@ bulan,tanggal,no_laporan,up3,ulp,penyulang,penyebab,kelompok_penyebab,durasi_men
 12,2026-12-22,J4126122200001,Ternate,Ternate,JAMBULA,Pohon,Kesalahan Operasional,4.07,Sementara
 12,2026-12-22,J4126122200002,Ternate,Ternate,SULAMADAHA,Pohon,Kesalahan Operasional,4.07,Sementara
 12,2026-12-22,J4126122200003,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,6,Permanen
-12,2026-12-22,J4126122200004,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,5,Permanen
-12,2026-12-22,J4126122200005,Masohi,Kairatu,KAIRATU,Pohon,Kesalahan Operasional,70,Permanen
+12,2026-12-22,J4126122200004,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,27,Permanen
+12,2026-12-22,J4126122200005,Masohi,Kairatu,KAIRATU,Pohon,Kesalahan Operasional,2.4,Permanen
 12,2026-12-22,J4126122200006,Masohi,Masohi,LETWARU,Binatang,Kesalahan Operasional,61,Permanen
-12,2026-12-22,J4126122200007,Tual,Elat,EXPRESS ELAT,Pohon,Kesalahan Operasional,60,Permanen
+12,2026-12-22,J4126122200007,Tual,Elat,EXPRESS ELAT,Pohon,Kesalahan Operasional,5,Permanen
 12,2026-12-23,J4126122300001,Masohi,Kobisonta,TANAH MERAH,Benda Asing,Kesalahan Operasional,60,Permanen
 12,2026-12-23,J4126122300002,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,59,Permanen
 12,2026-12-23,J4126122300003,Masohi,Kairatu,WAISARISA,Benda Asing,Kesalahan Operasional,2.27,Sementara
@@ -3457,3 +3457,8 @@ bulan,tanggal,no_laporan,up3,ulp,penyulang,penyebab,kelompok_penyebab,durasi_men
 12,2026-12-26,J4126122600001,Saumlaki,Saumlaki,LARAT LUAR KOTA,Binatang,Kesalahan Operasional,13.68,Permanen
 12,2026-12-26,J4126122600003,Saumlaki,Saumlaki,ILNGEY,Pohon,Kesalahan Operasional,13.17,Permanen
 12,2026-12-26,J4126122600004,Saumlaki,Moa,LETWURUNG LUAR KOTA,Binatang,Kesalahan Operasional,9.12,Permanen
+12,2026-12-28,J4126122800001,Ambon,Nusaniwe,AHURU,Pohon,Kesalahan Operasional,68.13,Permanen
+12,2026-12-28,J4126122800002,Ambon,Hitu,MVTIC 1,Binatang,Kesalahan Operasional,15.85,Permanen
+12,2026-12-28,J4126122800004,Sofifi,Weda,WEDA UTARA,Dalam Investigasi,Kesalahan Operasional,20.03,Permanen
+12,2026-12-28,J4126122800005,Sofifi,Jailolo,JAILOLO UTARA,Pohon,Kesalahan Operasional,27.02,Permanen
+12,2026-12-28,J4126122800008,Masohi,Masohi,TAMILOW,Pohon,Kesalahan Operasional,85,Permanen
