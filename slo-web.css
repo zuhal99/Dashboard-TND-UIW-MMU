@@ -114,3 +114,18 @@ table.st{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;fon
   .st .st-stk{box-shadow:2px 0 0 #E1E9F1}
   .st-p{min-width:0}.st-bar{display:none}
 }
+/* Tabel bergaris (1 Jan 2027, permintaan Zuhal): border penuh agar batas sel jelas; kolom PHB-TM sejajar dengan kelompok lain */
+.st-wrap{border:1px solid #B9CADB;border-radius:8px}
+table.st.st1 th,table.st.st1 td{border:0;border-right:1px solid #CFDBE7;border-bottom:1px solid #CFDBE7}
+table.st.st1 tr>:last-child{border-right:0}
+table.st.st1 tbody tr:last-child td{border-bottom:1px solid #B9CADB}
+table.st.st1 thead th{background:#EAF1F8;color:#1F3F5C;vertical-align:middle}
+table.st.st1 thead tr:last-child th{border-bottom:2px solid #8FA9C2}
+table.st.st1 .st-gh{border-bottom:3px solid var(--c)!important;text-align:center;font-weight:700}
+table.st.st1 .st-ght{border-bottom:3px solid #20507A!important;background:#DCE8F4}
+table.st.st1 .st-sub{text-align:center;font-size:11.5px;color:#4B6580;font-weight:600}
+table.st.st1 .st-stk{border-right:2px solid #B9CADB}
+table.st.st1 .st-t{border-left:2px solid #B9CADB}
+table.st.st1 tfoot td,table.st.st1 tr.st-tot td{border-right:1px solid #3F6C94;border-bottom:0}
+table.st.st1 tfoot tr>:last-child{border-right:0}
+.st-heat td.c{border-left:0}
