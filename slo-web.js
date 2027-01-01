@@ -1,5 +1,6 @@
 /* Sub-tab SLO di tab Rensisdist (versi web), permintaan Zuhal 9 Des 2026, Konsep 1 (rekap tahunan); filter dropdown ceklis (bisa pilih lebih dari satu) sejak 9 Des 2026;
-   tabel berkelompok (judul dua tingkat SLO | volume per jenis, baris total biru) sejak 15 Des 2026.
+   tabel berkelompok (judul dua tingkat SLO | volume per jenis, baris total biru) sejak 15 Des 2026;
+   tabel bergaris (border penuh), label Gardu Distribusi/JTM/JTR/PHB-TM, kolom PHB-TM sejajar dengan kelompok lain sejak 1 Jan 2027.
    Data: window.__SLO dari slo-data.js (dibuat rensisdist/slo/skrip/slo_extract.py dari file SLO Terbit 2024-2025 dan 2026).
    Sub-tab dipilih lewat RS_SUB di mdu-web.js; section #slo tampil bila html punya kelas rs-v-slo (lihat slo-web.css). */
 (function () {
@@ -11,7 +12,7 @@
   var UP3 = ['Ambon', 'Masohi', 'Saumlaki', 'Tual', 'Ternate', 'Tobelo', 'Sofifi'];
   var BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  var J = { G: ['Gardu distribusi', '#2E75B6', 'Gardu'], TM: ['JTM (SUTM + SKTM)', '#0C9CB4', 'JTM'], TR: ['JTR (SUTR)', '#E0A100', 'JTR'], PHB: ['PHB-TM', '#B740DC', 'PHB-TM'] };
+  var J = { G: ['Gardu Distribusi', '#2E75B6', 'Gardu'], TM: ['JTM', '#0C9CB4', 'JTM'], TR: ['JTR', '#E0A100', 'JTR'], PHB: ['PHB-TM', '#B740DC', 'PHB-TM'] };
   var KAT = { PLN: 'Instalasi PLN', APLN: 'Lisdes APLN', ABT: 'Lisdes ABT' };
   var KC = { PLN: '#1F4C73', APLN: '#0C9CB4', ABT: '#F4625E' };
   var TH = []; R.forEach(function (r) { if (TH.indexOf(r.y) < 0) TH.push(r.y); }); TH.sort();
@@ -89,9 +90,9 @@
     var thTxt = semua('y') ? TH[0] + ' s.d. ' + TH[TH.length - 1] : 'Tahun ' + YS.join(', ');
     var h = '<div class="slo-cards">' +
       card('Total SLO terbit', N(A.length), 'SLO', thTxt + ' · ' + katTxt + (semua('u') ? '' : ' · ' + (st.u.length <= 2 ? 'UP3 ' + st.u.join(', ') : st.u.length + ' UP3')) + '<br>tertinggi ' + gMax.L + ' (' + gMax.a.length + ' SLO)', 'var(--pln-blue-dark,#1F4C73)') +
-      card('Gardu distribusi', N(vol(A, 'G')), 'kVA', cnt(A, 'G') + ' SLO gardu', J.G[1]) +
-      card('Jaringan TM', fx(vol(A, 'TM'), 1), 'kms', cnt(A, 'TM') + ' SLO SUTM/SKTM', J.TM[1]) +
-      card('Jaringan TR', fx(vol(A, 'TR'), 1), 'kms', cnt(A, 'TR') + ' SLO SUTR', '#B07D00') +
+      card('Gardu Distribusi', N(vol(A, 'G')), 'kVA', cnt(A, 'G') + ' SLO gardu', J.G[1]) +
+      card('JTM', fx(vol(A, 'TM'), 1), 'kms', cnt(A, 'TM') + ' SLO JTM', J.TM[1]) +
+      card('JTR', fx(vol(A, 'TR'), 1), 'kms', cnt(A, 'TR') + ' SLO JTR', '#B07D00') +
       card('Lama proses (median)', med(A.map(hari)), 'hari', 'dari tanggal permohonan s.d. tanggal terbit', '#5B6C7D') + '</div>';
 
     // Tabel berkelompok gaya Excel (Konsep 1 desain ulang tabel, dipilih Zuhal 15 Des 2026)
@@ -118,8 +119,8 @@
     {
       var head2 = function (c1) { return '<thead><tr><th rowspan="2" class="st-stk">' + c1 + '</th>' +
         ['G', 'TM', 'TR'].map(function (j) { return '<th colspan="2" class="st-gh" style="--c:' + J[j][1] + '">' + J[j][0] + '</th>'; }).join('') +
-        '<th rowspan="2" class="st-gh st-gh1 num" style="--c:' + J.PHB[1] + '">PHB-TM<small>unit</small></th><th colspan="2" class="st-gh st-ght">Total</th></tr><tr>' +
-        ['G', 'TM', 'TR'].map(function (j) { return '<th class="num st-sub">SLO</th><th class="num st-sub st-v">' + VU[j] + '</th>'; }).join('') + '<th class="num st-sub">SLO</th><th class="num st-sub">Porsi</th></tr></thead>'; };
+        '<th class="st-gh" style="--c:' + J.PHB[1] + '">PHB-TM</th><th colspan="2" class="st-gh st-ght">Total</th></tr><tr>' +
+        ['G', 'TM', 'TR'].map(function (j) { return '<th class="num st-sub">SLO</th><th class="num st-sub st-v">' + VU[j] + '</th>'; }).join('') + '<th class="num st-sub">SLO</th><th class="num st-sub">SLO</th><th class="num st-sub">Porsi</th></tr></thead>'; };
       var row1 = function (n, a, cls, tot) { return '<tr class="' + (cls || '') + '"><td class="st-stk">' + n + '</td>' +
         ['G', 'TM', 'TR'].map(function (j) { var c = cnt(a, j); return '<td class="num">' + z(c, N(c)) + '</td><td class="num st-v">' + z(c, fv(j, vol(a, j))) + '</td>'; }).join('') +
         '<td class="num">' + z(cnt(a, 'PHB'), N(cnt(a, 'PHB'))) + '</td><td class="num st-t"><b>' + z(a.length, N(a.length)) + '</b></td><td class="num st-t st-p"><span class="st-bar"><i style="width:' + (tot ? a.length / tot * 100 : 0) + '%"></i></span>' + (tot ? fx(a.length / tot * 100, 1) + '%' : '') + '</td></tr>'; };
