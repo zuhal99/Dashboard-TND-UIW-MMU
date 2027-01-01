@@ -3431,7 +3431,7 @@ bulan,tanggal,no_laporan,up3,ulp,penyulang,penyebab,kelompok_penyebab,durasi_men
 12,2026-12-22,J4126122200001,Ternate,Ternate,JAMBULA,Pohon,Kesalahan Operasional,4.07,Sementara
 12,2026-12-22,J4126122200002,Ternate,Ternate,SULAMADAHA,Pohon,Kesalahan Operasional,4.07,Sementara
 12,2026-12-22,J4126122200003,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,6,Permanen
-12,2026-12-22,J4126122200004,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,27,Permanen
+12,2026-12-22,J4126122200004,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,5,Permanen
 12,2026-12-22,J4126122200005,Masohi,Kairatu,KAIRATU,Pohon,Kesalahan Operasional,2.4,Permanen
 12,2026-12-22,J4126122200006,Masohi,Masohi,LETWARU,Binatang,Kesalahan Operasional,61,Permanen
 12,2026-12-22,J4126122200007,Tual,Elat,EXPRESS ELAT,Pohon,Kesalahan Operasional,60,Permanen
@@ -3444,7 +3444,7 @@ bulan,tanggal,no_laporan,up3,ulp,penyulang,penyebab,kelompok_penyebab,durasi_men
 12,2026-12-23,J4126122300007,Ambon,Namrole,JALAN BARU,Pohon,Kesalahan Operasional,21.27,Permanen
 12,2026-12-23,J4126122300008,Ambon,Mako,WAEGEREN,Binatang,Kesalahan Operasional,40.13,Permanen
 12,2026-12-23,J4126122300009,Ambon,Banda,NUSANTARA,Binatang,Kesalahan Operasional,32.23,Permanen
-12,2026-12-23,J4126122300010,Masohi,Kairatu,KAIRATU,Pohon,Kesalahan Operasional,59,Permanen
+12,2026-12-23,J4126122300010,Masohi,Kairatu,KAIRATU,Pohon,Kesalahan Operasional,2.25,Permanen
 12,2026-12-23,J4126122300011,Ambon,Namlea,KOTA BAWAH,Dalam Investigasi,Kesalahan Kontruksi,46.67,Permanen
 12,2026-12-23,J4126122300012,Masohi,Kairatu,KAIRATU,Benda Asing,Kesalahan Operasional,30,Permanen
 12,2026-12-23,J4126122300013,Masohi,Kairatu,WAISARISA,Benda Asing,Kesalahan Operasional,4,Sementara
@@ -3472,7 +3472,7 @@ bulan,tanggal,no_laporan,up3,ulp,penyulang,penyebab,kelompok_penyebab,durasi_men
 12,2026-12-29,J4126122900007,Ambon,Baguala,WAIHERU 3,Pohon,Kesalahan Operasional,28.3,Permanen
 12,2026-12-29,J4126122900008,Ambon,Nusaniwe,AHURU,Pohon,Kesalahan Operasional,26.62,Permanen
 12,2026-12-30,J4126123000002,Tual,Tual,EXPRESS MVTIC,Dalam Investigasi,Kesalahan Operasional,5,Permanen
-12,2026-12-30,J4126123000003,Tual,Tual,EXPRESS MVTIC,Dalam Investigasi,Kesalahan Operasional,39,Permanen
+12,2026-12-30,J4126123000003,Tual,Tual,EXPRESS MVTIC,Dalam Investigasi,Kesalahan Operasional,5,Permanen
 12,2026-12-30,J4126123000004,Tual,Tual,EXPRESS MVTIC,Binatang,Kesalahan Operasional,113,Permanen
 12,2026-12-30,J4126123000005,Tual,Elat,EXPRESS ELAT,Binatang,Kesalahan Operasional,5,Sementara
 12,2026-12-30,J4126123000006,Tual,Elat,EXPRESS ELAT,Pohon,Kesalahan Operasional,5,Sementara
@@ -3481,3 +3481,21 @@ bulan,tanggal,no_laporan,up3,ulp,penyulang,penyebab,kelompok_penyebab,durasi_men
 12,2026-12-30,J4126123000009,Tual,Dobo,EXPRESS DOBO,Benda Asing,Kesalahan Operasional,5,Sementara
 12,2026-12-30,J4126123000010,Tual,Tual,EXPRESS MVTIC,Dalam Investigasi,Kesalahan Operasional,5,Permanen
 12,2026-12-30,J4126123000011,Masohi,Kairatu,KAIRATU,Pohon,Kesalahan Operasional,90,Permanen
+12,2026-12-31,J4126123100001,Tual,Tual,EXPRESS A3CS,Dalam Investigasi,Kesalahan Operasional,5,Permanen
+12,2026-12-31,J4126123100002,Masohi,Kairatu,RUMAHKAY,Binatang,Kesalahan Operasional,74,Permanen
+12,2026-12-31,J4126123100003,Tual,Tual,EXPRESS A3CS,Kegagalan Peralatan Proteksi Petir,Kesalahan Kontruksi,69,Permanen
+12,2026-12-31,J4126123100004,Masohi,Bula,WARU,Pohon,Kesalahan Operasional,20,Permanen
+12,2026-12-31,J4126123100005,Tual,Tual,EXPRESS A3CS,Dalam Investigasi,Kesalahan Operasional,44,Permanen
+12,2026-12-31,J4126123100006,Masohi,Masohi,MAKARIKI,Binatang,Kesalahan Operasional,95,Permanen
+12,2026-12-31,J4126123100007,Masohi,Piru,NAGALEMA,Binatang,Kesalahan Operasional,80,Permanen
+12,2026-12-31,J4126123100008,Ambon,Ambon Kota,AHURU,Sambungan Kendor / Loss Kontak,Kesalahan Kontruksi,51.23,Permanen
+12,2026-12-31,J4126123100009,Masohi,Bula,HOTE,Pohon,Kesalahan Operasional,30,Permanen
+12,2026-12-31,J4126123100010,Tual,Tual,EXPRESS A3CS,Benda Asing,Kesalahan Operasional,5,Permanen
+12,2026-12-31,J4126123100011,Tobelo,Tobelo,TOBELO UTARA,Benda Asing,Kesalahan Operasional,4,Sementara
+12,2026-12-31,J4126123100013,Saumlaki,Saumlaki,ADAUT LUAR KOTA,Pohon,Kesalahan Operasional,14.22,Permanen
+12,2026-12-31,J4126123100014,Saumlaki,Moa,ILWAKI LUAR KOTA,Benda Asing,Kesalahan Operasional,20.52,Permanen
+12,2026-12-31,J4126123100015,Saumlaki,Moa,LETWURUNG LUAR KOTA,Pohon,Kesalahan Operasional,20.55,Permanen
+12,2026-12-31,J4126123100016,Masohi,Kairatu,MAKARIKI,Binatang,Kesalahan Operasional,60,Permanen
+12,2026-12-31,J4126123100018,Tobelo,Tobelo,MALIFUT UTARA,Benda Asing,Kesalahan Operasional,4,Sementara
+12,2026-12-31,J4126123100019,Tobelo,Tobelo,TOBELO BUPATI,Benda Asing,Kesalahan Operasional,4,Sementara
+12,2026-12-31,J4126123100020,Tobelo,Tobelo,TOBELO MEDE,Benda Asing,Kesalahan Operasional,4,Sementara
